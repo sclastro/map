@@ -24,7 +24,7 @@
   S.merge = function (cards, reset) {
     let ch = false;
     if (reset > S.reset) { S.reset = reset; ch = true; }
-    for (const k in cards || {}) if (S.valid(cards[k]) && /^(cn|eu)\/[rcf]\/.+#(zh|en)$/.test(k) && (!S.cards[k] || S.cards[k].t < cards[k].t)) { const { b, d, t, n, w } = cards[k]; S.cards[k] = { b, d, t, n, w }; ch = true; }
+    for (const k in cards || {}) if (S.valid(cards[k]) && /^(cn|by|eu)\/[rcf]\/.+#(zh|en)$/.test(k) && (!S.cards[k] || S.cards[k].t < cards[k].t)) { const { b, d, t, n, w } = cards[k]; S.cards[k] = { b, d, t, n, w }; ch = true; }
     for (const k in S.cards) if (S.cards[k].t < S.reset) { delete S.cards[k]; ch = true; }
     return ch;
   };
@@ -54,16 +54,17 @@
         busy[m] = false;
         if (pack(m) + S.reset !== last[m]) push(m);
       };
-      for (const m of ['cn', 'eu']) ref(m).onSnapshot((snap) => {
+      for (const m of ['cn', 'by', 'eu']) ref(m).onSnapshot((snap) => {
         if (snap.exists) {
           const v = snap.data();
           try { if (S.merge(JSON.parse(v.cards), v.reset || 0)) { S.store(); onChange(); } last[m] = v.cards + (v.reset || 0); } catch (e) { /* 忽略 */ }
         }
         if (!snap.metadata || !snap.metadata.fromCache) { ready[m] = true; S.synced = true; push(m); }
       }, () => {});
+      const all = () => ['cn', 'by', 'eu'].forEach(push);
       let timer;
-      S.onSave(() => { clearTimeout(timer); timer = setTimeout(() => { push('cn'); push('eu'); }, 1500); });
-      addEventListener('visibilitychange', () => { if (document.hidden) { push('cn'); push('eu'); } });
+      S.onSave(() => { clearTimeout(timer); timer = setTimeout(all, 1500); });
+      addEventListener('visibilitychange', () => { if (document.hidden) all(); });
     } catch (e) { /* 雲端不可用時只存於本機 */ }
   };
   root.SRS = S;

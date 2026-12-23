@@ -3,9 +3,16 @@
   const D = (window.DATA = { items: {} });
   const FIELDS = { 政: '政治', 文: '文化', 科: '科學' };
   const KINDS = { 山: '山脈', 河: '河流', 湖: '湖泊', 海: '海域', 地: '地形' };
+  /* 北洋時期地圖另有人物類別及戰事 */
+  const FIELDS_BY = { 軍: '軍人', 政: '政界及社會', 革: '革命人物' }, KINDS_BY = { 戰: '戰爭及戰役', 事: '重大事件' };
   D.FIELDS = FIELDS; D.KINDS = KINDS;
   D.FIELDS_EN = { 政: 'Politics', 文: 'Culture', 科: 'Science' };
   D.KINDS_EN = { 山: 'Mountains', 河: 'Rivers', 湖: 'Lakes', 海: 'Seas', 地: 'Landforms' };
+  D.SETS = {
+    std: { fields: [FIELDS, D.FIELDS_EN], kinds: [KINDS, D.KINDS_EN] },
+    by: { fields: [FIELDS_BY, { 軍: 'Soldiers', 政: 'Politics and society', 革: 'Revolutionaries' }], kinds: [KINDS_BY, { 戰: 'Wars and battles', 事: 'Major events' }] },
+  };
+  D.MAPS = ['cn', 'by', 'eu'];
   /* 年份的英文寫法 */
   const ERA = { 春秋: 'Spring and Autumn period', 戰國: 'Warring States period', 東周: 'Eastern Zhou', 西漢: 'Western Han', 北魏: 'Northern Wei' };
   const nth = (n) => n + (n % 100 > 10 && n % 100 < 14 ? 'th' : ['th', 'st', 'nd', 'rd'][n % 10] || 'th');
@@ -20,8 +27,8 @@
     if (a.bc && !b.bc) return `${a.c}${a.n} BC – ${b.c}AD ${b.n}`;
     return `${a.c}${a.n}–${b.c}${b.n}${b.bc ? ' BC' : ''}`;
   };
-  for (const k of ['cn', 'eu']) {
-    const A = window.ATLAS[k], M = (D[k] = { k, zh: A.zh, en: A.en, groups: A.groups, groupsEn: A.groupsEn, regions: [], cities: [], feats: [], people: [] });
+  for (const k of D.MAPS) {
+    const A = window.ATLAS[k], M = (D[k] = { k, zh: A.zh, en: A.en, groups: A.groups, groupsEn: A.groupsEn, ...D.SETS[k === 'by' ? 'by' : 'std'], regions: [], cities: [], feats: [], people: [] });
     const E = window.EN[k].trim().split('\n'); // 英文內容，與中文逐行對應
     let r, n = 0;
     const eng = () => E[n++].slice(1).split('|');
@@ -29,7 +36,8 @@
       const p = l.slice(1).split('|'), e = eng();
       if (l[0] === '@') {
         r = { t: 'r', map: k, key: p[0], id: `${k}/r/${p[0]}`, zh: p[2], en: p[3], ipa: p[4], group: p[5], full: p[7], info: p[8], fullEn: e[1], infoEn: e[2], cities: [], people: [] };
-        if (k === 'cn') r.abbr = p[6]; else r.alt = p[6];
+        if (k === 'eu') r.alt = p[6]; else r.abbr = p[6];
+        if (k === 'by') { r.today = p[1]; r.todayEn = e[3]; }
         M.regions.push(r);
       } else if (l[0] === '.') {
         const c = { t: 'c', map: k, key: `${r.key}:${p[1]}`, id: `${k}/c/${r.key}:${p[1]}`, zh: p[0], en: p[1].replace(' (Jilin)', ''), info: p[3], infoEn: e[0], ipa: p[4], region: r, group: r.group, cap: !r.cities.length };
@@ -46,7 +54,15 @@
     }
     for (const l of A.features.trim().split('\n')) {
       const p = l.split('|'), e = eng();
-      M.feats.push({ t: 'f', map: k, kind: p[0], key: p[2], id: `${k}/f/${p[2]}`, zh: p[1], en: p[2], ipa: p[3], info: p[p.length - 1], infoEn: e[1], group: KINDS[p[0]] });
+      M.feats.push({ t: 'f', map: k, kind: p[0], key: p[2], id: `${k}/f/${p[2]}`, zh: p[1], en: p[2], ipa: p[3], info: p[p.length - 1], infoEn: e[1], group: M.kinds[0][p[0]], year: k === 'by' ? p[5] : '' });
+    }
+    if (k === 'by') { // 各時間點的主政者
+      M.sides = Object.fromEntries(Object.entries(A.sides).map(([s, v]) => { const p = v.split('|'); return [s, { zh: p[0], en: p[1], note: p[2] }]; }));
+      M.slices = A.slices.map((s, i) => ({ id: s[0], zh: s.slice(1), en: window.EN.bySlices[i], who: {} }));
+      for (const l of A.who.trim().split('\n')) {
+        const [id, ...w] = l.split('|'); let last;
+        w.forEach((v, i) => { if (v !== '=') { const [side, zh] = v.split(' '); last = { side, zh, en: zh.split('、').map((n) => window.EN.byWho[n]).join(', ') }; } M.slices[i].who[id] = last; });
+      }
     }
     M.people.sort((a, b) => a.y - b.y);
     for (const i of [...M.regions, ...M.cities, ...M.feats]) D.items[i.id] = i;
@@ -68,14 +84,23 @@
   MAP.load = async function (k) {
     if (M && M.k === k) return;
     await need(k);
+    const keep = G && M.k !== 'eu' && k !== 'eu'; // 中國現代與北洋地圖投影相同，切換時保留視角
     G = window.GEO[k]; M = D[k];
     const e = G.ext;
-    const big = M.feats.filter((f) => f.kind === '河').map((f) => `<path class="big" d="${G.feats[f.key].d}"/>`).join('');
+    const big = (G.big || M.feats.filter((f) => f.kind === '河').map((f) => G.feats[f.key].d)).map((d) => `<path class="big" d="${d}"/>`).join('');
     world.innerHTML = `<path class="base" d="${G.base}"/>` + M.regions.map((r) => `<path class="reg c${G.regions[r.key].c}" data-id="${r.id}" d="${G.regions[r.key].d}"><title>${esc(r.zh)} ${esc(r.en)}</title></path>`).join('') +
-      `<image class="relief" href="img/relief-${k}.webp" x="${e[0]}" y="${e[1]}" width="${e[2] - e[0]}" height="${e[3] - e[1]}" preserveAspectRatio="none"/>` +
+      (M.slices ? `<defs><pattern id="hatch" width="9" height="9" patternUnits="userSpaceOnUse" patternTransform="rotate(45)"><path d="M0 0V9"/></pattern></defs>` + M.regions.filter((r) => M.slices.some((s) => /zi|wai/.test(s.who[r.key].side))).map((r) => `<path class="hatch" data-of="${r.key}" d="${G.regions[r.key].d}"/>`).join('') : '') +
+      `<image class="relief" href="img/relief-${k === 'by' ? 'cn' : k}.webp" x="${e[0]}" y="${e[1]}" width="${e[2] - e[0]}" height="${e[3] - e[1]}" preserveAspectRatio="none"/>` +
       `<path class="lakes" d="${G.lakes}"/><path class="rivers" d="${G.rivers}"/>${big}` + (G.dash ? `<path class="dash" d="${G.dash}"/>` : '') + '<g id="fx"></g>';
-    size(); jump(whole());
+    aim = null; paint(); size(); jump(keep ? { ...V } : whole());
   };
+  /* 北洋時期：按所選時間點的派系着色 */
+  const now = () => M.slices && M.slices[set.slice];
+  function paint() {
+    const s = now(); if (!s) return;
+    world.querySelectorAll('.reg').forEach((p) => { p.setAttribute('class', p.getAttribute('class').replace(/\b(c\d|s-\w+)\b/, 's-' + s.who[D.items[p.dataset.id].key].side)); });
+    world.querySelectorAll('.hatch').forEach((p) => { p.style.display = /zi|wai/.test(s.who[p.dataset.of].side) ? '' : 'none'; });
+  }
 
   let foot = 78; // 底部工具列所佔高度，英文版於手機會分為兩行
   MAP.refit = (all) => { size(); if (all) MAP.home(); };
@@ -96,8 +121,9 @@
   let anim = 0;
   function jump(t) { cancelAnimationFrame(anim); Object.assign(V, t); clamp(); dirty = true; draw(); }
   const calm = matchMedia('(prefers-reduced-motion: reduce)');
+  let aim = null, instant = false; // aim：重做最近一次對焦，供畫面尺寸改變時使用
   function fly(t) {
-    if (calm.matches || document.hidden) return jump(t);
+    if (instant || calm.matches || document.hidden) return jump(t);
     cancelAnimationFrame(anim);
     const a = { ...V }, t0 = performance.now(), ms = 550;
     /* 以畫面中心及縮放倍數的對數作插值，移動較自然 */
@@ -121,21 +147,23 @@
   };
   const grow = (b, n) => { const w = b[2] - b[0], h = b[3] - b[1], s = Math.max(n, 0); return [b[0] - w * s, b[1] - h * s, b[2] + w * s, b[3] + h * s]; };
   const minBox = (b, s) => { const cx = (b[0] + b[2]) / 2, cy = (b[1] + b[3]) / 2, w = Math.max(s, b[2] - b[0]) / 2, h = Math.max(s, b[3] - b[1]) / 2; return [cx - w, cy - h, cx + w, cy + h]; };
-  MAP.home = () => fly(whole());
-  MAP.group = (name) => { const bs = M.regions.filter((r) => r.group === name).map(boxOf); fly(fitBox([Math.min(...bs.map((b) => b[0])), Math.min(...bs.map((b) => b[1])), Math.max(...bs.map((b) => b[2])), Math.max(...bs.map((b) => b[3]))], 0.92)); };
+  MAP.home = () => { aim = MAP.home; fly(whole()); };
+  MAP.group = (name) => { aim = () => MAP.group(name); const bs = M.regions.filter((r) => r.group === name).map(boxOf); fly(fitBox([Math.min(...bs.map((b) => b[0])), Math.min(...bs.map((b) => b[1])), Math.max(...bs.map((b) => b[2])), Math.max(...bs.map((b) => b[3]))], 0.92)); };
   MAP.focus = (i) => {
+    aim = () => MAP.focus(i);
     if (i.t === 'r') fly(fitBox(minBox(boxOf(i), 14), 0.8));
     else if (i.t === 'c') { const r = minBox(boxOf(i.region), 26), c = G.cities[i.key], w = Math.min(90, (r[2] - r[0]) * 0.75), h = Math.min(90, (r[3] - r[1]) * 0.75); fly(fitBox([c[0] - w / 2, c[1] - h / 2, c[0] + w / 2, c[1] + h / 2], 0.95)); }
     else fly(fitBox(minBox(boxOf(i), 60), 0.72));
   };
   /* 測驗時顯示周邊環境，以免失去方位 */
   MAP.context = (i) => {
+    aim = () => MAP.context(i);
     const e = [-30, -30, G.w + 30, G.h + 30];
-    let b = i.t === 'c' ? minBox(grow(boxOf(i.region), 0.25), 150) : minBox(grow(boxOf(i), 0.6), i.t === 'f' && i.kind === '湖' ? 220 : 330);
+    let b = i.t === 'c' ? minBox(grow(boxOf(i.region), 0.25), 150) : minBox(grow(boxOf(i), 0.6), i.t === 'f' && i.kind === '湖' ? 220 : i.year ? 260 : 330);
     b = [Math.max(b[0], e[0]), Math.max(b[1], e[1]), Math.min(b[2], e[2]), Math.min(b[3], e[3])];
     fly(fitBox(b, 0.98, 9));
   };
-  MAP.zoomBy = (f, cx = W / 2, cy = H / 2, soft) => { const k = Math.max(home * 0.7, Math.min(home * 28, V.k * f)), g = k / V.k, t = { k, x: cx - (cx - V.x) * g, y: cy - (cy - V.y) * g }; soft ? fly(t) : jump(t); };
+  MAP.zoomBy = (f, cx = W / 2, cy = H / 2, soft) => { aim = null; const k = Math.max(home * 0.7, Math.min(home * 28, V.k * f)), g = k / V.k, t = { k, x: cx - (cx - V.x) * g, y: cy - (cy - V.y) * g }; soft ? fly(t) : jump(t); };
 
   /* o: { sel, group, hot, quiz, only } */
   MAP.show = function (o) {
@@ -150,7 +178,7 @@
       const t = p.querySelector('title'); t.textContent = opt.quiz ? '' : `${r.zh} ${r.en}`;
     });
     const f = (opt.hot && opt.hot.t === 'f' && opt.hot) || (sel && sel.t === 'f' && sel);
-    $('#fx').innerHTML = f ? `<path class="fe ${G.feats[f.key].line ? 'ln' : ''} ${f.kind === '山' ? 'mt' : ''} ${opt.hot ? 'hot' : ''}" d="${G.feats[f.key].d}"/>` : '';
+    $('#fx').innerHTML = f && !G.feats[f.key].pt ? `<path class="fe ${G.feats[f.key].line ? 'ln' : ''} ${f.kind === '山' ? 'mt' : ''} ${opt.hot ? 'hot' : ''}" d="${G.feats[f.key].d}"/>` : '';
     $('main').classList.toggle('quiz', !!opt.quiz);
     document.body.classList.toggle('quiz', !!opt.quiz);
     dirty = true; draw();
@@ -159,7 +187,7 @@
     set = s;
     world.classList.toggle('noriver', s.layers.河 === false);
     world.classList.toggle('norelief', s.layers.山 === false);
-    dirty = true; if (G) draw();
+    dirty = true; if (G) { paint(); draw(); }
   };
   MAP.pick = (f) => { onPick = f; };
 
@@ -168,7 +196,7 @@
     const z = V.k / home, list = [], sel = opt.sel || opt.hot, L = set.layers, reg = sel && (sel.t === 'c' ? sel.region : sel.t === 'r' ? sel : null);
     const add = (i, p, pr, px, dy) => list.push({ i, p, pr, px, dy: dy || 0 });
     if (opt.quiz) return [];
-    if (opt.only) { const i = opt.only; add(i, i.t === 'c' ? G.cities[i.key] : i.t === 'r' ? G.regions[i.key].l : G.feats[i.key].l, 1e9, 20, i.t === 'c' ? -16 : 0); return list; }
+    if (opt.only) { const i = opt.only; add(i, i.t === 'c' ? G.cities[i.key] : i.t === 'r' ? G.regions[i.key].l : G.feats[i.key].l, 1e9, 20, i.t === 'c' || i.year ? -18 : 0); return list; }
     for (const r of M.regions) {
       const g = G.regions[r.key], sz = Math.sqrt((g.b[2] - g.b[0]) * (g.b[3] - g.b[1])) * V.k;
       if (r === sel && z > 3 && r.cities.length > 1 && L.城 !== false) continue;
@@ -179,10 +207,10 @@
       if (c.same && c !== sel) continue;
       if (c === sel || mine || (c.cap && z > 1.9) || z > 3.4) add(c, G.cities[c.key], c === sel ? 1e9 : (mine ? 5e5 : 900) + (c.cap ? 300 : 0), c === sel ? 17 : 14, c === sel ? -16 : -13);
     }
-    const minZ = { 海: 0.7, 山: 1.15, 河: 1.35, 湖: 1.7, 地: 1.25 }, lay = { 海: '海', 湖: '海', 河: '河', 山: '山', 地: '地' };
+    const minZ = { 海: 0.7, 山: 1.15, 河: 1.35, 湖: 1.7, 地: 1.25, 戰: 1.5, 事: 1.5 }, lay = { 戰: '戰', 事: '戰', 海: '海', 湖: '海', 河: '河', 山: '山', 地: '地' };
     for (const f of M.feats) {
-      if (f !== sel && (L[lay[f.kind]] === false || z < minZ[f.kind] || z > 9)) continue;
-      add(f, G.feats[f.key].l, f === sel ? 1e9 : { 海: 960, 山: 950, 河: 800, 湖: 700, 地: 600 }[f.kind], f === sel ? 19 : 14);
+      if (f !== sel && (L[lay[f.kind]] === false || z < minZ[f.kind] || (z > 9 && !f.year))) continue;
+      add(f, G.feats[f.key].l, f === sel ? 1e9 : { 戰: 890, 事: 880, 海: 960, 山: 950, 河: 800, 湖: 700, 地: 600 }[f.kind], f === sel ? 19 : 14, f.year ? 17 : 0);
     }
     return list.sort((a, b) => b.pr - a.pr);
   }
@@ -196,12 +224,13 @@
         const x = q.p[0] * V.k + V.x, y = q.p[1] * V.k + V.y;
         if (x < -60 || y < -30 || x > W + 60 || y > H + 30) continue;
         const i = q.i, zh = i.zh.replace(/（.*）/, ''), en = i.en.replace(/ \(.*\)/, ''), lang = opt.only ? 'both' : set.lang;
-        const a = lang === 'en' ? en : zh, b = lang === 'both' ? en : '';
+        const w0 = now() && i.t === 'r' && !opt.only && set.layers.主 !== false && now().who[i.key]; // 北洋時期：省名下列出主政者
+        const a = lang === 'en' ? en : zh, wEn = lang === 'en' || (lang === 'both' && set.ui === 'en'), b = w0 ? (wEn ? w0.en : w0.zh) : lang === 'both' ? en : '';
         const e = Math.max(12.5, q.px * 0.8), w = Math.max(wide(a, q.px * (lang === 'en' ? 1.05 : i.kind === '地' ? 1.22 : 1.06)), b ? wide(b, e) : 0) / 2 + 3, h = q.px * 0.62, h2 = b ? e : 0;
         const cy = y + q.dy - (q.dy ? h2 : 0), box = [x - w, cy - h, x + w, cy + h + h2 * 1.05];
-        if (i.t === 'c') { dots.push(q); if (hit(box)) continue; used.push([x - 5, y - 5, x + 5, y + 5]); } else if (hit(box)) continue;
+        if (i.t === 'c') { dots.push(q); if (hit(box)) continue; used.push([x - 5, y - 5, x + 5, y + 5]); } else if (i.year && !opt.only) { dots.push(q); if (hit(box)) continue; used.push([x - 6, y - 6, x + 6, y + 6]); } else if (hit(box)) continue;
         used.push(box);
-        q.svg = `<g class="${i.t === 'f' ? 'f' + i.kind : ''} ${i === opt.sel || opt.only ? 'on' : ''}"><text class="${i.t} ${lang === 'en' ? 'en' : ''}" y="${(q.dy - (q.dy ? h2 : 0) + q.px * 0.36).toFixed(1)}" style="font-size:${(q.px * (lang === 'en' ? 1.05 : 1)).toFixed(1)}px">${esc(a)}</text>${b ? `<text class="en" y="${(q.dy + q.px * 0.36 + (q.dy ? 0 : e)).toFixed(1)}" style="font-size:${e.toFixed(1)}px">${esc(b)}</text>` : ''}</g>`;
+        q.svg = `<g class="${i.t === 'f' ? 'f' + i.kind : ''} ${i === opt.sel || opt.only ? 'on' : ''}"><text class="${i.t} ${lang === 'en' ? 'en' : ''}" y="${(q.dy - (q.dy ? h2 : 0) + q.px * 0.36).toFixed(1)}" style="font-size:${(q.px * (lang === 'en' ? 1.05 : 1)).toFixed(1)}px">${esc(a)}</text>${b ? `<text class="${w0 ? 'who' : ''} ${w0 && !wEn ? '' : 'en'}" y="${(q.dy + q.px * 0.36 + (q.dy ? 0 : e)).toFixed(1)}" style="font-size:${e.toFixed(1)}px">${esc(b)}</text>` : ''}</g>`;
         shown.push(q);
       }
       labels.innerHTML = shown.map((q) => q.svg).join('');
@@ -211,10 +240,11 @@
       const put = (p, s) => mk.push({ p, s });
       if (!opt.quiz) for (const r of M.regions) { const b = G.regions[r.key].b; if ((b[2] - b[0]) * V.k < 9 && r !== opt.sel) put(G.regions[r.key].l, `<g data-id="${r.id}"><circle class="hit" r="15"/><circle class="tiny" r="4.5"/></g>`); }
       if (opt.quiz && t && t.t === 'c') for (const c of M.cities) if (c !== t && z > 1.5) put(G.cities[c.key], '<g><circle class="dot" r="3"/></g>');
-      dots.forEach((q) => put(q.p, `<g data-id="${q.i.id}"><circle class="hit" r="15"/><circle class="dot ${q.i.cap ? 'cap' : ''} ${q.i === opt.sel || opt.only ? 'on' : ''}" r="${q.i === opt.sel || opt.only ? 7 : q.i.cap ? 4.6 : 3.6}"/></g>`));
+      dots.forEach((q) => put(q.p, q.i.year ? `<g data-id="${esc(q.i.id)}"><circle class="hit" r="15"/><path class="war ${q.i.kind === '事' ? 'ev' : ''} ${q.i === opt.sel ? 'on' : ''}" d="${q.i.kind === '事' ? 'M0 -7L7 0L0 7L-7 0Z' : 'M-6 -6L6 6M6 -6L-6 6'}"/></g>` : `<g data-id="${q.i.id}"><circle class="hit" r="15"/><circle class="dot ${q.i.cap ? 'cap' : ''} ${q.i === opt.sel || opt.only ? 'on' : ''}" r="${q.i === opt.sel || opt.only ? 7 : q.i.cap ? 4.6 : 3.6}"/></g>`));
       if (t) {
         const b = boxOf(t);
         if (t.t === 'c') put(G.cities[t.key], '<g><circle class="ring" r="14"/><circle class="dot on" r="8"/></g>');
+        else if (t.year) put([b[0], b[1]], '<g><circle class="ring" r="20"/><circle class="dot on" r="10"/><path class="aim" d="M-4 -4L4 4M4 -4L-4 4"/></g>');
         else if (Math.max(b[2] - b[0], b[3] - b[1]) * V.k < 34) put([(b[0] + b[2]) / 2, (b[1] + b[3]) / 2], '<g><circle class="ring" r="20"/></g>');
       }
       marks.innerHTML = mk.map((m) => m.s).join('');
@@ -236,7 +266,8 @@
   addEventListener('pointermove', (e) => {
     if (!P.has(e.pointerId)) return;
     const a = P.get(e.pointerId), b = pos(e);
-    if (P.size === 1) { moved += Math.hypot(b[0] - a[0], b[1] - a[1]); if (moved > 5) { stage.classList.add('drag'); V.x += b[0] - a[0]; V.y += b[1] - a[1]; } } else {
+    if (P.size === 1) { moved += Math.hypot(b[0] - a[0], b[1] - a[1]); if (moved > 5) { aim = null; stage.classList.add('drag'); V.x += b[0] - a[0]; V.y += b[1] - a[1]; } } else {
+      aim = null;
       const o = [...P].find(([id]) => id !== e.pointerId)[1];
       const f = Math.hypot(b[0] - o[0], b[1] - o[1]) / Math.max(1, Math.hypot(a[0] - o[0], a[1] - o[1]));
       const ma = [(a[0] + o[0]) / 2, (a[1] + o[1]) / 2], mb = [(b[0] + o[0]) / 2, (b[1] + o[1]) / 2], k = Math.max(home * 0.7, Math.min(home * 28, V.k * f)), g = k / V.k;
@@ -250,10 +281,11 @@
     if (e.type === 'pointerup' && moved <= 5 && !P.size) { const el = document.elementFromPoint(e.clientX, e.clientY), h = el && el.closest('#stage [data-id]'); onPick(h ? D.items[h.dataset.id] : null); }
   };
   addEventListener('pointerup', up); addEventListener('pointercancel', up);
-  stage.addEventListener('wheel', (e) => { e.preventDefault(); if (!G) return; const [x, y] = pos(e); cancelAnimationFrame(anim); const k = Math.max(home * 0.7, Math.min(home * 28, V.k * Math.exp(-e.deltaY * (e.ctrlKey ? 0.01 : e.deltaMode ? 0.05 : 0.0016)))), g = k / V.k; V.x = x - (x - V.x) * g; V.y = y - (y - V.y) * g; V.k = k; clamp(); later(); settle(); }, { passive: false });
+  stage.addEventListener('wheel', (e) => { e.preventDefault(); if (!G) return; aim = null; const [x, y] = pos(e); cancelAnimationFrame(anim); const k = Math.max(home * 0.7, Math.min(home * 28, V.k * Math.exp(-e.deltaY * (e.ctrlKey ? 0.01 : e.deltaMode ? 0.05 : 0.0016)))), g = k / V.k; V.x = x - (x - V.x) * g; V.y = y - (y - V.y) * g; V.k = k; clamp(); later(); settle(); }, { passive: false });
   const sizeWatch = new ResizeObserver(() => {
     if (!G) return size();
     const c = [(W / 2 - V.x) / V.k, (H / 2 - V.y) / V.k], z = V.k / home; size();
+    if (aim) { instant = true; aim(); instant = false; return; }
     const k = z * home; jump({ k, x: W / 2 - c[0] * k, y: H / 2 - c[1] * k });
   });
   sizeWatch.observe(stage);

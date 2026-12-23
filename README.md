@@ -4,6 +4,7 @@
 
 - 三層地圖：全圖 → 分區 → 省區／國家 → 重點城市
 - 內容：84 個區域、312 個城市、614 位歷史人物、108 項山脈、河流、湖海及地形
+- 北洋時期（1916 至 1928 年）地圖：34 個省區、109 個城市、113 位人物、20 項戰事及事件，可按八個時間點查看各派系地盤及主政者
 - 發音：粵語（附粵拼）、英式英語（歐洲地名及中國省名附 IPA）
 - 介面：中文、英文可隨時切換，簡介及事跡均有兩種語言
 - 學習：分區循序認識 → 看圖認名測驗 → 間隔重複溫習
@@ -25,7 +26,17 @@ npm test
 
 `npm run verify` 以 Wikidata 核對人物生卒年。`build-relief.py` 只在改動投影或範圍時才需執行（需 Pillow 及 NumPy）。
 
+### 北洋時期地圖
+
+內容在 `data/beiyang.js`（英文在 `data/beiyang-en.js`）。`who` 一段是各省區在八個時間點的派系及主政者，改動後重新載入即可。省界由 `python3 tools/build-by-regions.py` 以今日縣界拼合，輸出 `tools/by-regions.json`，再由 `npm run geo` 生成地圖數據。
+
+## 部署至 Cloudflare
+
+`npm run build` 把網站檔案複製至 `dist/`，`wrangler.jsonc` 已設定只上載該資料夾。在 Cloudflare 的 Workers & Pages 連接本儲存庫，Build command 填 `npm run build`，Deploy command 用預設的 `npx wrangler deploy`。
+
 ## 資料來源
+
+- 北洋時期歷任軍政長官：rulers.org；派系歸屬按通行說法
 
 - 歐洲國界、河流、湖泊、海域及地勢陰影：Natural Earth（公有領域）
 - 中國省界：阿里雲 DataV.GeoAtlas
