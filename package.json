@@ -4,6 +4,7 @@
   "private": true,
   "type": "commonjs",
   "scripts": {
+    "build": "node tools/build-site.mjs",
     "geo": "node tools/build-geo.mjs",
     "verify": "node tools/verify.mjs",
     "test": "node tools/test.js"

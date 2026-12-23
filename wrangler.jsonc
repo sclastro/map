@@ -1,0 +1,6 @@
+{
+  // Cloudflare Workers 靜態網站設定：只上載 npm run build 產生的 dist 資料夾
+  "name": "yutu-atlas",
+  "compatibility_date": "2026-12-01",
+  "assets": { "directory": "./dist" }
+}
