@@ -1,0 +1,19 @@
+{
+  "name": "atlas-memory",
+  "version": "1.0.0",
+  "private": true,
+  "type": "commonjs",
+  "scripts": {
+    "geo": "node tools/build-geo.mjs",
+    "verify": "node tools/verify.mjs",
+    "test": "node tools/test.js"
+  },
+  "devDependencies": {
+    "d3-geo": "^3.1.1",
+    "polylabel": "^1.1.0",
+    "to-jyutping": "^3.1.1",
+    "topojson-client": "^3.1.0",
+    "topojson-server": "^3.0.1",
+    "topojson-simplify": "^3.0.3"
+  }
+}

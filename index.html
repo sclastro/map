@@ -1,0 +1,49 @@
+<!DOCTYPE html>
+<html lang="zh-Hant-HK">
+<head>
+<meta charset="utf-8">
+<title>輿圖：中國與歐洲</title>
+<meta name="claude:search" content="中英對照的互動地圖集，涵蓋中國 34 個省級行政區與歐洲 50 個國家及地區，可由全圖逐層放大至省區、國家及城市，並顯示山脈、河流、湖海與歷史人物。讀者可聆聽粵語及英式英語讀音，分區學習地名，以看圖認名測驗，並按間隔重複溫習。外觀仿紙本地圖集，米白紙色配地勢陰影。An interactive atlas and geography quiz with spaced repetition flashcards.">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Gentium+Book+Plus:wght@400;700&family=Noto+Sans+TC:wght@400;500;700&family=Noto+Serif+TC:wght@500;700;900&display=swap">
+<link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+<header>
+  <h1>輿圖</h1>
+  <div class="seg" id="maps" role="group" aria-label="地圖">
+    <button data-map="cn">中國</button><button data-map="eu">歐洲</button>
+  </div>
+  <div class="seg" id="modes" role="group" aria-label="功能">
+    <button data-mode="browse">瀏覽</button><button data-mode="learn">學習</button><button data-mode="review">溫習<b id="due" hidden></b></button>
+  </div>
+  <div class="find">
+    <input id="q" type="search" placeholder="搜尋地名、人物" autocomplete="off" aria-label="搜尋地名、人物">
+    <div id="hits" hidden></div>
+  </div>
+  <button id="cfg" class="icon" aria-label="設定"><svg viewBox="0 0 24 24"><path d="M4 7h9M17 7h3M4 17h3M11 17h9"/><circle cx="15" cy="7" r="2.2"/><circle cx="9" cy="17" r="2.2"/></svg></button>
+</header>
+<main>
+  <section id="map" aria-label="地圖">
+    <svg id="stage" role="img" aria-label="互動地圖"><g id="world"></g><g id="marks"></g><g id="labels"></g></svg>
+    <nav id="crumb"></nav>
+    <div id="zoom"><button data-z="in" aria-label="放大">＋</button><button data-z="out" aria-label="縮小">－</button><button data-z="home" aria-label="顯示全圖">全圖</button></div>
+    <div id="tools">
+      <div class="seg" id="lang" role="group" aria-label="標註語言"><button data-lang="zh">中</button><button data-lang="both">中英</button><button data-lang="en">英</button></div>
+      <div id="layers" role="group" aria-label="圖層"></div>
+    </div>
+  </section>
+  <aside id="panel" aria-live="polite"><p class="wait">地圖載入中……</p></aside>
+</main>
+<dialog id="dlg" aria-label="設定"></dialog>
+<div id="toast" role="status" hidden></div>
+<script src="data/china.js"></script>
+<script src="data/europe.js"></script>
+<script src="data/jyutping.js"></script>
+<script src="js/srs.js"></script>
+<script src="js/speech.js"></script>
+<script src="js/map.js"></script>
+<script src="js/app.js"></script>
+</body>
+</html>
