@@ -1,4 +1,4 @@
-/* 由公開地圖數據生成 data/geo-cn.js、data/geo-by.js（北洋時期）、data/geo-eu.js 及 data/jyutping.js。
+/* 由公開地圖數據生成 data/geo-cn.js、data/geo-by.js（北洋時期）、data/geo-eu.js、data/geo-eo.js（歐洲歷史地圖）及 data/jyutping.js。
    來源：Natural Earth（公有領域）；中國省界：阿里雲 DataV.GeoAtlas。
    用法：npm install && npm run geo */
 import fs from 'fs';
@@ -23,7 +23,7 @@ function load(name, url = NE + name + '.geojson') {
   return JSON.parse(fs.readFileSync(f, 'utf8'));
 }
 globalThis.window = {};
-require('../data/china.js'); require('../data/europe.js'); require('../data/beiyang.js');
+require('../data/china.js'); require('../data/europe.js'); require('../data/beiyang.js'); require('../data/europe-old.js');
 const ATLAS = window.ATLAS;
 
 /* d3 以順時針為外環；逐個多邊形修正方向 */
@@ -57,7 +57,7 @@ const LABEL = { he: [115.4, 38.35], nm: [111.6, 42.3], gs: [103.9, 35.9], gd: [1
 
 const bigRivers = {};
 function build(k) {
-  const cfg = k !== 'eu'
+  const cfg = k !== 'eu' && k !== 'eo'
     ? { proj: geoConicEqualArea().parallels([25, 47]).rotate([-104.5, 0]).center([0, 36]), box: [[73, 39], [135, 48], [104, 18.1], [122, 53.6], [112, 16.8]], ext: [-520, -160, 1520, 1080], sea: 1.2e-7 }
     : { proj: geoAzimuthalEqualArea().rotate([-19, -53]).clipAngle(55), box: [[-24.5, 65], [60, 56], [33, 34.6], [26, 71.2], [50, 40], [-9.6, 38], [24, 34.4]], ext: [-520, -120, 1520, 1010] };
   cfg.proj.fitExtent([[0, 0], [1000, 1e6]], { type: 'MultiPoint', coordinates: cfg.box });
@@ -83,6 +83,12 @@ function build(k) {
     const by = JSON.parse(fs.readFileSync(root + '/tools/by-regions.json', 'utf8')).features; // 由 build-by-regions.py 生成
     for (const r of R) src[r.id] = fixWind(by.find((f) => f.properties.id === r.id).geometry);
     base = admin.filter((f) => !['CHN', 'TWN', 'HKG', 'MAC', 'MNG'].includes(f.properties.ADM0_A3));
+  } else if (k === 'eo') {
+    const eo = JSON.parse(fs.readFileSync(root + '/tools/eo-regions.json', 'utf8')).features; // 由 build-eo-regions.py 生成
+    for (const r of R) src[r.id] = fixWind(eo.find((f) => f.properties.id === r.id).geometry);
+    /* 俄羅斯及土耳其只有部分列為歷史地區，須保留底圖；其餘已完全覆蓋的國家不繪底圖 */
+    const all = 'FRA MCO GBR IRL IMN GGY JEY CHE LIE SVN ESP AND PRT ITA SMR VAT HRV DNK FRO SWE NOR ISL FIN ALD EST LVA LTU UKR BLR GEO HUN SVK SRB AUT ROU MDA BIH KOS MNE BGR ALB MKD GRC CYP CYN CNM ESB WSB DEU NLD BEL LUX CZE POL'.split(' ').filter((c) => !['IMN', 'GGY', 'JEY', 'CNM'].includes(c));
+    base = admin.filter((f) => !all.includes(f.properties.ADM0_A3));
   } else {
     /* 克里米亞按聯合國大會第 68/262 號決議繪入烏克蘭 */
     const ukr = load('ne_10m_admin_0_countries_ukr').features;
@@ -139,7 +145,7 @@ function build(k) {
     let t = presimplify(topology({ x: g }, 1e6), sphericalTriangleArea);
     return feature(simplify(t, w), t.objects.x);
   };
-  const LK = lakes.filter((f) => f.geometry && (f.properties.scalerank ?? 9) <= (k === 'eu' ? 5 : 6));
+  const LK = lakes.filter((f) => f.geometry && (f.properties.scalerank ?? 9) <= (k[0] === 'e' ? 5 : 6));
   out.lakes = inView(simp({ type: 'GeometryCollection', geometries: LK.map((f) => fixWind(f.geometry)) }, 2e-8));
   const RV = rivers.filter((f) => f.geometry && (f.properties.scalerank ?? 9) <= 6);
   out.rivers = inView(simp({ type: 'MultiLineString', coordinates: RV.flatMap((f) => lines(f.geometry)) }, 3e-8));
@@ -180,11 +186,11 @@ function build(k) {
     if (n.length) o.b = [Math.min(...n.map((q) => q[0])), Math.min(...n.map((q) => q[1])), Math.max(...n.map((q) => q[0])), Math.max(...n.map((q) => q[1]))].map((v) => +v.toFixed(1));
     out.feats[id] = o;
   });
-  if (k === 'cn') bigRivers.by = ATLAS.cn.features.trim().split('\n').filter((l) => l[0] === '河').map((l) => out.feats[l.split('|')[2]].d);
+  if (k === 'cn' || k === 'eu') bigRivers[k === 'cn' ? 'by' : 'eo'] = ATLAS[k].features.trim().split('\n').filter((l) => l[0] === '河').map((l) => out.feats[l.split('|')[2]].d);
   if (bigRivers[k]) out.big = bigRivers[k];
   fs.writeFileSync(`${root}/data/geo-${k}.js`, `/* 由 tools/build-geo.mjs 生成，請勿手動修改 */\n(window.GEO = window.GEO || {}).${k} = ${JSON.stringify(out).replace(/"(regions|cities|feats|lakes|rivers|base|dash)":/g, '\n"$1":').replace(/},"/g, '},\n"')};\n`);
   console.log(k, 'h', out.h, (fs.statSync(`${root}/data/geo-${k}.js`).size / 1024).toFixed(0) + 'KB', 'base', out.base.length, 'rivers', out.rivers.length, 'lakes', out.lakes.length, 'regions', Object.values(out.regions).reduce((a, r) => a + r.d.length, 0), 'feats', Object.values(out.feats).reduce((a, r) => a + (r.d || '').length, 0));
-  if (k === 'by') return; // 與中國地圖共用陰影
+  if (k === 'by' || k === 'eo') return; // 與現代地圖共用陰影
 
   /* 地勢陰影：輸出反投影座標表，交由 build-relief.py 取樣 */
   P.clipExtent(null);
@@ -193,7 +199,7 @@ function build(k) {
   for (let j = 0; j < H; j++) for (let i = 0; i < W; i++) { const q = P.invert([x0 + (i + 0.5) * (x1 - x0) / W, y0 + (j + 0.5) * (y1 - y0) / H]) || [0, -89]; buf[(j * W + i) * 2] = q[0]; buf[(j * W + i) * 2 + 1] = q[1]; }
   fs.writeFileSync(`${RAW}inv-${k}-${W}x${H}.f32`, Buffer.from(buf.buffer));
 }
-build('cn'); build('by'); build('eu');
+for (const k of process.argv[2] ? process.argv[2].split(',') : ['cn', 'by', 'eu', 'eo']) build(k);
 
 /* 粵拼：先用個別修正，再以 to-jyutping 標註 */
 const FIX = require('./jyutping-fix.js');

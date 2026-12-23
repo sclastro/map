@@ -5,6 +5,7 @@
   const KINDS = { 山: '山脈', 河: '河流', 湖: '湖泊', 海: '海域', 地: '地形' };
   /* 北洋時期地圖另有人物類別及戰事 */
   const FIELDS_BY = { 軍: '軍人', 政: '政界及社會', 革: '革命人物' }, KINDS_BY = { 戰: '戰爭及戰役', 事: '重大事件' };
+  const FIELDS_EO = { 政: '君主及政治', 軍: '軍事', 教: '宗教', 文: '文化', 科: '科學及探險' };
   D.FIELDS = FIELDS; D.KINDS = KINDS;
   D.FIELDS_EN = { 政: 'Politics', 文: 'Culture', 科: 'Science' };
   D.KINDS_EN = { 山: 'Mountains', 河: 'Rivers', 湖: 'Lakes', 海: 'Seas', 地: 'Landforms' };
@@ -12,7 +13,9 @@
     std: { fields: [FIELDS, D.FIELDS_EN], kinds: [KINDS, D.KINDS_EN] },
     by: { fields: [FIELDS_BY, { 軍: 'Soldiers', 政: 'Politics and society', 革: 'Revolutionaries' }], kinds: [KINDS_BY, { 戰: 'Wars and battles', 事: 'Major events' }] },
   };
-  D.MAPS = ['cn', 'by', 'eu'];
+  D.SETS.eo = { fields: [FIELDS_EO, { 政: 'Rulers and politics', 軍: 'War', 教: 'Religion', 文: 'Culture', 科: 'Science and exploration' }], kinds: D.SETS.by.kinds };
+  D.MAPS = ['cn', 'by', 'eu', 'eo'];
+  D.NOW = { by: 'cn', eo: 'eu' }; // 歷史地圖所對應的現代地圖，兩者投影及地勢陰影相同
   /* 年份的英文寫法 */
   const ERA = { 春秋: 'Spring and Autumn period', 戰國: 'Warring States period', 東周: 'Eastern Zhou', 西漢: 'Western Han', 北魏: 'Northern Wei' };
   const nth = (n) => n + (n % 100 > 10 && n % 100 < 14 ? 'th' : ['th', 'st', 'nd', 'rd'][n % 10] || 'th');
@@ -28,7 +31,7 @@
     return `${a.c}${a.n}–${b.c}${b.n}${b.bc ? ' BC' : ''}`;
   };
   for (const k of D.MAPS) {
-    const A = window.ATLAS[k], M = (D[k] = { k, zh: A.zh, en: A.en, groups: A.groups, groupsEn: A.groupsEn, ...D.SETS[k === 'by' ? 'by' : 'std'], regions: [], cities: [], feats: [], people: [] });
+    const A = window.ATLAS[k], M = (D[k] = { k, zh: A.zh, en: A.en, groups: A.groups, groupsEn: A.groupsEn, ...D.SETS[D.NOW[k] ? k : 'std'], regions: [], cities: [], feats: [], people: [] });
     const E = window.EN[k].trim().split('\n'); // 英文內容，與中文逐行對應
     let r, n = 0;
     const eng = () => E[n++].slice(1).split('|');
@@ -36,8 +39,8 @@
       const p = l.slice(1).split('|'), e = eng();
       if (l[0] === '@') {
         r = { t: 'r', map: k, key: p[0], id: `${k}/r/${p[0]}`, zh: p[2], en: p[3], ipa: p[4], group: p[5], full: p[7], info: p[8], fullEn: e[1], infoEn: e[2], cities: [], people: [] };
-        if (k === 'eu') r.alt = p[6]; else r.abbr = p[6];
-        if (k === 'by') { r.today = p[1]; r.todayEn = e[3]; }
+        if (k[0] === 'e') r.alt = p[6]; else r.abbr = p[6];
+        if (A.slices) { r.today = p[1]; r.todayEn = e[3]; }
         M.regions.push(r);
       } else if (l[0] === '.') {
         const c = { t: 'c', map: k, key: `${r.key}:${p[1]}`, id: `${k}/c/${r.key}:${p[1]}`, zh: p[0], en: p[1].replace(' (Jilin)', ''), info: p[3], infoEn: e[0], ipa: p[4], region: r, group: r.group, cap: !r.cities.length };
@@ -54,14 +57,14 @@
     }
     for (const l of A.features.trim().split('\n')) {
       const p = l.split('|'), e = eng();
-      M.feats.push({ t: 'f', map: k, kind: p[0], key: p[2], id: `${k}/f/${p[2]}`, zh: p[1], en: p[2], ipa: p[3], info: p[p.length - 1], infoEn: e[1], group: M.kinds[0][p[0]], year: k === 'by' ? p[5] : '' });
+      M.feats.push({ t: 'f', map: k, kind: p[0], key: p[2], id: `${k}/f/${p[2]}`, zh: p[1], en: p[2], ipa: p[3], info: p[p.length - 1], infoEn: e[1], group: M.kinds[0][p[0]], year: A.slices ? p[5] : '' });
     }
-    if (k === 'by') { // 各時間點的主政者
+    if (A.slices) { // 各時間點的主政者
       M.sides = Object.fromEntries(Object.entries(A.sides).map(([s, v]) => { const p = v.split('|'); return [s, { zh: p[0], en: p[1], note: p[2] }]; }));
-      M.slices = A.slices.map((s, i) => ({ id: s[0], zh: s.slice(1), en: window.EN.bySlices[i], who: {} }));
+      M.slices = A.slices.map((s, i) => ({ id: s[0], zh: s.slice(1), en: window.EN[k + 'Slices'][i], who: {} }));
       for (const l of A.who.trim().split('\n')) {
         const [id, ...w] = l.split('|'); let last;
-        w.forEach((v, i) => { if (v !== '=') { const [side, zh] = v.split(' '); last = { side, zh, en: zh.split('、').map((n) => window.EN.byWho[n]).join(', ') }; } M.slices[i].who[id] = last; });
+        w.forEach((v, i) => { if (v !== '=') { const [side, zh] = v.split(' '); last = { side, zh, en: zh.split('、').map((n) => window.EN[k + 'Who'][n]).join(', ') }; } M.slices[i].who[id] = last; });
       }
     }
     M.people.sort((a, b) => a.y - b.y);
@@ -84,18 +87,18 @@
   MAP.load = async function (k) {
     if (M && M.k === k) return;
     await need(k);
-    const keep = G && M.k !== 'eu' && k !== 'eu'; // 中國現代與北洋地圖投影相同，切換時保留視角
+    const root = (n) => D.NOW[n] || n, keep = G && root(M.k) === root(k); // 現代與歷史地圖切換時保留視角
     G = window.GEO[k]; M = D[k];
     const e = G.ext;
     const big = (G.big || M.feats.filter((f) => f.kind === '河').map((f) => G.feats[f.key].d)).map((d) => `<path class="big" d="${d}"/>`).join('');
     world.innerHTML = `<path class="base" d="${G.base}"/>` + M.regions.map((r) => `<path class="reg c${G.regions[r.key].c}" data-id="${r.id}" d="${G.regions[r.key].d}"><title>${esc(r.zh)} ${esc(r.en)}</title></path>`).join('') +
       (M.slices ? `<defs><pattern id="hatch" width="9" height="9" patternUnits="userSpaceOnUse" patternTransform="rotate(45)"><path d="M0 0V9"/></pattern></defs>` + M.regions.filter((r) => M.slices.some((s) => /zi|wai/.test(s.who[r.key].side))).map((r) => `<path class="hatch" data-of="${r.key}" d="${G.regions[r.key].d}"/>`).join('') : '') +
-      `<image class="relief" href="img/relief-${k === 'by' ? 'cn' : k}.webp" x="${e[0]}" y="${e[1]}" width="${e[2] - e[0]}" height="${e[3] - e[1]}" preserveAspectRatio="none"/>` +
+      `<image class="relief" href="img/relief-${root(k)}.webp" x="${e[0]}" y="${e[1]}" width="${e[2] - e[0]}" height="${e[3] - e[1]}" preserveAspectRatio="none"/>` +
       `<path class="lakes" d="${G.lakes}"/><path class="rivers" d="${G.rivers}"/>${big}` + (G.dash ? `<path class="dash" d="${G.dash}"/>` : '') + '<g id="fx"></g>';
     aim = null; paint(); size(); jump(keep ? { ...V } : whole());
   };
-  /* 北洋時期：按所選時間點的派系着色 */
-  const now = () => M.slices && M.slices[set.slice];
+  /* 歷史地圖：按所選時間點的勢力着色 */
+  const now = () => M.slices && M.slices[M.k === 'by' ? set.slice : set.sliceEo];
   function paint() {
     const s = now(); if (!s) return;
     world.querySelectorAll('.reg').forEach((p) => { p.setAttribute('class', p.getAttribute('class').replace(/\b(c\d|s-\w+)\b/, 's-' + s.who[D.items[p.dataset.id].key].side)); });
@@ -224,8 +227,8 @@
         const x = q.p[0] * V.k + V.x, y = q.p[1] * V.k + V.y;
         if (x < -60 || y < -30 || x > W + 60 || y > H + 30) continue;
         const i = q.i, zh = i.zh.replace(/（.*）/, ''), en = i.en.replace(/ \(.*\)/, ''), lang = opt.only ? 'both' : set.lang;
-        const w0 = now() && i.t === 'r' && !opt.only && set.layers.主 !== false && now().who[i.key]; // 北洋時期：省名下列出主政者
-        const a = lang === 'en' ? en : zh, wEn = lang === 'en' || (lang === 'both' && set.ui === 'en'), b = w0 ? (wEn ? w0.en : w0.zh) : lang === 'both' ? en : '';
+        const w0 = now() && i.t === 'r' && !opt.only && set.layers.主 !== false && now().who[i.key]; // 歷史地圖：地名下列出主政者
+        const a = lang === 'en' ? en : zh, wEn = lang === 'en' || (lang === 'both' && set.ui === 'en'), b = w0 ? (wEn ? w0.en.replace(/ \(.*?\)/, '') : w0.zh.replace(/（.*?）/g, '')) : lang === 'both' ? en : '';
         const e = Math.max(12.5, q.px * 0.8), w = Math.max(wide(a, q.px * (lang === 'en' ? 1.05 : i.kind === '地' ? 1.22 : 1.06)), b ? wide(b, e) : 0) / 2 + 3, h = q.px * 0.62, h2 = b ? e : 0;
         const cy = y + q.dy - (q.dy ? h2 : 0), box = [x - w, cy - h, x + w, cy + h + h2 * 1.05];
         if (i.t === 'c') { dots.push(q); if (hit(box)) continue; used.push([x - 5, y - 5, x + 5, y + 5]); } else if (i.year && !opt.only) { dots.push(q); if (hit(box)) continue; used.push([x - 6, y - 6, x + 6, y + 6]); } else if (hit(box)) continue;

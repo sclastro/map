@@ -2,17 +2,17 @@
 const assert = require('assert'), fs = require('fs'), path = require('path');
 globalThis.window = {};
 const d = path.join(__dirname, '..', 'data');
-for (const f of ['china', 'europe', 'beiyang', 'china-en', 'europe-en', 'beiyang-en', 'jyutping', 'geo-cn', 'geo-by', 'geo-eu']) require(path.join(d, f + '.js'));
+for (const f of ['china', 'europe', 'beiyang', 'europe-old', 'china-en', 'europe-en', 'beiyang-en', 'europe-old-en', 'jyutping', 'geo-cn', 'geo-by', 'geo-eu', 'geo-eo']) require(path.join(d, f + '.js'));
 const { ATLAS, GEO, JYUT, EN } = window;
 const count = {};
-for (const k of ['cn', 'by', 'eu']) {
+for (const k of ['cn', 'by', 'eu', 'eo']) {
   const n = (count[k] = { 區域: 0, 城市: 0, 人物: 0, 地理事物: 0 }), ids = new Set();
   let r;
   for (const l of ATLAS[k].text.trim().split('\n')) {
     const p = l.slice(1).split('|');
     if (l[0] === '@') { r = p[0]; n.區域++; assert.equal(p.length, 9, l); assert(ATLAS[k].groups.includes(p[5]), l); assert(GEO[k].regions[r].d.length > 20, l); assert(JYUT[p[2]], l); assert(!ids.has(r)); ids.add(r); }
     else if (l[0] === '.') { n.城市++; assert.equal(p.length, k === 'eu' ? 5 : 4, l); assert(GEO[k].cities[`${r}:${p[1]}`], l); assert(JYUT[p[0]], l); }
-    else if (l[0] === '*') { n.人物++; assert.equal(p.length, 6, l); assert((k === 'by' ? '軍政革' : '政文科').includes(p[3]), l); assert(JYUT[p[0]], l); }
+    else if (l[0] === '*') { n.人物++; assert.equal(p.length, 6, l); assert(({ by: '軍政革', eo: '政軍教文科' }[k] || '政文科').includes(p[3]), l); assert(JYUT[p[0]], l); }
     else assert.fail(l);
   }
   for (const l of ATLAS[k].features.trim().split('\n')) { n.地理事物++; const p = l.split('|'); const f = GEO[k].feats[p[2]]; assert(f.pt ? f.l.length === 2 : f.d.length > 10, l); assert(JYUT[p[1]], l); }
@@ -23,18 +23,18 @@ for (const k of ['cn', 'by', 'eu']) {
   zh.forEach((l, i) => {
     const a = l.slice(1).split('|'), e = en[i].slice(1).split('|'), m = `${l} ← ${en[i]}`;
     assert.equal(en[i][0], l[0], m); assert(!/[\u4e00-\u9fff]/.test(en[i]), m); assert(e[l[0] === '@' ? 2 : e.length - 1].length > 5 && e.every((x, n) => x || n === 0), m);
-    if (l[0] === '@') { cs = []; assert.equal(e[0], a[0], m); assert.equal(e.length, k === 'by' ? 4 : 3, m); }
+    if (l[0] === '@') { cs = []; assert.equal(e[0], a[0], m); assert.equal(e.length, ATLAS[k].slices ? 4 : 3, m); }
     else if (l[0] === '.') { cs.push(a[0]); assert.equal(e.length, 1, m); }
     else if (l[0] === '*') { assert.equal(e.length, 2, m); assert(e[0] || cs.includes(a[4].replace('>', '')), '須填英文地點：' + m); }
     else { assert.equal(e[0], a[2], m); assert.equal(e.length, 2, m); }
   });
 }
 assert.equal(count.cn.區域, 34); assert.equal(count.eu.區域, 50);
-/* 北洋時期：每個省區在每個時間點均須有主政者，並有英文名 */
-{
-  const B = ATLAS.by, rows = B.who.trim().split('\n').map((l) => l.split('|'));
-  assert.deepEqual(rows.map((r) => r[0]).sort(), Object.keys(GEO.by.regions).sort()); assert.equal(EN.bySlices.length, B.slices.length);
-  for (const r of rows) { assert.equal(r.length, B.slices.length + 1, r[0]); assert.notEqual(r[1], '='); for (const c of r.slice(1)) if (c !== '=') { const [s, n] = c.split(' '); assert(B.sides[s], c); n.split('、').forEach((x) => assert(EN.byWho[x], x)); } }
+/* 歷史地圖：每個地區在每個時間點均須有主政者，並有英文名 */
+for (const k of ['by', 'eo']) {
+  const B = ATLAS[k], rows = B.who.trim().split('\n').map((l) => l.split('|'));
+  assert.deepEqual(rows.map((r) => r[0]).sort(), Object.keys(GEO[k].regions).sort()); assert.equal(EN[k + 'Slices'].length, B.slices.length);
+  for (const r of rows) { assert.equal(r.length, B.slices.length + 1, r[0]); assert.notEqual(r[1], '='); for (const c of r.slice(1)) if (c !== '=') { const [s, n] = c.split(' '); assert(B.sides[s], c); n.split('、').forEach((x) => assert(EN[k + 'Who'][x], x)); } }
 }
 for (const [z, j] of Object.entries(JYUT)) { const s = z.replace(/（.*?）|[·\-]/g, ''); assert.equal(j.split(' ').length, [...s].length, z + ' ' + j); }
 
