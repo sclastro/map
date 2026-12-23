@@ -14,13 +14,13 @@
   const clean = (s) => s.replace(/（.*?）|\(.*?\)/g, '').replace(/[–·]/g, ' ');
   /* parts: [[文字, 'yue'|'en'], …] */
   T.say = function (parts, set, warn) {
-    if (!synth) return warn('此瀏覽器不支援語音，請改用 Chrome、Edge 或 Safari。');
+    if (!synth) return warn('none');
     refresh();
     synth.cancel();
     for (const [text, k] of parts) {
       const list = T.voices[k], u = new SpeechSynthesisUtterance(clean(text));
       const v = list.find((x) => x.name === set[k + 'Voice']) || list[0];
-      if (T.loaded && !v) { warn(k === 'yue' ? '此裝置沒有粵語語音。安裝方法見「設定」。' : '此裝置沒有英式英語語音。安裝方法見「設定」。'); continue; }
+      if (T.loaded && !v) { warn(k); continue; }
       if (v) u.voice = v;
       u.lang = v ? v.lang.replace('_', '-') : k === 'yue' ? 'zh-HK' : 'en-GB';
       u.rate = set.rate === 'slow' ? 0.65 : 0.92;

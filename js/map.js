@@ -4,21 +4,40 @@
   const FIELDS = { 政: '政治', 文: '文化', 科: '科學' };
   const KINDS = { 山: '山脈', 河: '河流', 湖: '湖泊', 海: '海域', 地: '地形' };
   D.FIELDS = FIELDS; D.KINDS = KINDS;
+  D.FIELDS_EN = { 政: 'Politics', 文: 'Culture', 科: 'Science' };
+  D.KINDS_EN = { 山: 'Mountains', 河: 'Rivers', 湖: 'Lakes', 海: 'Seas', 地: 'Landforms' };
+  /* 年份的英文寫法 */
+  const ERA = { 春秋: 'Spring and Autumn period', 戰國: 'Warring States period', 東周: 'Eastern Zhou', 西漢: 'Western Han', 北魏: 'Northern Wei' };
+  const nth = (n) => n + (n % 100 > 10 && n % 100 < 14 ? 'th' : ['th', 'st', 'nd', 'rd'][n % 10] || 'th');
+  D.yearsEn = (s) => {
+    if (ERA[s]) return ERA[s];
+    const c = s.match(/^(約?)(前?)(\d+)世紀$/);
+    if (c) return `${c[1] && 'c. '}${nth(+c[3])} century${c[2] && ' BC'}`;
+    const [a, b] = s.split('–').map((x) => ({ c: x.includes('約') ? 'c. ' : '', bc: x.includes('前'), n: x.replace(/[約前]/g, '') }));
+    if (!b.n) return `born ${a.c}${a.n}`;
+    if (a.n === '?') return `died ${b.c}${b.n}${b.bc ? ' BC' : ''}`;
+    if (b.n === '?') return `born ${a.c}${a.n}`;
+    if (a.bc && !b.bc) return `${a.c}${a.n} BC – ${b.c}AD ${b.n}`;
+    return `${a.c}${a.n}–${b.c}${b.n}${b.bc ? ' BC' : ''}`;
+  };
   for (const k of ['cn', 'eu']) {
     const A = window.ATLAS[k], M = (D[k] = { k, zh: A.zh, en: A.en, groups: A.groups, groupsEn: A.groupsEn, regions: [], cities: [], feats: [], people: [] });
-    let r;
+    const E = window.EN[k].trim().split('\n'); // 英文內容，與中文逐行對應
+    let r, n = 0;
+    const eng = () => E[n++].slice(1).split('|');
     for (const l of A.text.trim().split('\n')) {
-      const p = l.slice(1).split('|');
+      const p = l.slice(1).split('|'), e = eng();
       if (l[0] === '@') {
-        r = { t: 'r', map: k, key: p[0], id: `${k}/r/${p[0]}`, zh: p[2], en: p[3], ipa: p[4], group: p[5], full: p[7], info: p[8], cities: [], people: [] };
+        r = { t: 'r', map: k, key: p[0], id: `${k}/r/${p[0]}`, zh: p[2], en: p[3], ipa: p[4], group: p[5], full: p[7], info: p[8], fullEn: e[1], infoEn: e[2], cities: [], people: [] };
         if (k === 'cn') r.abbr = p[6]; else r.alt = p[6];
         M.regions.push(r);
       } else if (l[0] === '.') {
-        const c = { t: 'c', map: k, key: `${r.key}:${p[1]}`, id: `${k}/c/${r.key}:${p[1]}`, zh: p[0], en: p[1].replace(' (Jilin)', ''), info: p[3], ipa: p[4], region: r, group: r.group, cap: !r.cities.length };
+        const c = { t: 'c', map: k, key: `${r.key}:${p[1]}`, id: `${k}/c/${r.key}:${p[1]}`, zh: p[0], en: p[1].replace(' (Jilin)', ''), info: p[3], infoEn: e[0], ipa: p[4], region: r, group: r.group, cap: !r.cities.length };
         c.same = c.zh === r.zh; // 直轄市及城邦：城市與區域同名，不另出題
         r.cities.push(c); M.cities.push(c);
       } else {
-        const o = { t: 'p', map: k, zh: p[0], en: p[1], years: p[2], field: p[3], active: p[4][0] === '>', place: p[4].replace('>', ''), deed: p[5], region: r };
+        const o = { t: 'p', map: k, zh: p[0], en: p[1], years: p[2], field: p[3], active: p[4][0] === '>', place: p[4].replace('>', ''), deed: p[5], deedEn: e[1], region: r };
+        o.placeEn = e[0] || r.cities.find((c) => c.zh === o.place).en;
         const y = o.years.match(/(前?)(\d+)/);
         o.y = !y ? { 春秋: -550, 戰國: -300, 東周: -400, 西漢: -50, 北魏: 500 }[o.years] : /世紀/.test(o.years) ? (y[1] ? -y[2] * 100 + 50 : y[2] * 100 - 50) : (y[1] ? -1 : 1) * y[2];
         if (o.years[0] === '?' && y) o.y -= 50;
@@ -26,8 +45,8 @@
       }
     }
     for (const l of A.features.trim().split('\n')) {
-      const p = l.split('|');
-      M.feats.push({ t: 'f', map: k, kind: p[0], key: p[2], id: `${k}/f/${p[2]}`, zh: p[1], en: p[2], ipa: p[3], info: p[p.length - 1], group: KINDS[p[0]] });
+      const p = l.split('|'), e = eng();
+      M.feats.push({ t: 'f', map: k, kind: p[0], key: p[2], id: `${k}/f/${p[2]}`, zh: p[1], en: p[2], ipa: p[3], info: p[p.length - 1], infoEn: e[1], group: KINDS[p[0]] });
     }
     M.people.sort((a, b) => a.y - b.y);
     for (const i of [...M.regions, ...M.cities, ...M.feats]) D.items[i.id] = i;
@@ -43,7 +62,7 @@
 
   const loading = {};
   const need = (k) => window.GEO && window.GEO[k] ? Promise.resolve() : (loading[k] = loading[k] || new Promise((ok, no) => {
-    const s = document.createElement('script'); s.src = `data/geo-${k}.js`; s.onload = ok; s.onerror = () => { delete loading[k]; no(new Error('地圖數據未能載入')); }; document.body.append(s);
+    const s = document.createElement('script'); s.src = `data/geo-${k}.js`; s.onload = ok; s.onerror = () => { delete loading[k]; no(new Error('geo')); }; document.body.append(s);
   }));
 
   MAP.load = async function (k) {
@@ -58,9 +77,11 @@
     size(); jump(whole());
   };
 
-  function size() { const b = stage.getBoundingClientRect(); W = b.width || W; H = b.height || H; if (G) home = Math.min((W - 16) / G.w, (H - 78) / G.h); }
+  let foot = 78; // 底部工具列所佔高度，英文版於手機會分為兩行
+  MAP.refit = (all) => { size(); if (all) MAP.home(); };
+  function size() { foot = Math.max(78, $('#tools').offsetHeight + 36); const b = stage.getBoundingClientRect(); W = b.width || W; H = b.height || H; if (G) home = Math.min((W - 16) / G.w, (H - foot) / G.h); }
   /* 全圖：預留底部工具列的位置 */
-  const whole = () => ({ k: home, x: (W - G.w * home) / 2, y: 14 + (H - 78 - G.h * home) / 2 });
+  const whole = () => ({ k: home, x: (W - G.w * home) / 2, y: 14 + (H - foot - G.h * home) / 2 });
   function fitBox(b, pad, maxZ = 16) {
     const w = Math.max(b[2] - b[0], 1), h = Math.max(b[3] - b[1], 1);
     const k = Math.min(maxZ * home, Math.max(home * 0.9, Math.min(W / w, H / h) * pad));

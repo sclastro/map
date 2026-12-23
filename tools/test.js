@@ -2,8 +2,8 @@
 const assert = require('assert'), fs = require('fs'), path = require('path');
 globalThis.window = {};
 const d = path.join(__dirname, '..', 'data');
-for (const f of ['china', 'europe', 'jyutping', 'geo-cn', 'geo-eu']) require(path.join(d, f + '.js'));
-const { ATLAS, GEO, JYUT } = window;
+for (const f of ['china', 'europe', 'china-en', 'europe-en', 'jyutping', 'geo-cn', 'geo-eu']) require(path.join(d, f + '.js'));
+const { ATLAS, GEO, JYUT, EN } = window;
 const count = {};
 for (const k of ['cn', 'eu']) {
   const n = (count[k] = { 區域: 0, 城市: 0, 人物: 0, 地理事物: 0 }), ids = new Set();
@@ -16,6 +16,18 @@ for (const k of ['cn', 'eu']) {
     else assert.fail(l);
   }
   for (const l of ATLAS[k].features.trim().split('\n')) { n.地理事物++; const p = l.split('|'); assert(GEO[k].feats[p[2]].d.length > 10, l); assert(JYUT[p[1]], l); }
+  /* 英文內容須與中文逐行對應，且不含中文 */
+  const zh = [...ATLAS[k].text.trim().split('\n'), ...ATLAS[k].features.trim().split('\n').map((l) => '~' + l)], en = EN[k].trim().split('\n');
+  assert.equal(en.length, zh.length, k + ' 英文行數不符');
+  let cs = [];
+  zh.forEach((l, i) => {
+    const a = l.slice(1).split('|'), e = en[i].slice(1).split('|'), m = `${l} ← ${en[i]}`;
+    assert.equal(en[i][0], l[0], m); assert(!/[\u4e00-\u9fff]/.test(en[i]), m); assert(e[e.length - 1].length > 5, m);
+    if (l[0] === '@') { cs = []; assert.equal(e[0], a[0], m); assert.equal(e.length, 3, m); }
+    else if (l[0] === '.') { cs.push(a[0]); assert.equal(e.length, 1, m); }
+    else if (l[0] === '*') { assert.equal(e.length, 2, m); assert(e[0] || cs.includes(a[4].replace('>', '')), '須填英文地點：' + m); }
+    else { assert.equal(e[0], a[2], m); assert.equal(e.length, 2, m); }
+  });
 }
 assert.equal(count.cn.區域, 34); assert.equal(count.eu.區域, 50);
 for (const [z, j] of Object.entries(JYUT)) { const s = z.replace(/（.*?）|[·\-]/g, ''); assert.equal(j.split(' ').length, [...s].length, z + ' ' + j); }

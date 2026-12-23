@@ -104,7 +104,9 @@ function build(k) {
   });
 
   const out = { w: 1000, h: Math.round(height), ext: cfg.ext, base: gp(feature(topo, topo.objects.base)), regions: {}, cities: {}, feats: {} };
-  if (dash) out.dash = gp(dash);
+  if (dash) { // 原圖形環繞方向相反，裁切後會多出整個圖框，須移除
+    const [a, b, c, d] = cfg.ext; out.dash = gp(dash).replaceAll(`M${a},${b}L${c},${b}L${c},${d}L${a},${d}Z`, '');
+  }
   R.forEach((r, i) => {
     let f = feature(topo, topo.objects['r_' + r.id]), d = gp(f);
     if (!d || d.length < 40) { f = { type: 'Feature', geometry: src[r.id] }; d = gp(f); }
