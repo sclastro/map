@@ -2,5 +2,6 @@
   // Cloudflare Workers 靜態網站設定：只上載 npm run build 產生的 dist 資料夾
   "name": "cc-map",
   "compatibility_date": "2026-12-01",
+  "workers_dev": true, // 啟用 cc-map.<帳戶子網域>.workers.dev 網址
   "assets": { "directory": "./dist" }
 }
