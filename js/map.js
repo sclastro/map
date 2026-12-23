@@ -213,7 +213,7 @@
     const minZ = { 海: 0.7, 山: 1.15, 河: 1.35, 湖: 1.7, 地: 1.25, 戰: 1.5, 事: 1.5 }, lay = { 戰: '戰', 事: '戰', 海: '海', 湖: '海', 河: '河', 山: '山', 地: '地' };
     for (const f of M.feats) {
       if (f !== sel && (L[lay[f.kind]] === false || z < minZ[f.kind] || (z > 9 && !f.year))) continue;
-      add(f, G.feats[f.key].l, f === sel ? 1e9 : { 戰: 890, 事: 880, 海: 960, 山: 950, 河: 800, 湖: 700, 地: 600 }[f.kind], f === sel ? 19 : 14, f.year ? 17 : 0);
+      add(f, G.feats[f.key].l, f === sel ? 1e9 : { 戰: 890, 事: 880, 海: 960, 山: 950, 河: 800, 湖: 700, 地: 600 }[f.kind], f === sel ? 19 : 14, f.year ? (f === sel ? 21 : 17) : 0);
     }
     return list.sort((a, b) => b.pr - a.pr);
   }
@@ -230,10 +230,10 @@
         const w0 = now() && i.t === 'r' && !opt.only && set.layers.主 !== false && now().who[i.key]; // 歷史地圖：地名下列出主政者
         const a = lang === 'en' ? en : zh, wEn = lang === 'en' || (lang === 'both' && set.ui === 'en'), b = w0 ? (wEn ? w0.en.replace(/ \(.*?\)/, '') : w0.zh.replace(/（.*?）/g, '')) : lang === 'both' ? en : '';
         const e = Math.max(12.5, q.px * 0.8), w = Math.max(wide(a, q.px * (lang === 'en' ? 1.05 : i.kind === '地' ? 1.22 : 1.06)), b ? wide(b, e) : 0) / 2 + 3, h = q.px * 0.62, h2 = b ? e : 0;
-        const cy = y + q.dy - (q.dy ? h2 : 0), box = [x - w, cy - h, x + w, cy + h + h2 * 1.05];
+        const up = q.dy < 0, cy = y + q.dy - (up ? h2 : 0), box = [x - w, cy - h, x + w, cy + h + h2 * 1.05];
         if (i.t === 'c') { dots.push(q); if (hit(box)) continue; used.push([x - 5, y - 5, x + 5, y + 5]); } else if (i.year && !opt.only) { dots.push(q); if (hit(box)) continue; used.push([x - 6, y - 6, x + 6, y + 6]); } else if (hit(box)) continue;
         used.push(box);
-        q.svg = `<g class="${i.t === 'f' ? 'f' + i.kind : ''} ${i === opt.sel || opt.only ? 'on' : ''}"><text class="${i.t} ${lang === 'en' ? 'en' : ''}" y="${(q.dy - (q.dy ? h2 : 0) + q.px * 0.36).toFixed(1)}" style="font-size:${(q.px * (lang === 'en' ? 1.05 : 1)).toFixed(1)}px">${esc(a)}</text>${b ? `<text class="${w0 ? 'who' : ''} ${w0 && !wEn ? '' : 'en'}" y="${(q.dy + q.px * 0.36 + (q.dy ? 0 : e)).toFixed(1)}" style="font-size:${e.toFixed(1)}px">${esc(b)}</text>` : ''}</g>`;
+        q.svg = `<g class="${i.t === 'f' ? 'f' + i.kind : ''} ${i === opt.sel || opt.only ? 'on' : ''}"><text class="${i.t} ${lang === 'en' ? 'en' : ''}" y="${(q.dy - (up ? h2 : 0) + q.px * 0.36).toFixed(1)}" style="font-size:${(q.px * (lang === 'en' ? 1.05 : 1)).toFixed(1)}px">${esc(a)}</text>${b ? `<text class="${w0 ? 'who' : ''} ${w0 && !wEn ? '' : 'en'}" y="${(q.dy + q.px * 0.36 + (up ? 0 : e)).toFixed(1)}" style="font-size:${e.toFixed(1)}px">${esc(b)}</text>` : ''}</g>`;
         shown.push(q);
       }
       labels.innerHTML = shown.map((q) => q.svg).join('');
