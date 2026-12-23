@@ -4,6 +4,40 @@
   const KEY = 'yutu.v1';
   const S = { cards: {}, set: {}, reset: 0, STEPS };
   const listeners = [];
+  /* 改用英文名稱的城市：舊卡鍵 → 新卡鍵，令原有溫習紀錄得以保留 */
+  const RENAMED = {
+    "eo/c/bra:'s-Hertogenbosch": "eo/c/bra:Den Bosch ('s-Hertogenbosch)",
+    "eo/c/swa:Konstanz": "eo/c/swa:Constance",
+    "eo/c/sty:Laibach (Ljubljana)": "eo/c/sty:Ljubljana (Laibach)",
+    "eo/c/tyr:Bozen": "eo/c/tyr:Bolzano (Bozen)",
+    "eo/c/swi:Zürich": "eo/c/swi:Zurich",
+    "eo/c/boh:Brünn (Brno)": "eo/c/boh:Brno (Brünn)",
+    "eo/c/boh:Kuttenberg (Kutná Hora)": "eo/c/boh:Kutná Hora (Kuttenberg)",
+    "eo/c/sil:Liegnitz (Legnica)": "eo/c/sil:Legnica (Liegnitz)",
+    "eo/c/brb:Brandenburg an der Havel": "eo/c/brb:Brandenburg (town)",
+    "eo/c/den:Helsingør": "eo/c/den:Elsinore (Helsingør)",
+    "eo/c/nwy:Nidaros (Trondheim)": "eo/c/nwy:Trondheim (Nidaros)",
+    "eo/c/ice:Þingvellir": "eo/c/ice:Thingvellir",
+    "eo/c/fin:Åbo (Turku)": "eo/c/fin:Turku (Åbo)",
+    "eo/c/fin:Helsingfors (Helsinki)": "eo/c/fin:Helsinki (Helsingfors)",
+    "eo/c/liv:Reval (Tallinn)": "eo/c/liv:Tallinn (Reval)",
+    "eo/c/liv:Dorpat (Tartu)": "eo/c/liv:Tartu (Dorpat)",
+    "eo/c/kur:Mitau (Jelgava)": "eo/c/kur:Jelgava (Mitau)",
+    "eo/c/kur:Goldingen (Kuldīga)": "eo/c/kur:Kuldīga (Goldingen)",
+    "eo/c/kur:Windau (Ventspils)": "eo/c/kur:Ventspils (Windau)",
+    "eo/c/pru:Marienburg (Malbork)": "eo/c/pru:Malbork (Marienburg)",
+    "eo/c/gal:Lemberg (Lviv)": "eo/c/gal:Lviv (Lemberg)",
+    "eo/c/hun:Neusatz (Novi Sad)": "eo/c/hun:Novi Sad (Neusatz)",
+    "eo/c/tra:Hermannstadt (Sibiu)": "eo/c/tra:Sibiu (Hermannstadt)",
+    "eo/c/tra:Klausenburg (Cluj)": "eo/c/tra:Cluj (Klausenburg)",
+    "eo/c/tra:Kronstadt (Brașov)": "eo/c/tra:Brașov (Kronstadt)",
+    "eo/c/tra:Temeswar (Timișoara)": "eo/c/tra:Timișoara (Temeswar)",
+    "eo/c/cro:Agram (Zagreb)": "eo/c/cro:Zagreb (Agram)",
+    "eo/c/dal:Spalato (Split)": "eo/c/dal:Split (Spalato)",
+    "eo/c/rum:Angora (Ankara)": "eo/c/rum:Ankara (Angora)",
+    "eu/c/ch:Zürich": "eu/c/ch:Zurich",
+  };
+  const moved = (k) => { const [id, l] = k.split('#'); return RENAMED[id] ? `${RENAMED[id]}#${l}` : k; };
   const dayStart = (t) => { const d = new Date(t); d.setHours(0, 0, 0, 0); return d; };
 
   S.next = function (card, ok, now) {
@@ -24,7 +58,7 @@
   S.merge = function (cards, reset) {
     let ch = false;
     if (reset > S.reset) { S.reset = reset; ch = true; }
-    for (const k in cards || {}) if (S.valid(cards[k]) && /^(cn|by|eu|eo)\/[rcf]\/.+#(zh|en)$/.test(k) && (!S.cards[k] || S.cards[k].t < cards[k].t)) { const { b, d, t, n, w } = cards[k]; S.cards[k] = { b, d, t, n, w }; ch = true; }
+    for (const old in cards || {}) { const k = moved(old); if (S.valid(cards[old]) && /^(cn|by|eu|eo)\/[rcf]\/.+#(zh|en)$/.test(k) && (!S.cards[k] || S.cards[k].t < cards[old].t)) { const { b, d, t, n, w } = cards[old]; S.cards[k] = { b, d, t, n, w }; ch = true; } }
     for (const k in S.cards) if (S.cards[k].t < S.reset) { delete S.cards[k]; ch = true; }
     return ch;
   };

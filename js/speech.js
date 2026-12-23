@@ -12,13 +12,17 @@
   }
   if (synth) { refresh(); if (synth.addEventListener) synth.addEventListener('voiceschanged', refresh); }
   const clean = (s) => s.replace(/（.*?）|\(.*?\)/g, '').replace(/[–·]/g, ' ');
+  /* 英語語音未必認得波蘭文、冰島文等字母，讀前轉為普通字母；法文、德文常見的附加符號則保留 */
+  const LET = { ł: 'l', Ł: 'L', đ: 'd', Đ: 'D', ð: 'd', þ: 'th', Þ: 'Th', ø: 'o', Ø: 'O', æ: 'ae', Æ: 'Ae', ı: 'i' };
+  const plain = (s) => s.normalize('NFC').replace(/[^\x00-\x7fàâäçéèêëîïôöûùüñÀÂÄÇÉÈÊËÎÏÔÖÛÙÜÑ]/g, (c) => LET[c] || c.normalize('NFD').replace(/[\u0300-\u036f]/g, ''));
+  T.plain = plain;
   /* parts: [[文字, 'yue'|'en'], …] */
   T.say = function (parts, set, warn) {
     if (!synth) return warn('none');
     refresh();
     synth.cancel();
     for (const [text, k] of parts) {
-      const list = T.voices[k], u = new SpeechSynthesisUtterance(clean(text));
+      const list = T.voices[k], u = new SpeechSynthesisUtterance(k === 'en' ? plain(clean(text)) : clean(text));
       const v = list.find((x) => x.name === set[k + 'Voice']) || list[0];
       if (T.loaded && !v) { warn(k); continue; }
       if (v) u.voice = v;

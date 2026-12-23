@@ -33,7 +33,7 @@ npm test
 
 ### 歐洲歷史地圖
 
-內容在 `data/europe-old.js`（英文在 `data/europe-old-en.js`），格式與北洋時期相同，`who` 一段是各地區在三個年份的宗主勢力及統治者。地區由 `python3 tools/build-eo-regions.py` 以今日行政區拼合，輸出 `tools/eo-regions.json`。
+內容在 `data/europe-old.js`（英文在 `data/europe-old-en.js`），格式與北洋時期相同，`who` 一段是各地區在三個年份的宗主勢力及統治者。拉丁字母名稱一律用英文通用名稱，發音即據此讀出；英文史書本身沿用舊名者（如 Danzig、Breslau）保留舊名，其他舊名放在括號內。更改城市英文名稱時，須在 `js/srs.js` 的 `RENAMED` 補上新舊卡鍵，否則該城市的溫習紀錄會失去。地區由 `python3 tools/build-eo-regions.py` 以今日行政區拼合，輸出 `tools/eo-regions.json`。
 
 疆界只屬約略。德意志、意大利等地小邦林立，合併為較大的地區，只標示其中主要的統治者；飛地及年內易手的地方未能逐一反映。例如濱海阿爾卑斯全歸薩伏依，東庇里牛斯全歸加泰羅尼亞，北布拉班特於 1789 年實屬荷蘭，愛奧尼亞群島於 1789 年實屬威尼斯。高加索大部分及安納托利亞東部未列入。
 
