@@ -85,11 +85,15 @@
   let G, M, W = 800, H = 600, home = 1, opt = {}, set = { lang: 'both', layers: {} }, onPick = () => {}, dirty = true, shown = [];
   const MAP = (window.MAP = { get zoom() { return V.k / home; } });
 
-  const loading = {};
-  const need = (k) => window.GEO && window.GEO[k] ? Promise.resolve() : (loading[k] = loading[k] || new Promise((ok, no) => {
-    const s = document.createElement('script'); s.src = `data/geo-${k}.js`; s.onload = ok; s.onerror = () => { delete loading[k]; no(new Error('geo')); }; document.body.append(s);
-  }));
+  let onSlow = () => {};
+  MAP.slow = (f) => { onSlow = f; };
+  const need = (k) => LOAD(`data/geo-${k}.js`, () => window.GEO && window.GEO[k], (n) => onSlow(n));
 
+  /* 地圖數據有範圍，外緣以漸變淡入海色，避免陸地突然截斷 */
+  const edges = ([a, b, c, d]) => {
+    const n = 110, r = (id, x1, y1, x2, y2, x, y, w, h) => `<linearGradient id="${id}" x1="${x1}" y1="${y1}" x2="${x2}" y2="${y2}"><stop class="fade" offset=".08"/><stop class="fade" offset="1" stop-opacity="0"/></linearGradient><rect class="veil" x="${x}" y="${y}" width="${w}" height="${h}" fill="url(#${id})"/>`;
+    return r('e1', 0, 0, 0, 1, a - 2, b - 2, c - a + 4, n) + r('e2', 0, 1, 0, 0, a - 2, d - n + 2, c - a + 4, n) + r('e3', 0, 0, 1, 0, a - 2, b - 2, n, d - b + 4) + r('e4', 1, 0, 0, 0, c - n + 2, b - 2, n, d - b + 4);
+  };
   MAP.load = async function (k) {
     if (M && M.k === k) return;
     await need(k);
@@ -99,8 +103,8 @@
     const big = (G.big || M.feats.filter((f) => f.kind === '河').map((f) => G.feats[f.key].d)).map((d) => `<path class="big" d="${d}"/>`).join('');
     world.innerHTML = `<path class="base" d="${G.base}"/>` + M.regions.map((r) => `<path class="reg c${G.regions[r.key].c}" data-id="${r.id}" d="${G.regions[r.key].d}"><title>${esc(r.zh)} ${esc(r.en)}</title></path>`).join('') +
       (M.slices ? `<defs><pattern id="hatch" width="9" height="9" patternUnits="userSpaceOnUse" patternTransform="rotate(45)"><path d="M0 0V9"/></pattern></defs>` + M.regions.filter((r) => M.slices.some((s) => /zi|wai/.test(s.who[r.key].side))).map((r) => `<path class="hatch" data-of="${r.key}" d="${G.regions[r.key].d}"/>`).join('') : '') +
-      `<image class="relief" href="img/relief-${root(k)}.webp" x="${e[0]}" y="${e[1]}" width="${e[2] - e[0]}" height="${e[3] - e[1]}" preserveAspectRatio="none"/>` + (M.slices ? '<path class="pow"/>' : '') +
-      `<path class="lakes" d="${G.lakes}"/><path class="rivers" d="${G.rivers}"/>${big}` + (G.dash ? `<path class="dash" d="${G.dash}"/>` : '') + '<g id="fx"></g>';
+      `<image class="relief" href="${FILE(`img/relief-${root(k)}.webp`)}" x="${e[0]}" y="${e[1]}" width="${e[2] - e[0]}" height="${e[3] - e[1]}" preserveAspectRatio="none"/>` + (M.slices ? '<path class="pow"/>' : '') +
+      `<path class="lakes" d="${G.lakes}"/><path class="rivers" d="${G.rivers}"/>${big}` + (G.dash ? `<path class="dash" d="${G.dash}"/>` : '') + edges(e) + '<g id="fx"></g>';
     world.classList.toggle('old', !!M.slices);
     const all = !keep || aim === MAP.home; aim = all ? MAP.home : null; paint(); size(); jump(all ? whole() : { ...V });
   };
@@ -164,16 +168,17 @@
     world.querySelectorAll('.hatch').forEach((p) => { p.style.display = /zi|wai/.test(s.who[p.dataset.of].side) ? '' : 'none'; });
   }
 
+  const slim = matchMedia('(max-width:900px)'); // 手機、摺機及平板
   let foot = 78, head = 0; // 底部及頂部控制項所佔高度
   MAP.refit = (all) => { size(); if (all) MAP.home(); else if (aim === MAP.home) jump(whole()); };
   function size() {
     cv = null;
     const b = stage.getBoundingClientRect(), t = Math.max($('#tools').offsetHeight, $('#time').offsetHeight); W = b.width || W; H = b.height || H;
-    foot = t ? Math.max(W > 700 ? 78 : 0, t + (W > 700 ? 36 : 22)) : 14; head = W > 700 || !M ? 0 : /^e/.test(M.k) ? 52 : 34;
-    if (G) home = Math.min((W - 16) / G.w, (H - foot - head) / G.h);
+    foot = t ? Math.max(slim.matches ? 0 : 78, t + (slim.matches ? 22 : 36)) : 14; head = !slim.matches || !M ? 0 : /^e/.test(M.k) ? (W > 600 ? 14 : 52) : W > 600 ? 0 : 34;
+    if (G) home = Math.max(0.06, Math.min((W - 16) / G.w, (H - foot - head) / G.h));
   }
   /* 全圖：預留底部工具列的位置 */
-  const whole = () => ({ k: home, x: (W - G.w * home) / 2, y: head + (W > 700 ? 14 : 4) + (H - foot - head - G.h * home) / 2 });
+  const whole = () => ({ k: home, x: (W - G.w * home) / 2, y: head + (slim.matches ? 4 : 14) + (H - foot - head - G.h * home) / 2 });
   function fitBox(b, pad, maxZ = 16) {
     const w = Math.max(b[2] - b[0], 1), h = Math.max(b[3] - b[1], 1);
     const k = Math.min(maxZ * home, Math.max(home * 0.9, Math.min(W / w, H / h) * pad));

@@ -4,7 +4,7 @@
   const esc = (s) => String(s).replace(/[&<>"']/g, (c) => `&#${c.charCodeAt(0)};`);
   const panel = $('#panel');
   SRS.load();
-  const set = Object.assign({ map: 'cn', lang: 'both', layers: {}, auto: true, rate: 'normal', ask: 'both', how: 'pick', max: 20, tab: 'place', tabBy: 'now', slice: 4, sliceEo: 1, ui: 'zh', big: false, wide: false }, SRS.set);
+  const set = Object.assign({ map: 'cn', lang: 'both', layers: {}, auto: true, rate: 'normal', ask: 'both', how: 'pick', max: 20, tab: 'place', tabBy: 'now', slice: 4, sliceEo: 1, ui: 'zh', big: false, wide: false, sheet: 'peek', sheet2: 'half' }, SRS.set);
   SRS.set = set;
   const st = { mode: 'browse', sel: null, group: null, ses: null, field: '', kind: 'r' };
   const M = () => DATA[set.map];
@@ -259,14 +259,18 @@
     $$('#lang button').forEach((b) => b.setAttribute('aria-pressed', b.dataset.lang === set.lang));
     $('#layers').innerHTML = (isOld() ? [['主', set.map === 'eo' ? L('統治者', 'Rulers') : L('主政者', 'Rulers')], ['戰', L('戰事', 'Events')], ['城', L('城市', 'Cities')], ['河', L('河流', 'Rivers')]] : [['城', L('城市', 'Cities')], ['山', L('山脈', 'Mountains')], ['河', L('河流', 'Rivers')], ['海', L('湖海', 'Water')], ['地', L('地形', 'Landforms')]]).map(([k, v]) => `<button data-layer="${k}" aria-pressed="${set.layers[k] !== false}">${v}</button>`).join('');
     $('#legend').innerHTML = legend();
-    chrome(); crumb(); dueBadge(); far();
+    chrome(); crumb(); dueBadge(); far(); hold();
     const s = st.ses;
     if (s) return { study, quiz, end }[s.step]();
     if (st.mode === 'browse') { MAP.show({ sel: st.sel, group: st.group }); browse(); } else { MAP.show({}); st.mode === 'learn' ? learn() : review(); }
   }
+  let asked = 0;
   async function useMap(k) {
     set.map = k; SRS.store();
-    try { await MAP.load(k); } catch (e) { panel.innerHTML = `<p>${L('地圖數據未能載入。請檢查網絡後重新載入。', 'The map could not be loaded. Check your connection and reload.')}</p>`; throw e; }
+    const n = ++asked, late = () => { if (n === asked) toast(L('網絡較慢，仍在載入地圖……', 'The network is slow. Still loading the map…')); };
+    MAP.slow(late);
+    try { await MAP.load(k); } catch (e) { if (n === asked) panel.innerHTML = `<h2>${L('地圖未能載入', 'The map did not load')}</h2><p>${L('已重試數次仍未成功，請檢查網絡。', 'Several tries failed. Please check your connection.')}</p><button class="btn go" data-act="retry">${L('再試一次', 'Try again')}</button>`; throw e; }
+    if (n !== asked) return new Promise(() => {}); // 載入期間已改選其他地圖
   }
   async function go(mode) { if (mode !== 'browse') set.wide = false; st.mode = mode; st.ses = null; st.sel = st.group = null; render(); MAP.home(); panel.scrollTop = 0; }
 
@@ -300,7 +304,9 @@
     if (b.id === 'wide') { set.wide = !set.wide; SRS.store(); chrome(); }
     if (b.id === 'ui') { set.ui = L('en', 'zh'); SRS.store(); const u = st.ses && st.ses.unit; if (u) st.ses.unit = units(u.map).find((x) => x.id === u.id); const y = panel.scrollTop; MAP.config(set); render(); panel.scrollTop = y; MAP.refit(!st.ses && !st.sel && !st.group); }
   });
+  const start = () => useMap(set.map).then(() => { render(); MAP.home(); });
   const acts = {
+    retry() { start(); },
     next() { st.ses.i++; render(); studyMap(); }, prev() { st.ses.i--; render(); studyMap(); },
     quiz() { startQuiz(mix(st.ses.items.flatMap((i) => langs().map((l) => `${i.id}#${l}`))), 'learn'); },
     review() { startQuiz(SRS.due().filter((k) => DATA.items[k.slice(0, k.lastIndexOf('#'))]).slice(0, set.max), 'review'); },
@@ -321,6 +327,41 @@
     if (s.step === 'study' && e.key === 'ArrowLeft' && s.i) acts.prev();
   });
   MAP.pick((i) => { if (st.ses) return; if (i) { if (i !== st.sel) select(i); } else if (st.sel || st.group) select(null); });
+
+  /* ---------- 手機、摺機及平板：可上下拉動的資料欄 ---------- */
+  const main = $('main'), grip = $('#grip'), slim = matchMedia('(max-width:900px)'), kindOf = () => (st.mode === 'browse' ? 'sheet' : 'sheet2');
+  function hold() {
+    const s = st.ses && st.ses.step !== 'study' ? 'fit' : set[kindOf()];
+    main.dataset.sheet = s; main.style.gridTemplateRows = '';
+    grip.setAttribute('aria-expanded', s !== 'peek'); grip.lastElementChild.textContent = s === 'peek' ? L('展開資料', 'Show details') : L('收起，放大地圖', 'Hide, enlarge map');
+  }
+  const pull = (s) => { set[kindOf()] = s; SRS.store(); hold(); };
+  let drag = null, dragged = false;
+  main.addEventListener('pointerdown', (e) => {
+    dragged = false;
+    if (!slim.matches || main.dataset.sheet === 'fit' || !(e.target.closest('#grip') || (main.dataset.sheet === 'peek' && e.target.closest('#panel')))) return;
+    drag = { id: e.pointerId, y: e.clientY, h: panel.offsetHeight, t: e.timeStamp };
+  });
+  addEventListener('pointermove', (e) => {
+    if (!drag || e.pointerId !== drag.id) return;
+    const d = drag.y - e.clientY; if (!dragged && Math.abs(d) < 8) return;
+    dragged = true; main.classList.add('pulling');
+    main.style.gridTemplateRows = `minmax(0,1fr) auto ${Math.max(60, Math.min(main.offsetHeight * 0.86, drag.h + d))}px`;
+  });
+  const drop = (e) => {
+    if (!drag || e.pointerId !== drag.id) return;
+    const d = drag.y - e.clientY, fast = Math.abs(d) / Math.max(1, e.timeStamp - drag.t) > 0.5 && Math.abs(d) < 150, all = ['peek', 'half', 'full'], at = all.indexOf(main.dataset.sheet), f = panel.offsetHeight / main.offsetHeight;
+    drag = null; main.classList.remove('pulling'); if (!dragged) return;
+    pull(e.type === 'pointercancel' ? all[at] : fast ? all[Math.max(0, Math.min(2, at + Math.sign(d)))] : f < 0.32 ? 'peek' : f < 0.65 ? 'half' : 'full');
+  };
+  addEventListener('pointerup', drop); addEventListener('pointercancel', drop);
+  /* 拖動後不當作點按；收起時按空白處或分頁即展開 */
+  main.addEventListener('click', (e) => {
+    if (dragged) { dragged = false; if (e.target.closest('#grip,#panel')) { e.stopPropagation(); e.preventDefault(); } return; }
+    if (!slim.matches || main.dataset.sheet === 'fit') return;
+    if (e.target.closest('#grip')) return pull(main.dataset.sheet === 'peek' ? 'half' : 'peek');
+    if (main.dataset.sheet === 'peek' && e.target.closest('#panel') && (!e.target.closest('button') || e.target.closest('.tabs'))) pull('half');
+  }, true);
 
   /* ---------- 搜尋 ---------- */
   const q = $('#q'), hits = $('#hits'), closeHits = () => { hits.hidden = true; q.value = ''; };
@@ -359,9 +400,10 @@
   $('#dlg').addEventListener('click', (e) => { if (e.target.id === 'dlg') e.target.close(); });
 
   /* ---------- 啟動 ---------- */
+  window.APP = true;
   MAP.config(set);
   if (!DATA.MAPS.includes(set.map)) set.map = 'cn';
   if (!DATA.by.slices[set.slice]) set.slice = 4;
   if (!DATA.eo.slices[set.sliceEo]) set.sliceEo = 1;
-  useMap(set.map).then(() => { render(); MAP.home(); SRS.cloud(() => { dueBadge(); if (!st.ses && st.mode !== 'browse') render(); }); });
+  start().then(() => SRS.cloud(() => { dueBadge(); if (!st.ses && st.mode !== 'browse') render(); }));
 })();

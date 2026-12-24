@@ -43,7 +43,7 @@ npm test
 
 ## 部署至 Cloudflare
 
-網站以 Cloudflare Pages 連接本儲存庫，推送後自動部署至 cc-map.pages.dev。Build command 為 `npm run build`，輸出目錄為 `dist`。`wrangler.jsonc` 供改用 Workers 部署時使用。
+網站以 Cloudflare Pages 連接本儲存庫，推送後自動部署至 cc-map.pages.dev。Build command 為 `npm run build`，輸出目錄為 `dist`。建置時會把程式及文字資料合為一檔，並以內容雜湊為檔名長期快取。`js/load.js` 負責載入：請求 5 秒內未完成便以另一條連線重試。`wrangler.jsonc` 供改用 Workers 部署時使用。
 
 ## 資料來源
 
