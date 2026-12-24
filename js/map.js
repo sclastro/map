@@ -68,6 +68,12 @@
       }
     }
     M.people.sort((a, b) => a.y - b.y);
+    if (A.slices) {
+      M.loose = new Set(A.loose.split(' ')); // 各自為政的類別：全圖時仍按地區標示
+      M.power = {}; for (const l of A.powers.trim().split('\n')) { const [q, zh, en] = l.split('|'); M.power[q] = { zh, en }; }
+      /* 每件大事所屬的時間點：取年份最接近者 */
+      for (const f of M.feats) { const y = f.year.match(/\d+/g).map(Number).pop(); f.slice = M.slices.reduce((b, x, i) => (Math.abs(x.id - y) < Math.abs(M.slices[b].id - y) ? i : b), 0); f.near = (i) => (k === 'by' ? Math.abs(M.slices[i].id - y) <= 1 : i === f.slice); }
+    }
     for (const i of [...M.regions, ...M.cities, ...M.feats]) D.items[i.id] = i;
   }
 
@@ -93,23 +99,81 @@
     const big = (G.big || M.feats.filter((f) => f.kind === '河').map((f) => G.feats[f.key].d)).map((d) => `<path class="big" d="${d}"/>`).join('');
     world.innerHTML = `<path class="base" d="${G.base}"/>` + M.regions.map((r) => `<path class="reg c${G.regions[r.key].c}" data-id="${r.id}" d="${G.regions[r.key].d}"><title>${esc(r.zh)} ${esc(r.en)}</title></path>`).join('') +
       (M.slices ? `<defs><pattern id="hatch" width="9" height="9" patternUnits="userSpaceOnUse" patternTransform="rotate(45)"><path d="M0 0V9"/></pattern></defs>` + M.regions.filter((r) => M.slices.some((s) => /zi|wai/.test(s.who[r.key].side))).map((r) => `<path class="hatch" data-of="${r.key}" d="${G.regions[r.key].d}"/>`).join('') : '') +
-      `<image class="relief" href="img/relief-${root(k)}.webp" x="${e[0]}" y="${e[1]}" width="${e[2] - e[0]}" height="${e[3] - e[1]}" preserveAspectRatio="none"/>` +
+      `<image class="relief" href="img/relief-${root(k)}.webp" x="${e[0]}" y="${e[1]}" width="${e[2] - e[0]}" height="${e[3] - e[1]}" preserveAspectRatio="none"/>` + (M.slices ? '<path class="pow"/>' : '') +
       `<path class="lakes" d="${G.lakes}"/><path class="rivers" d="${G.rivers}"/>${big}` + (G.dash ? `<path class="dash" d="${G.dash}"/>` : '') + '<g id="fx"></g>';
-    aim = null; paint(); size(); jump(keep ? { ...V } : whole());
+    world.classList.toggle('old', !!M.slices);
+    const all = !keep || aim === MAP.home; aim = all ? MAP.home : null; paint(); size(); jump(all ? whole() : { ...V });
   };
   /* 歷史地圖：按所選時間點的勢力着色 */
-  const now = () => M.slices && M.slices[M.k === 'by' ? set.slice : set.sliceEo];
+  const at = () => (M.k === 'by' ? set.slice : set.sliceEo), now = () => M.slices && M.slices[at()];
+  /* 由各區圖形找出相鄰地區的共同邊界。兩區共用的線段，座標完全相同 */
+  function borders() {
+    if (G.arcs) return G.arcs;
+    const ks = Object.keys(G.regions), own = new Map(), rings = [], arcs = new Map();
+    ks.forEach((id, i) => { for (const r of G.regions[id].d.split('Z')) if (r) { const p = r.slice(1).split('L'), x = p.map((v) => parseFloat(v)); if (Math.max(...x) - Math.min(...x) > 10) rings.push([i, p]); } }); // 略去細小的飛地
+    const key = (a, b) => (a < b ? a + ' ' + b : b + ' ' + a);
+    for (const [i, r] of rings) r.forEach((a, n) => { const q = key(a, r[(n + 1) % r.length]), o = own.get(q); if (o === undefined) own.set(q, [i, -1]); else if (o[0] !== i) o[1] = i; });
+    for (const [i, r] of rings) {
+      let last = '';
+      r.forEach((a, n) => {
+        const b = r[(n + 1) % r.length], o = own.get(key(a, b));
+        if (o[0] !== i || o[1] < 0) { last = ''; return; }
+        const w = o.join(); arcs.set(w, (arcs.get(w) || '') + (w === last ? 'L' + b : `M${a}L${b}`)); last = w;
+      });
+    }
+    return (G.arcs = [...arcs].map(([w, d]) => { const [a, b] = w.split(',').map((n) => ks[n]); return { a, b, d }; }));
+  }
+  const apart = (s, a, b) => s.who[a].side !== s.who[b].side || M.loose.has(s.who[a].side);
+  /* 每個勢力的連續範圍，以及可容納最大名稱的位置 */
+  function powers() {
+    const s = now(), lang = `${set.lang}${set.ui}`, id = at() + lang;
+    G.pw = G.pw || {}; if (G.pw[id]) return G.pw[id];
+    const ks = Object.keys(G.regions), left = new Set(ks), out = [], S = 2, w = Math.ceil(G.w / S), h = Math.ceil(G.h / S);
+    if (!G.grid) { // 把各區以不同顏色畫於小畫布，以便查知每點屬於何區
+      const c = document.createElement('canvas'); c.width = w; c.height = h;
+      const x = c.getContext('2d', { willReadFrequently: true }); x.scale(1 / S, 1 / S);
+      ks.forEach((k, i) => { x.fillStyle = `rgb(${i + 1},${(i * 37 + 11) % 256},${255 - i})`; x.fill(new Path2D(G.regions[k].d)); });
+      const p = x.getImageData(0, 0, w, h).data; G.grid = new Uint8Array(w * h);
+      for (let n = 0; n < w * h; n++) { const i = p[n * 4] - 1; if (i >= 0 && p[n * 4 + 1] === (i * 37 + 11) % 256 && p[n * 4 + 2] === 255 - i) G.grid[n] = i + 1; }
+      for (let n = w + 1; n < w * h - w - 1; n++) if (!G.grid[n]) { const v = [n - 1, n + 1, n - w, n + w].map((m) => G.grid[m]).filter(Boolean); if (v.length > 2) G.grid[n] = v[0]; } // 補回邊界上因反鋸齒而遺漏的點
+    }
+    const most = {};
+    for (const k of ks) {
+      if (!left.delete(k) || M.loose.has(s.who[k].side)) continue;
+      const side = s.who[k].side, comp = [k];
+      for (const c of comp) for (const e of borders()) { const o = e.a === c ? e.b : e.b === c ? e.a : ''; if (o && left.has(o) && s.who[o].side === side) { left.delete(o); comp.push(o); } }
+      const b = comp.map((c) => G.regions[c].b), x0 = Math.max(0, Math.min(...b.map((v) => v[0])) / S | 0), y0 = Math.max(0, Math.min(...b.map((v) => v[1])) / S | 0), W1 = Math.min(w, Math.ceil(Math.max(...b.map((v) => v[2])) / S)) - x0, H1 = Math.min(h, Math.ceil(Math.max(...b.map((v) => v[3])) / S)) - y0;
+      const own = new Uint8Array(256), T = new Uint32Array((W1 + 1) * (H1 + 1)); comp.forEach((c) => { own[ks.indexOf(c) + 1] = 1; });
+      for (let y = 0; y < H1; y++) for (let x = 0, r = 0; x < W1; x++) { r += own[G.grid[(y + y0) * w + x + x0]]; T[(y + 1) * (W1 + 1) + x + 1] = T[y * (W1 + 1) + x + 1] + r; }
+      const nm = M.power[side + '@' + s.id] || M.power[side] || M.sides[side], area = T[T.length - 1];
+      const l = tags({ t: 'w', zh: nm.zh, en: nm.en }, 1, 0), ratio = Math.max(...l.map((q) => q.w)) / l.reduce((a, q) => a + q.h, 0);
+      /* 以逐步放大的方框掃描全範圍，找出大致在領土內的最大方框 */
+      let best = 1.2, c = G.regions[k].l.map((v) => v / S);
+      const fits = (x, y, z) => { const a = Math.round(x - z * ratio / 2), d = Math.round(x + z * ratio / 2), e = Math.round(y - z / 2), f = Math.round(y + z / 2); if (a < 0 || e < 0 || d > W1 || f > H1) return false; const n = W1 + 1; return T[f * n + d] - T[e * n + d] - T[f * n + a] + T[e * n + a] >= (d - a) * (f - e) * 0.93; };
+      for (let y = 1; y < H1; y += 2) for (let x = 1; x < W1; x += 2) if (fits(x, y, best * 1.04)) { do best *= 1.04; while (fits(x, y, best * 1.04)); c = [x + x0, y + y0]; }
+      const q = { i: { t: 'w', id: 'w/' + side, zh: nm.zh, en: nm.en }, p: [c[0] * S, c[1] * S], room: best * S / l.reduce((a, v) => a + v.h, 0), area, side };
+      out.push(q); if (!most[side] || most[side].area < area) most[side] = q;
+    }
+    out.forEach((q) => { q.main = most[q.side] === q; });
+    return (G.pw[id] = out);
+  }
   function paint() {
     const s = now(); if (!s) return;
     world.querySelectorAll('.reg').forEach((p) => { p.setAttribute('class', p.getAttribute('class').replace(/\b(c\d|s-\w+)\b/, 's-' + s.who[D.items[p.dataset.id].key].side)); });
+    world.querySelector('.pow').setAttribute('d', borders().filter((e) => apart(s, e.a, e.b)).map((e) => e.d).join(''));
     world.querySelectorAll('.hatch').forEach((p) => { p.style.display = /zi|wai/.test(s.who[p.dataset.of].side) ? '' : 'none'; });
   }
 
-  let foot = 78; // 底部工具列所佔高度，英文版於手機會分為兩行
-  MAP.refit = (all) => { size(); if (all) MAP.home(); };
-  function size() { foot = Math.max(78, $('#tools').offsetHeight + 36); const b = stage.getBoundingClientRect(); W = b.width || W; H = b.height || H; if (G) home = Math.min((W - 16) / G.w, (H - foot) / G.h); }
+  let foot = 78, head = 0; // 底部及頂部控制項所佔高度
+  MAP.refit = (all) => { size(); if (all) MAP.home(); else if (aim === MAP.home) jump(whole()); };
+  function size() {
+    cv = null;
+    const b = stage.getBoundingClientRect(), t = Math.max($('#tools').offsetHeight, $('#time').offsetHeight); W = b.width || W; H = b.height || H;
+    foot = t ? Math.max(W > 700 ? 78 : 0, t + (W > 700 ? 36 : 22)) : 14; head = W > 700 || !M ? 0 : /^e/.test(M.k) ? 52 : 34;
+    if (G) home = Math.min((W - 16) / G.w, (H - foot - head) / G.h);
+  }
   /* 全圖：預留底部工具列的位置 */
-  const whole = () => ({ k: home, x: (W - G.w * home) / 2, y: 14 + (H - foot - G.h * home) / 2 });
+  const whole = () => ({ k: home, x: (W - G.w * home) / 2, y: head + (W > 700 ? 14 : 4) + (H - foot - head - G.h * home) / 2 });
   function fitBox(b, pad, maxZ = 16) {
     const w = Math.max(b[2] - b[0], 1), h = Math.max(b[3] - b[1], 1);
     const k = Math.min(maxZ * home, Math.max(home * 0.9, Math.min(W / w, H / h) * pad));
@@ -170,6 +234,7 @@
 
   /* o: { sel, group, hot, quiz, only } */
   MAP.show = function (o) {
+    cv = null;
     opt = o || {};
     const sel = opt.sel, reg = sel && (sel.t === 'c' ? sel.region : sel.t === 'r' ? sel : null);
     world.classList.toggle('focus', !!(reg || opt.group) && !opt.quiz);
@@ -187,63 +252,117 @@
     dirty = true; draw();
   };
   MAP.config = function (s) {
+    cv = null;
     set = s;
     world.classList.toggle('noriver', s.layers.河 === false);
     world.classList.toggle('norelief', s.layers.山 === false);
     dirty = true; if (G) { paint(); draw(); }
   };
   MAP.pick = (f) => { onPick = f; };
+  /* 各圖層在目前比例是否尚未顯示，供圖層按鈕註明「放大後顯示」 */
+  const FROM = { 城: 1.9, 山: 1.15, 地: 1.25, 戰: 1.2 }, SPLIT = 1.4; // SPLIT：歷史地圖由勢力改為標示地區的比例
+  let onFar = () => {}, farNow = '';
+  MAP.far = (k) => !!G && !opt.sel && !opt.group && V.k / home < (FROM[k] || 0);
+  MAP.watch = (f) => { onFar = f; };
 
-  const wide = (s, px) => [...s].reduce((a, c) => a + (c.charCodeAt(0) > 0x2e00 ? 1.06 : 0.53), 0) * px;
+  const wide = (s, px) => [...s].reduce((a, c) => a + (c.charCodeAt(0) > 0x2e00 ? 1.08 : 0.53), 0) * px;
+  /* 一個標籤的各行文字：名稱、另一語言的名稱、歷史地圖的主政者 */
+  function tags(i, px, z, on) {
+    const zh = i.zh.replace(/（.*）/, ''), en = i.en.replace(/ \(.*\)/, ''), lang = opt.only ? 'both' : set.lang, F = opt.only ? 1 : big(), out = [];
+    const w = M.slices && i.t === 'r' && !opt.only && set.layers.主 !== false && now().who[i.key], min = px > 5 ? 12.5 * F : 0;
+    const put = (t, p, c, sp = 0) => out.push({ t, px: p, c, w: wide(t, p) * (/^[rw] en/.test(c) ? 1.12 : 1) + [...t].length * sp * p, h: p * (out.length ? 1.05 : 1.24) });
+    const ls = i.t === 'w' ? 0.14 : i.t === 'r' ? 0.06 : i.kind === '地' ? 0.22 : 0;
+    if (lang === 'en') put(en, px * 1.05, `${i.t} en`, i.t === 'w' ? 0.14 : 0); else put(zh, px, i.t, ls);
+    const e = Math.max(min, px * (i.t === 'w' ? 0.7 : 0.8));
+    if (lang === 'both' && (!w || z > 2.2 || on) && !(i.t === 'w' && W < 700 && px > 1)) put(en, e, 'en');
+    if (w) { const wEn = lang === 'en' || (lang === 'both' && set.ui === 'en'); put(wEn ? w.en.replace(/ \(.*?\)/, '') : w.zh.replace(/（.*?）/g, ''), e, wEn ? 'who en' : 'who'); }
+    return out;
+  }
+  const big = () => (set.big ? 1.3 : 1);
   function choose() {
-    const z = V.k / home, list = [], sel = opt.sel || opt.hot, L = set.layers, reg = sel && (sel.t === 'c' ? sel.region : sel.t === 'r' ? sel : null);
-    const add = (i, p, pr, px, dy) => list.push({ i, p, pr, px, dy: dy || 0 });
+    const z = V.k / home, list = [], sel = opt.sel || opt.hot, L = set.layers, reg = sel && (sel.t === 'c' ? sel.region : sel.t === 'r' ? sel : null), F = big();
+    /* r：由標記至文字的距離；0 表示文字置於該點之上 */
+    const add = (i, p, pr, px, r) => list.push({ i, p, pr, px: opt.only ? px : px * F, r: r || 0 });
     if (opt.quiz) return [];
-    if (opt.only) { const i = opt.only; add(i, i.t === 'c' ? G.cities[i.key] : i.t === 'r' ? G.regions[i.key].l : G.feats[i.key].l, 1e9, 20, i.t === 'c' || i.year ? -18 : 0); return list; }
+    if (opt.only) { const i = opt.only; add(i, i.t === 'c' ? G.cities[i.key] : i.t === 'r' ? G.regions[i.key].l : G.feats[i.key].l, 1e9, 20, i.t === 'c' || i.year ? 9 : 0); return list; }
+    /* 歷史地圖的全圖只標示勢力，放大或選取後才列出地區 */
+    const whose = M.slices && z < SPLIT && !sel && !opt.group;
+    if (whose) for (const q of powers()) { const px = q.room * V.k; if (px > 12.5 * F || q.main) list.push({ i: q.i, p: q.p, pr: 5000 + q.area, px: Math.max(13.5 * F, Math.min(27 * F, px)), r: 0 }); }
     for (const r of M.regions) {
+      if (whose && !M.loose.has(now().who[r.key].side)) continue;
       const g = G.regions[r.key], sz = Math.sqrt((g.b[2] - g.b[0]) * (g.b[3] - g.b[1])) * V.k;
       if (r === sel && z > 3 && r.cities.length > 1 && L.城 !== false) continue;
-      if (z < 9 || r !== reg) if (sz > 34 || z > 2.2 || r === sel) add(r, g.l, (r === sel ? 1e8 : 1000) + sz, Math.max(13, Math.min(21, 11 + sz / 30)));
+      if (z < 9 || r !== reg) if (sz > 34 || z > 2.2 || r === sel) add(r, g.l, (r === sel ? 1e8 : 1000) + sz, Math.max(13.5, Math.min(22, 11 + sz / 28)));
     }
     if (L.城 !== false) for (const c of M.cities) {
       const mine = c.region === reg;
       if (c.same && c !== sel) continue;
-      if (c === sel || mine || (c.cap && z > 1.9) || z > 3.4) add(c, G.cities[c.key], c === sel ? 1e9 : (mine ? 5e5 : 900) + (c.cap ? 300 : 0), c === sel ? 17 : 14, c === sel ? -16 : -13);
+      if (c === sel || mine || (c.cap && z > FROM.城) || z > 3.4) add(c, G.cities[c.key], c === sel ? 1e9 : (mine ? 5e5 : 900) + (c.cap ? 300 : 0), c === sel ? 17 : 14, c === sel ? 8 : c.cap ? 5 : 4);
     }
-    const minZ = { 海: 0.7, 山: 1.15, 河: 1.35, 湖: 1.7, 地: 1.25, 戰: 1.5, 事: 1.5 }, lay = { 戰: '戰', 事: '戰', 海: '海', 湖: '海', 河: '河', 山: '山', 地: '地' };
+    const minZ = { 海: 0.7, 山: FROM.山, 河: 1.35, 湖: 1.7, 地: FROM.地, 戰: FROM.戰, 事: FROM.戰 }, lay = { 戰: '戰', 事: '戰', 海: '海', 湖: '海', 河: '河', 山: '山', 地: '地' };
     for (const f of M.feats) {
-      if (f !== sel && (L[lay[f.kind]] === false || z < minZ[f.kind] || (z > 9 && !f.year))) continue;
-      add(f, G.feats[f.key].l, f === sel ? 1e9 : { 戰: 890, 事: 880, 海: 960, 山: 950, 河: 800, 湖: 700, 地: 600 }[f.kind], f === sel ? 19 : 14, f.year ? (f === sel ? 21 : 17) : 0);
+      if (f !== sel && (L[lay[f.kind]] === false || z < minZ[f.kind] || (z > 9 && !f.year) || (f.year && !f.near(at())))) continue;
+      add(f, G.feats[f.key].l, f === sel ? 1e9 : { 戰: 1190, 事: 1180, 海: 960, 山: 950, 河: 800, 湖: 700, 地: 600 }[f.kind], f === sel ? 19 : 14, f.year ? (f === sel ? 11 : 8) : 0);
     }
     return list.sort((a, b) => b.pr - a.pr);
+  }
+  /* 地圖上的控制項所佔範圍，文字不應置於其下 */
+  let cv = null; // 量度一次後暫存，版面或內容改變時重新量度
+  function covers() {
+    if (cv) return cv.slice();
+    const s = stage.getBoundingClientRect();
+    cv = ['#era', '#crumb', '#more', '#zoom', '#time', '#lang', '#layers'].map((q) => $(q).getBoundingClientRect()).filter((b) => b.width).map((b) => [b.left - s.left - 2, b.top - s.top - 2, b.right - s.left + 2, b.bottom - s.top + 2]);
+    return cv.slice();
   }
   function draw() {
     world.setAttribute('transform', `translate(${V.x.toFixed(2)},${V.y.toFixed(2)}) scale(${V.k.toFixed(5)})`);
     if (dirty) {
-      const used = [], hit = (b) => used.some((u) => b[0] < u[2] && b[2] > u[0] && b[1] < u[3] && b[3] > u[1]);
+      const z = V.k / home, used = opt.quiz ? [] : covers(), over = (l, b) => l.some((u) => b[0] < u[2] && b[2] > u[0] && b[1] < u[3] && b[3] > u[1]);
+      world.style.setProperty('--rl', Math.max(0.3, Math.min(1, 1.25 - z / 10)).toFixed(2)); // 放大後地勢陰影較粗糙，逐步調淡
       shown = [];
-      const dots = [];
-      for (const q of choose()) {
-        const x = q.p[0] * V.k + V.x, y = q.p[1] * V.k + V.y;
-        if (x < -60 || y < -30 || x > W + 60 || y > H + 30) continue;
-        const i = q.i, zh = i.zh.replace(/（.*）/, ''), en = i.en.replace(/ \(.*\)/, ''), lang = opt.only ? 'both' : set.lang;
-        const w0 = now() && i.t === 'r' && !opt.only && set.layers.主 !== false && now().who[i.key]; // 歷史地圖：地名下列出主政者
-        const a = lang === 'en' ? en : zh, wEn = lang === 'en' || (lang === 'both' && set.ui === 'en'), b = w0 ? (wEn ? w0.en.replace(/ \(.*?\)/, '') : w0.zh.replace(/（.*?）/g, '')) : lang === 'both' ? en : '';
-        const e = Math.max(12.5, q.px * 0.8), w = Math.max(wide(a, q.px * (lang === 'en' ? 1.05 : i.kind === '地' ? 1.22 : 1.06)), b ? wide(b, e) : 0) / 2 + 3, h = q.px * 0.62, h2 = b ? e : 0;
-        const up = q.dy < 0, cy = y + q.dy - (up ? h2 : 0), box = [x - w, cy - h, x + w, cy + h + h2 * 1.05];
-        if (i.t === 'c') { dots.push(q); if (hit(box)) continue; used.push([x - 5, y - 5, x + 5, y + 5]); } else if (i.year && !opt.only) { dots.push(q); if (hit(box)) continue; used.push([x - 6, y - 6, x + 6, y + 6]); } else if (hit(box)) continue;
-        used.push(box);
-        q.svg = `<g class="${i.t === 'f' ? 'f' + i.kind : ''} ${i === opt.sel || opt.only ? 'on' : ''}"><text class="${i.t} ${lang === 'en' ? 'en' : ''}" y="${(q.dy - (up ? h2 : 0) + q.px * 0.36).toFixed(1)}" style="font-size:${(q.px * (lang === 'en' ? 1.05 : 1)).toFixed(1)}px">${esc(a)}</text>${b ? `<text class="${w0 ? 'who' : ''} ${w0 && !wEn ? '' : 'en'}" y="${(q.dy + q.px * 0.36 + (up ? 0 : e)).toFixed(1)}" style="font-size:${e.toFixed(1)}px">${esc(b)}</text>` : ''}</g>`;
+      const dots = [], all = choose().map((q) => ({ ...q, x: q.p[0] * V.k + V.x, y: q.p[1] * V.k + V.y })).filter((q) => q.x > -60 && q.y > -30 && q.x < W + 60 && q.y < H + 30);
+      const mine = (i) => { const s = opt.sel; return s && (i === s || (i.t === 'c' && i.region === (s.t === 'c' ? s.region : s))); };
+      const spots = all.filter((q) => q.r && (q.i.year || q.i.cap || mine(q.i))).map((q) => ({ i: q.i, b: [q.x - 5, q.y - 5, q.x + 5, q.y + 5] }));
+      for (const q of all) {
+        const { i, x, y, r } = q, on = i === opt.sel || !!opt.only;
+        let l, w, h, first, p, box;
+        const fit = (px) => {
+        l = tags(i, px, z, on); w = Math.max(...l.map((v) => v.w)) / 2 + 3; h = l.reduce((a, v) => a + v.h, 0); first = i.t === 'w' ? h / 2 : l[0].h / 2;
+        /* 候選位置：標記的上、右、下、左；地區名稱則可在本區範圍內稍為移動 */
+        let c;
+        if (r) c = [[0, -r - h + 1, 0], [r + 1 + w, -h / 2, 1], [0, r, 0], [-r - 1 - w, -h / 2, -1]];
+        else {
+          c = [[0, -first, 0]];
+          const b = i.t === 'r' && G.regions[i.key].b;
+          if (b) { const mx = (b[2] - b[0]) * V.k * 0.22, my = (b[3] - b[1]) * V.k * 0.24; for (const [dx, dy] of [[0, -0.6], [0, 0.6], [0.5, 0], [-0.5, 0], [0, -1], [0, 1], [0.5, -1], [-0.5, -1], [0.5, 1], [-0.5, 1]]) if (Math.abs(dx * w) <= mx && Math.abs(dy * h) <= my) c.push([dx * w, dy * h - first, 0]); }
+          if (i.t === 'w') for (const [dx, dy] of [[0, -0.5], [0, 0.5], [0.3, 0], [-0.3, 0], [0, -0.9], [0, 0.9], [0.6, 0], [-0.6, 0], [0.5, 0.6], [-0.5, 0.6], [0.5, -0.6], [-0.5, -0.6]]) c.push([dx * w, dy * h - first, 0]);
+          c = c.map(([dx, dy, a]) => { const X = x + dx, m = Math.max(w + 2, Math.min(W - w - 2, X)); return [Math.abs(m - X) < 46 ? dx + m - X : dx, dy, a]; }); // 避免被畫面邊緣裁去
+        }
+        box = ([dx, dy]) => [x + dx - w, y + dy, x + dx + w, y + dy + h];
+        const rest = spots.filter((s) => s.i !== i).map((s) => s.b);
+        p = c.find((v) => { const b = box(v); return !over(used, b) && !over(rest, b) && b[0] > -1 && b[2] < W + 1 && b[1] > -1 && b[3] < H + 1; });
+        if (!p && on) p = c[0];
+        };
+        fit(q.px);
+        if (!p && i.t === 'w') for (const f of [0.8, 0.65, 0.5]) if (!p && q.px * f > 13) fit(q.px * f);
+        if (!p && i.t === 'w' && q.px > 13.5) fit(13.5 * big());
+        const dot = [x - r + 1, y - r + 1, x + r - 1, y + r - 1];
+        if (r && (p || i.year || mine(i)) && (on || !over(used, dot))) { dots.push(q); used.push(dot); } else if (r) p = null;
+        if (!p) continue;
+        used.push(box(p));
+        let v = p[1];
+        const tx = (p[2] ? p[0] - p[2] * (w - 3) : p[0]).toFixed(1), an = p[2] ? `text-anchor:${p[2] > 0 ? 'start' : 'end'};` : '';
+        q.svg = `<g class="${i.t === 'f' ? 'f' + i.kind : ''} ${on ? 'on' : ''}">${l.map((t, n) => { const Y = v + (n ? t.px * 0.78 : t.px * 0.98); v += t.h; return `<text class="${t.c}" x="${tx}" y="${Y.toFixed(1)}" style="${an}font-size:${t.px.toFixed(1)}px">${esc(t.t)}</text>`; }).join('')}</g>`;
         shown.push(q);
       }
       labels.innerHTML = shown.map((q) => q.svg).join('');
       shown.forEach((q, n) => { q.el = labels.children[n]; });
       /* 城市圓點、細小國家的標記，以及測驗目標的圓圈 */
-      const mk = [], t = opt.hot, z = V.k / home;
+      const mk = [], t = opt.hot;
       const put = (p, s) => mk.push({ p, s });
       if (!opt.quiz) for (const r of M.regions) { const b = G.regions[r.key].b; if ((b[2] - b[0]) * V.k < 9 && r !== opt.sel) put(G.regions[r.key].l, `<g data-id="${r.id}"><circle class="hit" r="15"/><circle class="tiny" r="4.5"/></g>`); }
       if (opt.quiz && t && t.t === 'c') for (const c of M.cities) if (c !== t && z > 1.5) put(G.cities[c.key], '<g><circle class="dot" r="3"/></g>');
-      dots.forEach((q) => put(q.p, q.i.year ? `<g data-id="${esc(q.i.id)}"><circle class="hit" r="15"/><path class="war ${q.i.kind === '事' ? 'ev' : ''} ${q.i === opt.sel ? 'on' : ''}" d="${q.i.kind === '事' ? 'M0 -7L7 0L0 7L-7 0Z' : 'M-6 -6L6 6M6 -6L-6 6'}"/></g>` : `<g data-id="${q.i.id}"><circle class="hit" r="15"/><circle class="dot ${q.i.cap ? 'cap' : ''} ${q.i === opt.sel || opt.only ? 'on' : ''}" r="${q.i === opt.sel || opt.only ? 7 : q.i.cap ? 4.6 : 3.6}"/></g>`));
+      dots.forEach((q) => put(q.p, q.i.year ? `<g data-id="${esc(q.i.id)}"><circle class="hit" r="15"/><path class="war ${q.i.kind === '事' ? 'ev' : ''} ${q.i === opt.sel ? 'on' : ''}" d="${q.i.kind === '事' ? 'M0 -7L7 0L0 7L-7 0Z' : 'M-6 -6L6 6M6 -6L-6 6'}"/></g>` : `<g data-id="${esc(q.i.id)}"><circle class="hit" r="15"/><circle class="dot ${q.i.cap ? 'cap' : ''} ${q.i === opt.sel || opt.only ? 'on' : ''}" r="${q.i === opt.sel || opt.only ? 7 : q.i.cap ? 4.6 : 3.6}"/></g>`));
       if (t) {
         const b = boxOf(t);
         if (t.t === 'c') put(G.cities[t.key], '<g><circle class="ring" r="14"/><circle class="dot on" r="8"/></g>');
@@ -253,10 +372,11 @@
       marks.innerHTML = mk.map((m) => m.s).join('');
       marks.list = mk; mk.forEach((m, n) => { m.el = marks.children[n]; });
       dirty = false;
+      const f = M.k + Object.keys(FROM).filter(MAP.far).join(''); if (f !== farNow) { farNow = f; onFar(); }
     }
-    const at = (p) => `translate(${(p[0] * V.k + V.x).toFixed(1)},${(p[1] * V.k + V.y).toFixed(1)})`;
-    for (const q of shown) q.el.setAttribute('transform', at(q.p));
-    for (const m of marks.list || []) m.el.setAttribute('transform', at(m.p));
+    const to = (p) => `translate(${(p[0] * V.k + V.x).toFixed(1)},${(p[1] * V.k + V.y).toFixed(1)})`;
+    for (const q of shown) q.el.setAttribute('transform', to(q.p));
+    for (const m of marks.list || []) m.el.setAttribute('transform', to(m.p));
   }
 
   /* 拖動、雙指縮放、滾輪及點選 */

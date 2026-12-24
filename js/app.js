@@ -4,7 +4,7 @@
   const esc = (s) => String(s).replace(/[&<>"']/g, (c) => `&#${c.charCodeAt(0)};`);
   const panel = $('#panel');
   SRS.load();
-  const set = Object.assign({ map: 'cn', lang: 'both', layers: {}, auto: true, rate: 'normal', ask: 'both', how: 'pick', max: 20, tab: 'place', tabBy: 'now', slice: 4, sliceEo: 1, ui: 'zh' }, SRS.set);
+  const set = Object.assign({ map: 'cn', lang: 'both', layers: {}, auto: true, rate: 'normal', ask: 'both', how: 'pick', max: 20, tab: 'place', tabBy: 'now', slice: 4, sliceEo: 1, ui: 'zh', big: false, wide: false }, SRS.set);
   SRS.set = set;
   const st = { mode: 'browse', sel: null, group: null, ses: null, field: '', kind: 'r' };
   const M = () => DATA[set.map];
@@ -25,10 +25,12 @@
   function chrome() {
     document.documentElement.lang = L('zh-Hant-HK', 'en');
     document.title = L('輿圖：中國與歐洲', 'Atlas of China and Europe');
-    const text = { '#logo': ['輿圖', 'Atlas'], '[data-map=cn]': ['中國', 'China'], '[data-map=eu]': ['歐洲', 'Europe'], '[data-mode=browse]': ['瀏覽', 'Browse'], '[data-mode=learn]': ['學習', 'Learn'], '[data-mode=review] span': ['溫習', 'Review'], '#zoom [data-z=home]': ['全圖', 'All'], '#ui': ['EN', '中'],  '#lang [data-lang=zh]': ['中', 'Chinese'], '#lang [data-lang=both]': ['中英', 'Both'], '#lang [data-lang=en]': ['英', 'English'] };
+    const text = { '#logo': ['輿圖', 'Atlas'], '[data-map=cn]': ['中國', 'China'], '[data-map=eu]': ['歐洲', 'Europe'], '[data-mode=browse]': ['瀏覽', 'Browse'], '[data-mode=learn]': ['學習', 'Learn'], '[data-mode=review] span': ['溫習', 'Review'], '#zoom [data-z=home]': ['全圖', 'All'], '#ui': ['EN', '中'],  '#lang [data-lang=zh]': ['中', 'Chinese'], '#lang [data-lang=both]': ['中英', 'Both'], '#lang [data-lang=en]': ['英', 'English'], '#more': ['圖層', 'Layers'], '#key': ['圖例', 'Key'] };
     for (const k in text) $((/^\[/.test(k) ? 'header ' : '') + k).textContent = L(...text[k]);
-    const aria = { '#maps': ['地圖', 'Map'], '#modes': ['功能', 'Mode'], '#cfg': ['設定', 'Settings'], '#dlg': ['設定', 'Settings'], '#map': ['地圖', 'Map'], '#stage': ['互動地圖', 'Interactive map'], '[data-z=in]': ['放大', 'Zoom in'], '[data-z=out]': ['縮小', 'Zoom out'], '#zoom [data-z=home]': ['顯示全圖', 'Show the whole map'], '#lang': ['標註語言', 'Map label language'], '#layers': ['圖層', 'Layers'], '#era': ['時代', 'Period'], '#time': ['年份', 'Year'], '#q': ['搜尋地名、人物', 'Search places and people'], '#ui': ['Switch to English', '轉為中文介面'] };
+    const aria = { '#maps': ['地圖', 'Map'], '#modes': ['功能', 'Mode'], '#cfg': ['設定', 'Settings'], '#dlg': ['設定', 'Settings'], '#map': ['地圖', 'Map'], '#stage': ['互動地圖', 'Interactive map'], '[data-z=in]': ['放大', 'Zoom in'], '[data-z=out]': ['縮小', 'Zoom out'], '#zoom [data-z=home]': ['顯示全圖', 'Show the whole map'], '#lang': ['標註語言', 'Map label language'], '#layers': ['圖層', 'Layers'], '#era': ['時代', 'Period'], '#time': ['年份', 'Year'], '#q': ['搜尋地名、人物', 'Search places and people'], '#ui': ['Switch to English', '轉為中文介面'], '#wide': set.wide ? ['還原版面', 'Show the text panel'] : ['擴大地圖', 'Enlarge the map'] };
     for (const k in aria) $(k).setAttribute('aria-label', L(...aria[k]));
+    $('#wide').title = L(...aria['#wide']); $('#wide').setAttribute('aria-pressed', set.wide);
+    $('main').classList.toggle('wide', set.wide && !st.ses); document.documentElement.classList.toggle('bigtext', !!set.big);
     $('#q').placeholder = L(...aria['#q']); $('#ui').lang = L('en', 'zh-Hant');
   }
   const N = ['一', '二', '三', '四', '五', '六', '七', '八', '九', '十'];
@@ -68,11 +70,31 @@
     else { const list = m.people.filter((p) => !st.field || p.field === st.field); body = `<p class="note">${L(`共 ${list.length} 位，按年代排列。`, `${list.length} people, in order of date.`)}</p>${fieldChips()}<ul class="rows" style="margin-top:12px">${list.map((p) => person(p, true)).join('')}</ul>`; }
     panel.innerHTML = `<h2>${mn(m)}</h2><p>${set.map === 'eo' ? L(`以 ${m.regions.length} 個歷史地區，比較 1180、1450 及 1789 年的歐洲。`, `${m.regions.length} historical lands compared in 1180, 1450 and 1789. `) : set.map === 'by' ? L(`1916 至 1928 年，全圖分為 ${m.regions.length} 個省區。`, `1916 to 1928, in ${m.regions.length} regions. `) : set.map === 'cn' ? L(`全國 ${m.regions.length} 個省級行政區，分為 ${m.groups.length} 大區。`, `${m.regions.length} provincial-level regions in ${m.groups.length} areas. `) : L(`收錄 ${m.regions.length} 個國家及地區，分為 ${m.groups.length} 區。`, `${m.regions.length} countries and territories in ${m.groups.length} areas. `)}${L('點選地圖或下列名稱，可逐層放大。', 'Select the map or a name below to zoom in.')}</p>${tabs}${body}`;
   }
+  /* 同一主政者的地區合為一行 */
+  const byRuler = (rs, s) => {
+    const o = new Map();
+    for (const r of rs) { const w = nm(s.who[r.key]); o.set(w, [...(o.get(w) || []), r]); }
+    return [...o].map(([w, l]) => `<div class="by"><b>${esc(w)}</b>${colon()}${l.map((r, n) => `<span><button class="link" data-id="${r.id}">${esc(nm(r))}</button>${n < l.length - 1 ? L('、', ', ') : ''}</span>`).join(L('<wbr>', ' '))}</div>`).join('');
+  };
+  /* 圖例 */
+  function legend() {
+    const g = (d) => `<svg viewBox="-12 -10 24 20" aria-hidden="true">${d}</svg>`, old = isOld(), row = (a, b) => `<li>${a}<span>${b}</span></li>`, s = old && slice();
+    const li = [
+      row(g('<circle class="k-cap" r="4.8"/>'), old ? L('首邑或治所', 'Chief city or seat') : L('首都或首府', 'Capital')), row(g('<circle class="k-dot" r="3.8"/>'), L('其他城市', 'Other city')), row(g('<circle class="k-tiny" r="4.8"/>'), L('面積細小的地區', 'Very small territory')),
+      ...(old ? [row(g('<path class="k-war" d="M-6 -6L6 6M6 -6L-6 6"/>'), L('戰事', 'War or battle')), row(g('<path class="k-ev" d="M0 -7L7 0L0 7L-7 0Z"/>'), L('重大事件', 'Major event')), row(g('<path class="k-pow" d="M-11 0H11"/>'), L('勢力界線', 'Border between powers')), row(g('<path class="k-reg" d="M-11 0H11"/>'), L('同一勢力內的分區', 'Division within one power')), ...(set.map === 'by' ? [row('<i class="sw s-zi"></i>', L('北京未能管治，或由外國管治', 'Outside Beijing’s control, or under foreign rule'))] : [])] : []),
+    ].join('');
+    return `<h4>${L('圖例', 'Key')}</h4><ul>${li}</ul><p class="note">${old ? L('戰事只顯示與所選年份相近者。', 'Only events close to the chosen year are shown.') : L('底色只為分辨相鄰地區，並無其他意思。', 'Colours only tell neighbours apart.')}${L('圖層按鈕呈淡色，表示須放大後才顯示。', ' A faint layer button means you need to zoom in to see it.')}</p>` +
+      (old ? `<h4>${esc(L(s.zh, s.en)[0])}</h4><ul>${Object.keys(M().sides).filter((k) => k !== 'zi' && k !== 'wai' && M().regions.some((r) => s.who[r.key].side === k)).map((k) => row(`<i class="sw s-${k}"></i>`, esc(nm(M().sides[k])))).join('')}</ul>` : '');
+  }
+  const far = () => $$('#layers button').forEach((b) => { const f = MAP.far(b.dataset.layer); b.classList.toggle('far', f); b.title = f ? L('放大後顯示', 'Zoom in to see') : ''; });
+  MAP.watch(far);
+  const sheet = (on) => { $('#sheet').classList.toggle('open', on); $('#more').setAttribute('aria-expanded', on); };
+  const key = (on) => { $('#legend').classList.toggle('open', on); $('#key').setAttribute('aria-expanded', on); };
   /* 歷史地圖：所選時間點的局勢及各派地盤 */
   function situation() {
     const s = slice(), m = M(), t = L(s.zh, s.en);
     const list = Object.keys(m.sides).map((k) => [k, m.regions.filter((r) => s.who[r.key].side === k)]).filter((x) => x[1].length);
-    return `<h3>${esc(t[0])}${L('：', ': ')}${esc(t[1])}</h3><p>${esc(t[2])}</p><h3>${set.map === 'eo' ? L('各方勢力', 'Who held what') : L('各派地盤', 'Who held what')}</h3><ul class="rows side">${list.map(([k, rs]) => `<li><div class="n"><i class="sw s-${k}"></i>${esc(nm(m.sides[k]))}</div>${en() ? '' : `<div class="d m">${esc(m.sides[k].note)}</div>`}<div class="d">${rs.map((r) => `<button class="link" data-id="${r.id}">${esc(nm(r))}</button> <span class="m">${esc(nm(s.who[r.key]))}</span>`).join(L('、', '; '))}</div></li>`).join('')}</ul>`;
+    return `<h3>${esc(t[0])}${L('：', ': ')}${esc(t[1])}</h3><p>${esc(t[2])}</p><h3>${set.map === 'eo' ? L('各方勢力', 'Who held what') : L('各派地盤', 'Who held what')}</h3><ul class="rows side">${list.map(([k, rs]) => `<li><div class="n"><i class="sw s-${k}"></i>${esc(nm(m.sides[k]))}</div>${en() ? '' : `<div class="d m">${esc(m.sides[k].note)}</div>`}<div class="d">${byRuler(rs, s)}</div></li>`).join('')}</ul>`;
   }
   const rulers = (r) => `<h3>${r.map === 'eo' ? L('三個年代的統治者', 'Rulers in three ages') : L('歷年主政者', 'Who was in charge')}</h3><ul class="who">${M().slices.map((s, n) => { const w = s.who[r.key]; return `<li><button data-slice="${n}" aria-pressed="${n === set[sk()]}"><span>${esc(L(s.zh, s.en)[0])}</span><i class="sw s-${w.side}"></i><b>${esc(nm(w))}</b><small>${esc(nm(M().sides[w.side]))}</small></button></li>`; }).join('')}</ul>`;
   function groupView(g) {
@@ -103,6 +125,7 @@
   }
   async function select(i, opt = {}) {
     if (i && i.map !== set.map) await useMap(i.map);
+    if (i && i.year && isOld() && !i.near(set[sk()])) { set[sk()] = i.slice; SRS.store(); MAP.config(set); } // 轉至該事件的年代
     if (st.mode !== 'browse') { st.mode = 'browse'; st.ses = null; }
     st.sel = i; st.group = opt.group || null; st.field = '';
     render(); panel.scrollTop = 0;
@@ -235,7 +258,8 @@
     $$('#modes button').forEach((b) => b.setAttribute('aria-pressed', b.dataset.mode === st.mode));
     $$('#lang button').forEach((b) => b.setAttribute('aria-pressed', b.dataset.lang === set.lang));
     $('#layers').innerHTML = (isOld() ? [['主', set.map === 'eo' ? L('統治者', 'Rulers') : L('主政者', 'Rulers')], ['戰', L('戰事', 'Events')], ['城', L('城市', 'Cities')], ['河', L('河流', 'Rivers')]] : [['城', L('城市', 'Cities')], ['山', L('山脈', 'Mountains')], ['河', L('河流', 'Rivers')], ['海', L('湖海', 'Water')], ['地', L('地形', 'Landforms')]]).map(([k, v]) => `<button data-layer="${k}" aria-pressed="${set.layers[k] !== false}">${v}</button>`).join('');
-    chrome(); crumb(); dueBadge();
+    $('#legend').innerHTML = legend();
+    chrome(); crumb(); dueBadge(); far();
     const s = st.ses;
     if (s) return { study, quiz, end }[s.step]();
     if (st.mode === 'browse') { MAP.show({ sel: st.sel, group: st.group }); browse(); } else { MAP.show({}); st.mode === 'learn' ? learn() : review(); }
@@ -244,7 +268,7 @@
     set.map = k; SRS.store();
     try { await MAP.load(k); } catch (e) { panel.innerHTML = `<p>${L('地圖數據未能載入。請檢查網絡後重新載入。', 'The map could not be loaded. Check your connection and reload.')}</p>`; throw e; }
   }
-  async function go(mode) { st.mode = mode; st.ses = null; st.sel = st.group = null; render(); MAP.home(); panel.scrollTop = 0; }
+  async function go(mode) { if (mode !== 'browse') set.wide = false; st.mode = mode; st.ses = null; st.sel = st.group = null; render(); MAP.home(); panel.scrollTop = 0; }
 
   document.addEventListener('click', async (e) => {
     const b = e.target.closest('button'); if (!b || b.disabled) return;
@@ -263,10 +287,17 @@
     if (d.unit) return openUnit(d.unit);
     if (d.opt) { const s = st.ses, o = s.opts[+d.opt]; return answer(o === s.item, { pick: +d.opt }); }
     if (d.lang) { set.lang = d.lang; SRS.store(); MAP.config(set); return render(); }
-    if (d.layer) { set.layers[d.layer] = set.layers[d.layer] === false; SRS.store(); MAP.config(set); return render(); }
+    if (d.layer) {
+      const on = (set.layers[d.layer] = set.layers[d.layer] === false); SRS.store(); MAP.config(set);
+      if (MAP.far(d.layer)) toast(on ? L(`已開啟「${b.textContent}」，放大地圖後便會顯示。`, `${b.textContent} switched on. Zoom in to see them.`) : L(`已關閉「${b.textContent}」。`, `${b.textContent} switched off.`));
+      return render();
+    }
     if (d.z) return d.z === 'home' ? MAP.home() : MAP.zoomBy(d.z === 'in' ? 1.7 : 1 / 1.7, undefined, undefined, true);
     if (d.act) acts[d.act](b);
     if (b.id === 'cfg') settings();
+    if (b.id === 'more') sheet(!$('#sheet').classList.contains('open'));
+    if (b.id === 'key') key(!$('#legend').classList.contains('open'));
+    if (b.id === 'wide') { set.wide = !set.wide; SRS.store(); chrome(); }
     if (b.id === 'ui') { set.ui = L('en', 'zh'); SRS.store(); const u = st.ses && st.ses.unit; if (u) st.ses.unit = units(u.map).find((x) => x.id === u.id); const y = panel.scrollTop; MAP.config(set); render(); panel.scrollTop = y; MAP.refit(!st.ses && !st.sel && !st.group); }
   });
   const acts = {
@@ -302,13 +333,14 @@
     hits.hidden = false;
   });
   q.addEventListener('keydown', (e) => { if (e.key === 'Enter') { const b = hits.querySelector('button'); if (b && !hits.hidden) b.click(); } if (e.key === 'Escape') closeHits(); });
-  document.addEventListener('pointerdown', (e) => { if (!e.target.closest('.find')) hits.hidden = true; });
+  document.addEventListener('pointerdown', (e) => { if (!e.target.closest('.find')) hits.hidden = true; if (!e.target.closest('#sheet,#more,#key')) { sheet(false); key(false); } });
 
   /* ---------- 設定 ---------- */
   function settings() {
     const sel = (id, name, o) => `<div class="fld"><label for="s-${id}">${name}</label><select id="s-${id}" data-set="${id}">${o.map(([v, n]) => `<option value="${esc(v)}" ${String(set[id]) === String(v) ? 'selected' : ''}>${esc(n)}</option>`).join('')}</select></div>`;
     const vs = (k) => (SPEECH.voices[k].length ? SPEECH.voices[k].map((v) => [v.name, v.name]) : [['', L('此裝置未有安裝', 'Not installed')]]);
     $('#dlg').innerHTML = `<h2>${L('設定', 'Settings')}</h2>
+      <h3>${L('顯示', 'Display')}</h3>${sel('big', L('文字大小', 'Text size'), [[false, L('標準', 'Standard')], [true, L('大字（適合投影）', 'Large (for projecting)')]])}
       <h3>${L('測驗', 'Quiz')}</h3>${sel('ask', L('考核名稱', 'Names tested'), [['both', L('中文及英文', 'Both')], ['zh', L('只考中文', 'Chinese only')], ['en', L('只考英文', 'English only')]])}${sel('how', L('作答方式', 'Answer by'), [['pick', L('四選一', 'Multiple choice')], ['type', L('輸入名稱', 'Typing')]])}${sel('max', L('每次溫習', 'Each review'), [10, 20, 40].map((n) => [n, `${n} ${L('題', 'questions')}`]))}
       <h3>${L('發音', 'Pronunciation')}</h3>${sel('auto', L('自動讀出', 'Read aloud'), [[true, L('開啟', 'On')], [false, L('關閉', 'Off')]])}${sel('rate', L('語速', 'Speed'), [['normal', L('正常', 'Normal')], ['slow', L('慢速', 'Slow')]])}${sel('yueVoice', L('粵語', 'Cantonese'), vs('yue'))}${sel('enVoice', L('英式英語', 'British English'), vs('en'))}
       <p class="note">${L('語音由裝置提供。如欠粵語，Windows 可於「設定 › 時間與語言 › 語音」新增「中文（香港特別行政區）」；iPhone 可於「設定 › 輔助使用 › 語音內容 › 聲音」下載。Edge 瀏覽器內置的粵語及英式英語音質較佳。', 'Voices come from your device. If Cantonese is missing, on Windows add Chinese (Hong Kong SAR) under Settings › Time & language › Speech; on iPhone download it under Settings › Accessibility › Spoken Content › Voices. The Edge browser has good built-in voices for both.')}</p>
@@ -322,7 +354,7 @@
     const k = e.target.dataset.set; if (!k) return;
     const v = e.target.value; set[k] = v === 'true' ? true : v === 'false' ? false : k === 'max' ? +v : v; SRS.store();
     if (k === 'yueVoice') say(['香港', 'yue']); if (k === 'enVoice') say(['Edinburgh', 'en']);
-    if (!st.ses) render();
+    MAP.config(set); if (!st.ses) render(); else chrome();
   });
   $('#dlg').addEventListener('click', (e) => { if (e.target.id === 'dlg') e.target.close(); });
 

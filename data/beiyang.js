@@ -35,6 +35,22 @@
     ['1926', '1926 年 7 月', '北伐前夕', '奉系與直系吳佩孚聯合擊退國民軍，張作霖控制北京。孫傳芳據東南五省。國民革命軍於 7 月在廣州誓師，首先進攻吳佩孚。'],
     ['1928', '1928 年 3 月', '二次北伐前夕', '國民革命軍已據長江流域，馮玉祥、閻錫山亦已加入。張作霖以大元帥名義據守北京，6 月退往關外時在皇姑屯遇炸身亡。同年 12 月張學良易幟，北洋時期結束。'],
   ],
+  /* 全圖時所示的勢力名稱（可加 @年份）；loose 為各自為政、不合併標示的類別 */
+  loose: 'bei di zi wai',
+  powers: `
+sun|孫傳芳|Sun Chuanfang
+gmj|國民軍|Guominjun
+kmt|國民黨|Nationalists
+kmt@1926|國民政府|Nationalists
+kmt@1928|國民革命軍|Nationalists
+yue|陳炯明|Chen Jiongming
+jin|晉系|Shanxi
+gui|桂系|Guangxi
+dian|滇系|Yunnan
+wan|皖系|Anhui
+zhi|直系|Zhili
+feng|奉系|Fengtian
+`,
   who: `
 jz|bei 黎元洪、段祺瑞|wan 段祺瑞|zhi 徐世昌|zhi 黎元洪|zhi 曹錕|gmj 段祺瑞|feng 張作霖|=
 zl|bei 曹錕|zhi 曹錕|=|zhi 王承斌|=|feng 李景林|feng 褚玉璞|=

@@ -34,6 +34,9 @@ assert.equal(count.cn.區域, 34); assert.equal(count.eu.區域, 50);
 for (const k of ['by', 'eo']) {
   const B = ATLAS[k], rows = B.who.trim().split('\n').map((l) => l.split('|'));
   assert.deepEqual(rows.map((r) => r[0]).sort(), Object.keys(GEO[k].regions).sort()); assert.equal(EN[k + 'Slices'].length, B.slices.length);
+  /* 全圖所示的勢力名稱：須中英俱備，並指向現有勢力及年份 */
+  for (const l of B.powers.trim().split('\n')) { const [q, zh, en] = l.split('|'), [s, y] = q.split('@'); assert(B.sides[s] && zh && en && !/[\u4e00-\u9fff]/.test(en), l); assert(!y || B.slices.some((x) => x[0] === y), l); }
+  for (const s of B.loose.split(' ')) assert(B.sides[s], s);
   for (const r of rows) { assert.equal(r.length, B.slices.length + 1, r[0]); assert.notEqual(r[1], '='); for (const c of r.slice(1)) if (c !== '=') { const [s, n] = c.split(' '); assert(B.sides[s], c); n.split('、').forEach((x) => assert(EN[k + 'Who'][x], x)); } }
 }
 for (const [z, j] of Object.entries(JYUT)) { const s = z.replace(/（.*?）|[·\-]/g, ''); assert.equal(j.split(' ').length, [...s].length, z + ' ' + j); }

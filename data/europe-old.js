@@ -53,6 +53,48 @@
     ['1450', '1450 年底', '勃艮第鼎盛', '法國收復諾曼第，百年戰爭只餘波爾多一帶。勃艮第公爵「好人腓力」囊括低地國家；安茹公爵勒內兼領普羅旺斯及洛林；布列塔尼自成一國。斯福爾扎入主米蘭。拜占庭只剩君士坦丁堡及摩里亞，三年後滅亡。'],
     ['1789', '1789 年 7 月初', '革命前夕', '三級會議已改稱國民議會，巴士底獄將於 7 月 14 日陷落。普羅旺斯、布列塔尼、勃艮第及洛林均已成為法國行省，翌年更被劃分為省（département）。波蘭首遭瓜分，俄羅斯正與鄂圖曼交戰。'],
   ],
+  /* 全圖時所示的勢力名稱（可加 @年份）；loose 為各自為政、不合併標示的類別 */
+  loose: 'fv ce ib it bk gg tr tu',
+  powers: `
+fr|法蘭西王國|France
+en@1180|金雀花王朝|Plantagenet lands
+en@1450|英格蘭王國|England
+en@1789|英王領地|British crown
+bu|勃艮第|Burgundy
+st|霍亨斯陶芬皇室|Hohenstaufen
+ha|哈布斯堡王朝|Habsburgs
+im|神聖羅馬帝國諸邦|Holy Roman Empire
+pr@1450|勃蘭登堡|Brandenburg
+pr@1789|普魯士王國|Prussia
+ch|瑞士邦聯|Swiss Confederacy
+sv|薩伏依|Savoy
+sv@1789|薩丁尼亞王國|Sardinia
+ve|威尼斯|Venice
+ge|熱那亞|Genoa
+si@1180|西西里王國|Sicily
+si@1789|那不勒斯及西西里|Naples and Sicily
+ar|阿拉貢王室|Crown of Aragon
+ca|卡斯蒂利亞|Castile
+ca@1789|西班牙|Spain
+po|葡萄牙|Portugal
+al@1180|穆瓦希德王朝|Almohads
+al@1450|格拉納達|Granada
+dk|丹麥-挪威|Denmark–Norway
+dk@1180|丹麥|Denmark
+no|挪威|Norway
+sw|瑞典|Sweden
+pl@1180|波蘭|Poland
+pl|波蘭-立陶宛|Poland–Lithuania
+rs|羅斯諸公國|Principalities of Rus'
+rs@1450|諾夫哥羅德|Novgorod
+ru@1450|莫斯科|Muscovy
+ru@1789|俄羅斯帝國|Russian Empire
+ta@1180|欽察人及草原諸部|Steppe peoples
+ta|金帳及草原諸汗國|Steppe khanates
+hu|匈牙利王國|Hungary
+bz|拜占庭帝國|Byzantine Empire
+ot|鄂圖曼帝國|Ottoman Empire
+`,
   who: `
 idf|fr 腓力二世|fr 查理七世|fr 路易十六
 pic|fv 腓力（阿爾薩斯）|bu 好人腓力|fr 路易十六

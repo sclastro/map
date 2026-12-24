@@ -28,12 +28,15 @@
 <main>
   <section id="map" aria-label="地圖">
     <svg id="stage" role="img" aria-label="互動地圖"><g id="world"></g><g id="marks"></g><g id="labels"></g></svg>
-    <div id="top"><div class="seg" id="era" role="group" aria-label="時代"></div><nav id="crumb"></nav></div>
-    <div id="zoom"><button data-z="in" aria-label="放大">＋</button><button data-z="out" aria-label="縮小">－</button><button data-z="home" aria-label="顯示全圖">全圖</button></div>
+    <div id="top"><div class="seg" id="era" role="group" aria-label="時代"></div><button id="more" aria-expanded="false" aria-controls="sheet">圖層</button><nav id="crumb"></nav></div>
+    <div id="zoom"><button data-z="in" aria-label="放大">＋</button><button data-z="out" aria-label="縮小">－</button><button data-z="home" aria-label="顯示全圖">全圖</button><button id="wide" aria-pressed="false" aria-label="放大地圖"><svg viewBox="0 0 24 24" aria-hidden="true"><path class="o" d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/><path class="i" d="M9 4v5H4M15 4v5h5M9 20v-5H4M15 20v-5h5"/></svg></button><button id="key" aria-expanded="false" aria-controls="legend">圖例</button></div>
     <div id="tools">
       <div class="seg" id="time" role="group" aria-label="年份" hidden></div>
+      <div id="sheet">
       <div class="seg" id="lang" role="group" aria-label="標註語言"><button data-lang="zh">中</button><button data-lang="both">中英</button><button data-lang="en">英</button></div>
       <div id="layers" role="group" aria-label="圖層"></div>
+      <div id="legend"></div>
+      </div>
     </div>
   </section>
   <aside id="panel" aria-live="polite"><p class="wait">地圖載入中……</p></aside>
