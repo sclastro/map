@@ -15,7 +15,7 @@
   };
   D.SETS.eo = { fields: [FIELDS_EO, { 政: 'Rulers and politics', 軍: 'War', 教: 'Religion', 文: 'Culture', 科: 'Science and exploration' }], kinds: D.SETS.by.kinds };
   D.SETS.su = D.SETS.eo;
-  D.MAPS = ['cn', 'by', 'eu', 'eo', 'as', 'ru', 'su'];
+  D.MAPS = ['cn', 'by', 'eu', 'eo', 'as', 'ru', 'su', 'na', 'oc'];
   D.PAST = { cn: 'by', eu: 'eo', ru: 'su' };
   D.SLICE = { by: 'slice', eo: 'sliceEo', su: 'sliceSu' }; // 各歷史地圖所選年份的設定名稱
   D.NOW = { by: 'cn', eo: 'eu', su: 'ru' }; // 歷史地圖所對應的現代地圖，兩者投影及地勢陰影相同

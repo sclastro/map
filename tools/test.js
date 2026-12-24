@@ -2,16 +2,16 @@
 const assert = require('assert'), fs = require('fs'), path = require('path');
 globalThis.window = {};
 const d = path.join(__dirname, '..', 'data');
-for (const f of ['china', 'europe', 'asia', 'russia', 'soviet', 'beiyang', 'europe-old', 'china-en', 'europe-en', 'asia-en', 'russia-en', 'soviet-en', 'beiyang-en', 'europe-old-en', 'jyutping', 'geo-cn', 'geo-by', 'geo-eu', 'geo-eo', 'geo-as', 'geo-ru', 'geo-su']) require(path.join(d, f + '.js'));
+for (const f of ['china', 'europe', 'asia', 'russia', 'northam', 'oceania', 'soviet', 'beiyang', 'europe-old', 'china-en', 'europe-en', 'asia-en', 'russia-en', 'northam-en', 'oceania-en', 'soviet-en', 'beiyang-en', 'europe-old-en', 'jyutping', 'geo-cn', 'geo-by', 'geo-eu', 'geo-eo', 'geo-as', 'geo-ru', 'geo-su', 'geo-na', 'geo-oc']) require(path.join(d, f + '.js'));
 const { ATLAS, GEO, JYUT, EN } = window;
 const count = {};
-for (const k of ['cn', 'by', 'eu', 'eo', 'as', 'ru', 'su']) {
+for (const k of ['cn', 'by', 'eu', 'eo', 'as', 'ru', 'su', 'na', 'oc']) {
   const n = (count[k] = { 區域: 0, 城市: 0, 人物: 0, 地理事物: 0 }), ids = new Set();
   let r;
   for (const l of ATLAS[k].text.trim().split('\n')) {
     const p = l.slice(1).split('|');
     if (l[0] === '@') { r = p[0]; n.區域++; assert.equal(p.length, 9, l); assert(ATLAS[k].groups.includes(p[5]), l); assert(GEO[k].regions[r].d.length > 20, l); assert(JYUT[p[2]], l); assert(!ids.has(r)); ids.add(r); }
-    else if (l[0] === '.') { n.城市++; if (k === 'cn' && p[4]) { n.進階 = (n.進階 || 0) + 1; assert.equal(p.pop(), '+', l); } assert.equal(p.length, /eu|as|ru/.test(k) ? 5 : 4, l); assert(GEO[k].cities[`${r}:${p[1]}`], l); assert(JYUT[p[0]], l); }
+    else if (l[0] === '.') { n.城市++; if (k === 'cn' && p[4]) { n.進階 = (n.進階 || 0) + 1; assert.equal(p.pop(), '+', l); } assert.equal(p.length, /eu|as|ru|na|oc/.test(k) ? 5 : 4, l); assert(GEO[k].cities[`${r}:${p[1]}`], l); assert(JYUT[p[0]], l); }
     else if (l[0] === '*') { n.人物++; assert.equal(p.length, 6, l); assert(({ by: '軍政革', eo: '政軍教文科', su: '政軍教文科' }[k] || '政文科').includes(p[3]), l); assert(JYUT[p[0]], l); }
     else assert.fail(l);
   }
