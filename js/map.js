@@ -14,9 +14,11 @@
     by: { fields: [FIELDS_BY, { 軍: 'Soldiers', 政: 'Politics and society', 革: 'Revolutionaries' }], kinds: [KINDS_BY, { 戰: 'Wars and battles', 事: 'Major events' }] },
   };
   D.SETS.eo = { fields: [FIELDS_EO, { 政: 'Rulers and politics', 軍: 'War', 教: 'Religion', 文: 'Culture', 科: 'Science and exploration' }], kinds: D.SETS.by.kinds };
-  D.MAPS = ['cn', 'by', 'eu', 'eo', 'as'];
-  D.PAST = { cn: 'by', eu: 'eo' };
-  D.NOW = { by: 'cn', eo: 'eu' }; // 歷史地圖所對應的現代地圖，兩者投影及地勢陰影相同
+  D.SETS.su = D.SETS.eo;
+  D.MAPS = ['cn', 'by', 'eu', 'eo', 'as', 'ru', 'su'];
+  D.PAST = { cn: 'by', eu: 'eo', ru: 'su' };
+  D.SLICE = { by: 'slice', eo: 'sliceEo', su: 'sliceSu' }; // 各歷史地圖所選年份的設定名稱
+  D.NOW = { by: 'cn', eo: 'eu', su: 'ru' }; // 歷史地圖所對應的現代地圖，兩者投影及地勢陰影相同
   /* 年份的英文寫法 */
   const ERA = { 春秋: 'Spring and Autumn period', 戰國: 'Warring States period', 東周: 'Eastern Zhou', 西漢: 'Western Han', 北魏: 'Northern Wei' };
   const nth = (n) => n + (n % 100 > 10 && n % 100 < 14 ? 'th' : ['th', 'st', 'nd', 'rd'][n % 10] || 'th');
@@ -105,14 +107,14 @@
     const e = G.ext;
     const big = (G.big || M.feats.filter((f) => f.kind === '河').map((f) => G.feats[f.key].d)).map((d) => `<path class="big" d="${d}"/>`).join('');
     world.innerHTML = `<path class="base" d="${G.base}"/>` + M.regions.map((r) => `<path class="reg c${G.regions[r.key].c}" data-id="${r.id}" d="${G.regions[r.key].d}"><title>${esc(r.zh)} ${esc(r.en)}</title></path>`).join('') +
-      (M.slices ? `<defs><pattern id="hatch" width="9" height="9" patternUnits="userSpaceOnUse" patternTransform="rotate(45)"><path d="M0 0V9"/></pattern></defs>` + M.regions.filter((r) => M.slices.some((s) => /zi|wai/.test(s.who[r.key].side))).map((r) => `<path class="hatch" data-of="${r.key}" d="${G.regions[r.key].d}"/>`).join('') : '') +
+      (M.slices ? `<defs><pattern id="hatch" width="9" height="9" patternUnits="userSpaceOnUse" patternTransform="rotate(45)"><path d="M0 0V9"/></pattern></defs>` + M.regions.filter((r) => M.slices.some((s) => /^(zi|wai|x)/.test(s.who[r.key].side))).map((r) => `<path class="hatch" data-of="${r.key}" d="${G.regions[r.key].d}"/>`).join('') : '') +
       `<image class="relief" href="${FILE(`img/relief-${root(k)}.webp`)}" x="${e[0]}" y="${e[1]}" width="${e[2] - e[0]}" height="${e[3] - e[1]}" preserveAspectRatio="none"/>` + (M.slices ? '<path class="pow"/>' : '') +
       `<path class="lakes" d="${G.lakes}"/><path class="rivers" d="${G.rivers}"/>${big}` + (G.dash ? `<path class="dash" d="${G.dash}"/>` : '') + edges(e) + '<g id="fx"></g>';
     world.classList.toggle('old', !!M.slices);
     const all = !keep || aim === MAP.home; aim = all ? MAP.home : null; paint(); size(); jump(all ? whole() : { ...V });
   };
   /* 歷史地圖：按所選時間點的勢力着色 */
-  const at = () => (M.k === 'by' ? set.slice : set.sliceEo), now = () => M.slices && M.slices[at()];
+  const at = () => set[D.SLICE[M.k]], now = () => M.slices && M.slices[at()];
   /* 由各區圖形找出相鄰地區的共同邊界。兩區共用的線段，座標完全相同 */
   function borders() {
     if (G.arcs) return G.arcs;
@@ -168,7 +170,7 @@
     const s = now(); if (!s) return;
     world.querySelectorAll('.reg').forEach((p) => { p.setAttribute('class', p.getAttribute('class').replace(/\b(c\d|s-\w+)\b/, 's-' + s.who[D.items[p.dataset.id].key].side)); });
     world.querySelector('.pow').setAttribute('d', borders().filter((e) => apart(s, e.a, e.b)).map((e) => e.d).join(''));
-    world.querySelectorAll('.hatch').forEach((p) => { p.style.display = /zi|wai/.test(s.who[p.dataset.of].side) ? '' : 'none'; });
+    world.querySelectorAll('.hatch').forEach((p) => { p.style.display = /^(zi|wai|x)/.test(s.who[p.dataset.of].side) ? '' : 'none'; });
   }
 
   const slim = matchMedia('(max-width:900px)'); // 手機、摺機及平板
@@ -295,7 +297,8 @@
     if (opt.only) { const i = opt.only; add(i, i.t === 'c' ? G.cities[i.key] : i.t === 'r' ? G.regions[i.key].l : G.feats[i.key].l, 1e9, 20, i.t === 'c' || i.year ? 9 : 0); return list; }
     /* 歷史地圖的全圖只標示勢力，放大或選取後才列出地區 */
     const whose = M.slices && z < SPLIT && !sel && !opt.group;
-    if (whose) for (const q of powers()) { const px = q.room * V.k; if (px > 12.5 * F || q.main) list.push({ i: q.i, p: q.p, pr: 5000 + q.area, px: Math.max(13.5 * F, Math.min(27 * F, px)), r: 0 }); }
+    /* 蘇聯圖幅員太廣，細小的共和國待放大後才標示，以免名稱落在鄰國之上 */
+    if (whose) for (const q of powers()) { const px = q.room * V.k; if (px > 12.5 * F || (q.main && (M.k !== 'su' || px > 4.6))) list.push({ i: q.i, p: q.p, pr: 5000 + q.area, px: Math.max(13.5 * F, Math.min(27 * F, px)), r: 0 }); }
     for (const r of M.regions) {
       if (whose && !M.loose.has(now().who[r.key].side)) continue;
       const g = G.regions[r.key], sz = Math.sqrt((g.b[2] - g.b[0]) * (g.b[3] - g.b[1])) * V.k;

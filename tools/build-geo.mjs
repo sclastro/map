@@ -23,7 +23,7 @@ function load(name, url = NE + name + '.geojson') {
   return JSON.parse(fs.readFileSync(f, 'utf8'));
 }
 globalThis.window = {};
-require('../data/china.js'); require('../data/europe.js'); require('../data/beiyang.js'); require('../data/europe-old.js'); require('../data/asia.js');
+require('../data/china.js'); require('../data/europe.js'); require('../data/beiyang.js'); require('../data/europe-old.js'); require('../data/asia.js'); require('../data/russia.js'); require('../data/soviet.js');
 const ATLAS = window.ATLAS;
 
 /* d3 以順時針為外環；逐個多邊形修正方向 */
@@ -57,11 +57,14 @@ const LABEL = { he: [115.4, 38.35], nm: [111.6, 42.3], gs: [103.9, 35.9], gd: [1
 
 const bigRivers = {};
 function build(k) {
-  const cfg = k === 'as'
+  const cfg = k === 'ru' || k === 'su'
+    ? { proj: geoAzimuthalEqualArea().rotate([-96, -58]).clipAngle(70), box: [[20, 54.5], [23, 48.5], [34, 44.4], [45, 38.5], [62.4, 35.2], [132, 42.4], [146, 43.4], [160, 51], [-170, 66], [180, 71], [104, 78], [60, 80.5], [95, 81.3], [28, 70]], ext: [-420, -140, 1420, 1100], sm: 4 }
+    : k === 'as'
     ? { proj: geoAzimuthalEqualArea().rotate([-117, -21]).clipAngle(60), box: [[92, -10.6], [146, 43.5], [87.7, 49], [120, 52.3], [94.8, 5.8], [141.2, -9.2], [106, -8.6]], ext: [-420, -120, 1420, 1320] }
     : k !== 'eu' && k !== 'eo'
     ? { proj: geoConicEqualArea().parallels([25, 47]).rotate([-104.5, 0]).center([0, 36]), box: [[73, 39], [135, 48], [104, 18.1], [122, 53.6], [112, 16.8]], ext: [-520, -160, 1520, 1080], sea: 1.2e-7 }
     : { proj: geoAzimuthalEqualArea().rotate([-19, -53]).clipAngle(55), box: [[-24.5, 65], [60, 56], [33, 34.6], [26, 71.2], [50, 40], [-9.6, 38], [24, 34.4]], ext: [-520, -120, 1520, 1010] };
+  const sm = cfg.sm || 1; // 比例較小的地圖可用較粗的線條
   cfg.proj.fitExtent([[0, 0], [1000, 1e6]], { type: 'MultiPoint', coordinates: cfg.box });
   /* fitExtent 會垂直置中；重設令最北點為 y=0 */
   const [tx, ty] = cfg.proj.translate();
@@ -91,6 +94,16 @@ function build(k) {
     /* 俄羅斯及土耳其只有部分列為歷史地區，須保留底圖；其餘已完全覆蓋的國家不繪底圖 */
     const all = 'FRA MCO GBR IRL IMN GGY JEY CHE LIE SVN ESP AND PRT ITA SMR VAT HRV DNK FRO SWE NOR ISL FIN ALD EST LVA LTU UKR BLR GEO HUN SVK SRB AUT ROU MDA BIH KOS MNE BGR ALB MKD GRC CYP CYN CNM ESB WSB DEU NLD BEL LUX CZE POL'.split(' ').filter((c) => !['IMN', 'GGY', 'JEY', 'CNM'].includes(c));
     base = admin.filter((f) => !all.includes(f.properties.ADM0_A3));
+  } else if (k === 'ru' || k === 'su') {
+    /* 聯邦管區及蘇聯歷史地區由 build-su-regions.py 生成；克里米亞繪入烏克蘭（見下） */
+    const ukr = load('ne_10m_admin_0_countries_ukr').features;
+    const own = JSON.parse(fs.readFileSync(`${root}/tools/${k}-regions.json`, 'utf8')).features;
+    for (const r of R) {
+      const f = own.find((x) => x.properties.id === r.id);
+      src[r.id] = fixWind(f ? f.geometry : { type: 'GeometryCollection', geometries: ukr.filter((x) => (r.code === 'KAZ' ? ['KAZ', 'KAB'] : [r.code]).includes(x.properties.ADM0_A3)).map((x) => x.geometry) });
+    }
+    const all = 'RUS UKR BLR MDA EST LVA LTU GEO ARM AZE KAZ KAB UZB TKM KGZ TJK'.split(' ');
+    base = admin.filter((f) => !all.includes(f.properties.ADM0_A3));
   } else if (k === 'as') {
     const get = (c) => ({ type: 'GeometryCollection', geometries: admin.filter((f) => c.includes(f.properties.ADM0_A3)).map((f) => f.geometry) });
     for (const r of R) src[r.id] = fixWind(get([r.code]));
@@ -110,8 +123,8 @@ function build(k) {
   for (const r of R) obj['r_' + r.id] = { type: 'Feature', properties: {}, geometry: src[r.id] };
   let topo = topology(obj, 1e6);
   topo = presimplify(topo, sphericalTriangleArea);
-  topo = simplify(topo, 4e-8);
-  topo = filter(topo, filterWeight(topo, 6e-8, sphericalRingArea));
+  topo = simplify(topo, 4e-8 * sm);
+  topo = filter(topo, filterWeight(topo, 6e-8 * sm, sphericalRingArea));
 
   const nb = neighbors(R.map((r) => topo.objects['r_' + r.id]));
   const col = [];
@@ -135,7 +148,7 @@ function build(k) {
     }).filter((x) => x.a > 0).sort((a, b) => b.a - a.a);
     const main = pp.filter((x) => x.a > pp[0].a * 0.12);
     let b = [Math.min(...main.map((x) => x.b[0][0])), Math.min(...main.map((x) => x.b[0][1])), Math.max(...main.map((x) => x.b[1][0])), Math.max(...main.map((x) => x.b[1][1]))];
-    const l = LABEL[r.id] ? full(LABEL[r.id]) : polylabel([pp[0].p[0].map((c) => P(c)).filter(Boolean)], 0.5).slice(0, 2);
+    const l = LABEL[r.id] && k !== 'ru' ? full(LABEL[r.id]) : polylabel([pp[0].p[0].map((c) => P(c)).filter(Boolean)], 0.5).slice(0, 2);
     out.regions[r.id] = { d, b: b.map((n) => +n.toFixed(1)), l: l.map((n) => +n.toFixed(1)), c: col[i] };
     for (const c of r.cities) {
       out.cities[r.id + ':' + c.en] = full(c.ll);
@@ -151,7 +164,7 @@ function build(k) {
   const inView = (g) => { const d = gp(g); return d && d.length > 10 ? d : ''; };
   const simp = (g, w) => {
     let t = presimplify(topology({ x: g }, 1e6), sphericalTriangleArea);
-    return feature(simplify(t, w), t.objects.x);
+    return feature(simplify(t, w * sm), t.objects.x);
   };
   const LK = lakes.filter((f) => f.geometry && (f.properties.scalerank ?? 9) <= (k === 'cn' || k === 'by' ? 6 : 5));
   out.lakes = inView(simp({ type: 'GeometryCollection', geometries: LK.map((f) => fixWind(f.geometry)) }, 2e-8));
@@ -194,11 +207,12 @@ function build(k) {
     if (n.length) o.b = [Math.min(...n.map((q) => q[0])), Math.min(...n.map((q) => q[1])), Math.max(...n.map((q) => q[0])), Math.max(...n.map((q) => q[1]))].map((v) => +v.toFixed(1));
     out.feats[id] = o;
   });
-  if (k === 'cn' || k === 'eu') bigRivers[k === 'cn' ? 'by' : 'eo'] = ATLAS[k].features.trim().split('\n').filter((l) => l[0] === '河').map((l) => out.feats[l.split('|')[2]].d);
+  const past = { cn: 'by', eu: 'eo', ru: 'su' }[k];
+  if (past) bigRivers[past] = ATLAS[k].features.trim().split('\n').filter((l) => l[0] === '河').map((l) => out.feats[l.split('|')[2]].d);
   if (bigRivers[k]) out.big = bigRivers[k];
   fs.writeFileSync(`${root}/data/geo-${k}.js`, `/* 由 tools/build-geo.mjs 生成，請勿手動修改 */\n(window.GEO = window.GEO || {}).${k} = ${JSON.stringify(out).replace(/"(regions|cities|feats|lakes|rivers|base|dash)":/g, '\n"$1":').replace(/},"/g, '},\n"')};\n`);
   console.log(k, 'h', out.h, (fs.statSync(`${root}/data/geo-${k}.js`).size / 1024).toFixed(0) + 'KB', 'base', out.base.length, 'rivers', out.rivers.length, 'lakes', out.lakes.length, 'regions', Object.values(out.regions).reduce((a, r) => a + r.d.length, 0), 'feats', Object.values(out.feats).reduce((a, r) => a + (r.d || '').length, 0));
-  if (k === 'by' || k === 'eo') return; // 與現代地圖共用陰影
+  if (ATLAS[k].slices) return; // 與現代地圖共用陰影
 
   /* 地勢陰影：輸出反投影座標表，交由 build-relief.py 取樣 */
   P.clipExtent(null);
@@ -207,7 +221,7 @@ function build(k) {
   for (let j = 0; j < H; j++) for (let i = 0; i < W; i++) { const q = P.invert([x0 + (i + 0.5) * (x1 - x0) / W, y0 + (j + 0.5) * (y1 - y0) / H]) || [0, -89]; buf[(j * W + i) * 2] = q[0]; buf[(j * W + i) * 2 + 1] = q[1]; }
   fs.writeFileSync(`${RAW}inv-${k}-${W}x${H}.f32`, Buffer.from(buf.buffer));
 }
-for (const k of process.argv[2] ? process.argv[2].split(',') : ['cn', 'by', 'eu', 'eo', 'as']) build(k);
+for (const k of process.argv[2] ? process.argv[2].split(',') : ['cn', 'by', 'eu', 'eo', 'as', 'ru', 'su']) build(k);
 
 /* 粵拼：先用個別修正，再以 to-jyutping 標註 */
 const FIX = require('./jyutping-fix.js');
@@ -216,7 +230,7 @@ for (const k in ATLAS) {
   const add = (z) => { const s = z.replace(/（.*?）/g, ''); J[z] = FIX[z] || getJyutpingText(s).replace(/[^a-z0-9 ]/g, ' ').replace(/ +/g, ' ').trim();
     /* 譯名中的「塞」讀 sak1，「平」一律讀 ping4 */
     const ch = [...s.replace(/[·\-]/g, '')], jp = J[z].split(' ');
-    if (ch.length === jp.length) J[z] = jp.map((v, i) => (ch[i] === '塞' ? 'sak1' : ch[i] === '平' ? 'ping4' : v)).join(' ');
+    if (ch.length === jp.length) J[z] = jp.map((v, i) => (ch[i] === '塞' ? 'sak1' : ch[i] === '平' ? 'ping4' : ch[i] === '克' ? 'hak1' : v)).join(' ');
   };
   for (const r of parse(k)) { add(r.zh); r.cities.forEach((c) => add(c.zh)); r.people.forEach(add); }
   ATLAS[k].features.trim().split('\n').forEach((l) => add(l.split('|')[1]));

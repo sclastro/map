@@ -40,7 +40,7 @@
   const moved = (k) => { const [id, l] = k.split('#'); return RENAMED[id] ? `${RENAMED[id]}#${l}` : k; };
   const dayStart = (t) => { const d = new Date(t); d.setHours(0, 0, 0, 0); return d; };
 
-  const MAPS = ['cn', 'by', 'eu', 'eo', 'as'];
+  const MAPS = ['cn', 'by', 'eu', 'eo', 'as', 'ru', 'su'];
   S.next = function (card, ok, now) {
     const c = card || { b: 0, d: 0, n: 0, w: 0 };
     const due = !card || c.d <= now;

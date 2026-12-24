@@ -4,7 +4,7 @@
   const esc = (s) => String(s).replace(/[&<>"']/g, (c) => `&#${c.charCodeAt(0)};`);
   const panel = $('#panel');
   SRS.load();
-  const set = Object.assign({ map: 'cn', lang: 'both', layers: {}, auto: true, rate: 'normal', ask: 'both', how: 'pick', max: 20, tab: 'place', tabBy: 'now', slice: 4, sliceEo: 1, ui: 'zh', big: false, wide: false, sheet: 'peek', sheet2: 'half', adv: false }, SRS.set);
+  const set = Object.assign({ map: 'cn', lang: 'both', layers: {}, auto: true, rate: 'normal', ask: 'both', how: 'pick', max: 20, tab: 'place', tabBy: 'now', slice: 4, sliceEo: 1, sliceSu: 1, ui: 'zh', big: false, wide: false, sheet: 'peek', sheet2: 'half', adv: false }, SRS.set);
   SRS.set = set;
   const st = { mode: 'browse', sel: null, group: null, ses: null, field: '', kind: 'r' };
   const M = () => DATA[set.map];
@@ -15,13 +15,13 @@
   const info = (i) => L(i.info, i.infoEn);
   const gn = (g, m = M()) => L(g, m.groupsEn[g]);
   const kn = (k) => L(...DATA.SETS[DATA.SETS.by.kinds[0][k] ? 'by' : 'std'].kinds)[k];
-  /* 歷史地圖：by 為北洋時期，eo 為歐洲 1180、1450、1789 年 */
-  const isOld = () => !!DATA.NOW[set.map], sk = () => (set.map === 'by' ? 'slice' : 'sliceEo'), slice = () => M().slices[set[sk()]];
+  /* 歷史地圖：by 為北洋時期，eo 為歐洲 1180、1450、1789 年，su 為蘇聯 1924、1940、1956、1989 年 */
+  const isOld = () => !!DATA.NOW[set.map], sk = () => DATA.SLICE[set.map], slice = () => M().slices[set[sk()]];
   const mn = (m) => L(m.zh, m.en);
   const two = (i) => `${esc(nm(i))}<span lang="${L('en', 'zh-Hant')}">${esc(sub(i))}</span>`;
   const colon = () => L('：', ': ');
-  const capital = (r) => (r.map === 'eo' ? L('首邑', 'Chief city') : en() ? (r.map === 'by' ? 'Seat' : 'Capital') : r.map === 'by' ? '治所' : r.map === 'cn' ? (r.full.includes('自治區') ? '首府' : '省會') : r.key === 'xk' ? '首府' : '首都');
-  const placeWord = () => ({ eu: L('國家', 'Countries'), as: L('國家', 'Countries'), eo: L('地區', 'Lands') })[set.map] || L('省區', 'Provinces');
+  const capital = (r) => (r.map === 'eo' ? L('首邑', 'Chief city') : en() ? (r.map === 'by' ? 'Seat' : r.map === 'su' ? 'Chief city' : r.map === 'ru' && r.group.startsWith('俄') ? 'Main city' : 'Capital') : r.map === 'by' ? '治所' : r.map === 'su' ? '首府' : r.map === 'ru' && r.group.startsWith('俄') ? '主要城市' : r.map === 'cn' ? (r.full.includes('自治區') ? '首府' : '省會') : r.key === 'xk' ? '首府' : '首都');
+  const placeWord = () => ({ eu: L('國家', 'Countries'), as: L('國家', 'Countries'), eo: L('地區', 'Lands'), ru: L('國家及地區', 'Places'), su: L('地區', 'Lands') })[set.map] || L('省區', 'Provinces');
   function chrome() {
     document.documentElement.lang = L('zh-Hant-HK', 'en');
     document.title = L('輿圖：中英對照地圖集', 'Atlas in Chinese and English');
@@ -68,7 +68,7 @@
     else if (tab === 'place') body = m.groups.map((g) => `<div class="gh"><h3>${gn(g)}</h3><button class="link" data-group="${g}">${L('看此區', 'Show area')}</button></div><div class="grid">${m.regions.filter((r) => r.group === g).map(chip).join('')}</div>`).join('');
     else if (tab === 'nature') body = Object.keys(m.kinds[0]).map((k) => `<h3>${kn(k)}</h3><div class="grid">${m.feats.filter((f) => f.kind === k).map((f) => chip(f, f.year)).join('')}</div>`).join('');
     else { const list = m.people.filter((p) => !st.field || p.field === st.field); body = `<p class="note">${L(`共 ${list.length} 位，按年代排列。`, `${list.length} people, in order of date.`)}</p>${fieldChips()}<ul class="rows" style="margin-top:12px">${list.map((p) => person(p, true)).join('')}</ul>`; }
-    panel.innerHTML = `<h2>${mn(m)}</h2><p>${set.map === 'eo' ? L(`以 ${m.regions.length} 個歷史地區，比較 1180、1450 及 1789 年的歐洲。`, `${m.regions.length} historical lands compared in 1180, 1450 and 1789. `) : set.map === 'by' ? L(`1916 至 1928 年，全圖分為 ${m.regions.length} 個省區。`, `1916 to 1928, in ${m.regions.length} regions. `) : set.map === 'cn' ? L(`全國 ${m.regions.length} 個省級行政區，分為 ${m.groups.length} 大區。`, `${m.regions.length} provincial-level regions in ${m.groups.length} areas. `) : L(`收錄 ${m.regions.length} 個國家${set.map === 'eu' ? '及地區' : ''}，分為 ${m.groups.length} 區。`, `${m.regions.length} countries${set.map === 'eu' ? ' and territories' : ''} in ${m.groups.length} areas. `)}${L('點選地圖或下列名稱，可逐層放大。', 'Select the map or a name below to zoom in.')}</p>${tabs}${body}`;
+    panel.innerHTML = `<h2>${mn(m)}</h2><p>${set.map === 'ru' ? L('俄羅斯按聯邦管區分為 8 區，另列 14 個前蘇聯加盟國。', 'Russia in its 8 federal districts, with the 14 other former Soviet republics. ') : set.map === 'su' ? L(`以 ${m.regions.length} 個地區，比較蘇聯在 1924、1940、1956 及 1989 年的疆域。`, `${m.regions.length} lands, comparing the Soviet Union in 1924, 1940, 1956 and 1989. `) : set.map === 'eo' ? L(`以 ${m.regions.length} 個歷史地區，比較 1180、1450 及 1789 年的歐洲。`, `${m.regions.length} historical lands compared in 1180, 1450 and 1789. `) : set.map === 'by' ? L(`1916 至 1928 年，全圖分為 ${m.regions.length} 個省區。`, `1916 to 1928, in ${m.regions.length} regions. `) : set.map === 'cn' ? L(`全國 ${m.regions.length} 個省級行政區，分為 ${m.groups.length} 大區。`, `${m.regions.length} provincial-level regions in ${m.groups.length} areas. `) : L(`收錄 ${m.regions.length} 個國家${set.map === 'eu' ? '及地區' : ''}，分為 ${m.groups.length} 區。`, `${m.regions.length} countries${set.map === 'eu' ? ' and territories' : ''} in ${m.groups.length} areas. `)}${L('點選地圖或下列名稱，可逐層放大。', 'Select the map or a name below to zoom in.')}</p>${tabs}${body}`;
   }
   /* 同一主政者的地區合為一行 */
   const byRuler = (rs, s) => {
@@ -81,7 +81,7 @@
     const g = (d) => `<svg viewBox="-12 -10 24 20" aria-hidden="true">${d}</svg>`, old = isOld(), row = (a, b) => `<li>${a}<span>${b}</span></li>`, s = old && slice();
     const li = [
       row(g('<circle class="k-cap" r="4.8"/>'), old ? L('首邑或治所', 'Chief city or seat') : L('首都或首府', 'Capital')), row(g('<circle class="k-dot" r="3.8"/>'), L('其他城市', 'Other city')), row(g('<circle class="k-tiny" r="4.8"/>'), L('面積細小的地區', 'Very small territory')),
-      ...(old ? [row(g('<path class="k-war" d="M-6 -6L6 6M6 -6L-6 6"/>'), L('戰事', 'War or battle')), row(g('<path class="k-ev" d="M0 -7L7 0L0 7L-7 0Z"/>'), L('重大事件', 'Major event')), row(g('<path class="k-pow" d="M-11 0H11"/>'), L('勢力界線', 'Border between powers')), row(g('<path class="k-reg" d="M-11 0H11"/>'), L('同一勢力內的分區', 'Division within one power')), ...(set.map === 'by' ? [row('<i class="sw s-zi"></i>', L('北京未能管治，或由外國管治', 'Outside Beijing’s control, or under foreign rule'))] : [])] : []),
+      ...(old ? [row(g('<path class="k-war" d="M-6 -6L6 6M6 -6L-6 6"/>'), L('戰事', 'War or battle')), row(g('<path class="k-ev" d="M0 -7L7 0L0 7L-7 0Z"/>'), L('重大事件', 'Major event')), row(g('<path class="k-pow" d="M-11 0H11"/>'), L('勢力界線', 'Border between powers')), row(g('<path class="k-reg" d="M-11 0H11"/>'), L('同一勢力內的分區', 'Division within one power')), ...(set.map === 'by' ? [row('<i class="sw s-zi"></i>', L('北京未能管治，或由外國管治', 'Outside Beijing’s control, or under foreign rule'))] : set.map === 'su' ? [row('<i class="sw s-xin"></i>', L('當時不屬蘇聯', 'Outside the Soviet Union at the time'))] : [])] : []),
     ].join('');
     return `<h4>${L('圖例', 'Key')}</h4><ul>${li}</ul><p class="note">${old ? L('戰事只顯示與所選年份相近者。', 'Only events close to the chosen year are shown.') : L('底色只為分辨相鄰地區，並無其他意思。', 'Colours only tell neighbours apart.')}${L('圖層按鈕呈淡色，表示須放大後才顯示。', ' A faint layer button means you need to zoom in to see it.')}</p>` +
       (old ? `<h4>${esc(L(s.zh, s.en)[0])}</h4><ul>${Object.keys(M().sides).filter((k) => k !== 'zi' && k !== 'wai' && M().regions.some((r) => s.who[r.key].side === k)).map((k) => row(`<i class="sw s-${k}"></i>`, esc(nm(M().sides[k])))).join('')}</ul>` : '');
@@ -94,9 +94,9 @@
   function situation() {
     const s = slice(), m = M(), t = L(s.zh, s.en);
     const list = Object.keys(m.sides).map((k) => [k, m.regions.filter((r) => s.who[r.key].side === k)]).filter((x) => x[1].length);
-    return `<h3>${esc(t[0])}${L('：', ': ')}${esc(t[1])}</h3><p>${esc(t[2])}</p><h3>${set.map === 'eo' ? L('各方勢力', 'Who held what') : L('各派地盤', 'Who held what')}</h3><ul class="rows side">${list.map(([k, rs]) => `<li><div class="n"><i class="sw s-${k}"></i>${esc(nm(m.sides[k]))}</div>${en() ? '' : `<div class="d m">${esc(m.sides[k].note)}</div>`}<div class="d">${byRuler(rs, s)}</div></li>`).join('')}</ul>`;
+    return `<h3>${esc(t[0])}${L('：', ': ')}${esc(t[1])}</h3><p>${esc(t[2])}</p><h3>${set.map === 'su' ? L('各共和國及鄰國', 'Republics and neighbours') : set.map === 'eo' ? L('各方勢力', 'Who held what') : L('各派地盤', 'Who held what')}</h3><ul class="rows side">${list.map(([k, rs]) => `<li><div class="n"><i class="sw s-${k}"></i>${esc(nm(m.sides[k]))}</div>${en() ? '' : `<div class="d m">${esc(m.sides[k].note)}</div>`}<div class="d">${byRuler(rs, s)}</div></li>`).join('')}</ul>`;
   }
-  const rulers = (r) => `<h3>${r.map === 'eo' ? L('三個年代的統治者', 'Rulers in three ages') : L('歷年主政者', 'Who was in charge')}</h3><ul class="who">${M().slices.map((s, n) => { const w = s.who[r.key]; return `<li><button data-slice="${n}" aria-pressed="${n === set[sk()]}"><span>${esc(L(s.zh, s.en)[0])}</span><i class="sw s-${w.side}"></i><b>${esc(nm(w))}</b><small>${esc(nm(M().sides[w.side]))}</small></button></li>`; }).join('')}</ul>`;
+  const rulers = (r) => `<h3>${r.map === 'su' ? L('四個年代的領導人', 'Leaders in four years') : r.map === 'eo' ? L('三個年代的統治者', 'Rulers in three ages') : L('歷年主政者', 'Who was in charge')}</h3><ul class="who">${M().slices.map((s, n) => { const w = s.who[r.key]; return `<li><button data-slice="${n}" aria-pressed="${n === set[sk()]}"><span>${esc(L(s.zh, s.en)[0])}</span><i class="sw s-${w.side}"></i><b>${esc(nm(w))}</b><small>${esc(nm(M().sides[w.side]))}</small></button></li>`; }).join('')}</ul>`;
   function groupView(g) {
     const m = M(), rs = m.regions.filter((r) => r.group === g);
     panel.innerHTML = `<h2>${gn(g)}</h2><div class="latin">${L(m.groupsEn[g], g)}</div><ul class="rows" style="margin-top:14px">${rs.map((r) => `<li><div><button class="link n" data-id="${r.id}">${two(r)}</button></div><div class="v">${says(r)}</div><div class="d m">${esc(info(r))}</div></li>`).join('')}</ul><button class="btn go" style="margin-top:18px" data-unit="${set.map}|r|${g}">${L('學習此區', 'Learn this area')}</button>`;
@@ -239,7 +239,7 @@
     const t = $('#ans'); if (t) t.focus({ preventScroll: true });
   }
   function quiz() {
-    const s = st.ses, i = s.item, l = s.l, what = i.t === 'f' ? L({ 山: '山脈', 河: '河流', 湖: '湖泊', 海: '海域', 地: '地形區', 戰: '戰爭或戰役', 事: '事件' }, { 戰: 'war or battle', 事: 'event', 山: 'mountain range', 河: 'river', 湖: 'lake', 海: 'sea area', 地: 'landform' })[i.kind] : i.t === 'c' ? L('城市', 'city') : i.map === 'eo' ? L('歷史地區', 'historical land') : i.map !== 'eu' ? L('省區', 'provincial region') : L('國家', 'country');
+    const s = st.ses, i = s.item, l = s.l, what = i.t === 'f' ? L({ 山: '山脈', 河: '河流', 湖: '湖泊', 海: '海域', 地: '地形區', 戰: '戰爭或戰役', 事: '事件' }, { 戰: 'war or battle', 事: 'event', 山: 'mountain range', 河: 'river', 湖: 'lake', 海: 'sea area', 地: 'landform' })[i.kind] : i.t === 'c' ? L('城市', 'city') : i.map === 'eo' || i.map === 'su' ? L('歷史地區', 'historical land') : i.map === 'ru' ? L('國家或地區', 'country or region') : i.map !== 'eu' ? L('省區', 'provincial region') : L('國家', 'country');
     const bar = `<div class="prog"><span>${s.done}${L('／', '/')}${s.total}</span><span class="bar"><i style="width:${s.done / s.total * 100}%"></i></span><button class="link" data-act="quit">${L('離開', 'Leave')}</button></div>`;
     const body = s.opts ? `<div class="opts">${s.opts.map((o, n) => `<button class="opt ${l === 'en' ? 'l' : ''} ${s.res ? (o === i ? 'ok' : s.res.pick === n ? 'no' : '') : ''}" data-opt="${n}" ${s.res ? 'disabled' : ''}><kbd>${n + 1}</kbd>${esc(o[l])}</button>`).join('')}</div>`
       : `<form id="typed" class="opts" style="grid-template-columns:minmax(0,1fr)"><input id="ans" type="text" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="${l === 'en' ? L('輸入英文名稱', 'Type the English name') : L('輸入中文名稱', 'Type the Chinese name')}" value="${esc(s.res ? s.res.text : '')}" ${s.res ? 'disabled' : ''}>${s.res ? '' : `<div class="pn" style="margin:0"><button type="button" class="btn" data-act="skip">${L('不知道', 'I don’t know')}</button><button class="btn go">${L('確定', 'Check')}</button></div>`}</form>`;
@@ -296,18 +296,18 @@
     $('#mapsel').textContent = mn(DATA[base]);
     $('#maps').innerHTML = DATA.MAPS.filter((k) => !DATA.NOW[k]).map((k) => `<button data-map="${k}" aria-pressed="${k === base}"><b>${mn(DATA[k])}</b>${DATA.PAST[k] ? `<small>${pastName(k)}</small>` : ''}</button>`).join('');
     $('#era').hidden = !DATA.PAST[base];
-    $('#era').innerHTML = !DATA.PAST[base] ? '' : [[base, L('現代', 'Today')], base === 'cn' ? ['by', L('北洋', '1916–28')] : ['eo', L('歷史', '1180–1789')]].map(([k, v]) => `<button data-era="${k}" aria-pressed="${k === set.map}">${v}</button>`).join('');
+    $('#era').innerHTML = !DATA.PAST[base] ? '' : [[base, L('現代', 'Today')], { cn: ['by', L('北洋', '1916–28')], eu: ['eo', L('歷史', '1180–1789')], ru: ['su', L('蘇聯', '1924–89')] }[base]].map(([k, v]) => `<button data-era="${k}" aria-pressed="${k === set.map}">${v}</button>`).join('');
     $('#time').hidden = !isOld(); if (isOld()) $('#time').innerHTML = M().slices.map((s, n) => `<button data-slice="${n}" aria-pressed="${n === set[sk()]}" aria-label="${esc(L(s.zh, s.en).slice(0, 2).join(L('：', ': ')))}">${s.id}</button>`).join('');
     $$('#modes button').forEach((b) => b.setAttribute('aria-pressed', b.dataset.mode === st.mode));
     $$('#lang button').forEach((b) => b.setAttribute('aria-pressed', b.dataset.lang === set.lang));
-    $('#layers').innerHTML = (isOld() ? [['主', set.map === 'eo' ? L('統治者', 'Rulers') : L('主政者', 'Rulers')], ['戰', L('戰事', 'Events')], ['城', L('城市', 'Cities')], ['河', L('河流', 'Rivers')]] : [['城', L('城市', 'Cities')], ['山', L('山脈', 'Mountains')], ['河', L('河流', 'Rivers')], ['海', L('湖海', 'Water')], ['地', L('地形', 'Landforms')]]).map(([k, v]) => `<button data-layer="${k}" aria-pressed="${set.layers[k] !== false}">${v}</button>`).join('');
+    $('#layers').innerHTML = (isOld() ? [['主', set.map === 'su' ? L('領導人', 'Leaders') : set.map === 'eo' ? L('統治者', 'Rulers') : L('主政者', 'Rulers')], ['戰', L('戰事', 'Events')], ['城', L('城市', 'Cities')], ['河', L('河流', 'Rivers')]] : [['城', L('城市', 'Cities')], ['山', L('山脈', 'Mountains')], ['河', L('河流', 'Rivers')], ['海', L('湖海', 'Water')], ['地', L('地形', 'Landforms')]]).map(([k, v]) => `<button data-layer="${k}" aria-pressed="${set.layers[k] !== false}">${v}</button>`).join('');
     $('#legend').innerHTML = legend();
     chrome(); crumb(); dueBadge(); far(); hold();
     const s = st.ses;
     if (s) return { study, quiz, end }[s.step]();
     if (st.mode === 'browse') { MAP.show({ sel: st.sel, group: st.group }); browse(); backBar(); } else { MAP.show({}); st.mode === 'learn' ? learn() : review(); }
   }
-  const pastName = (k) => ({ cn: L('附北洋時期', 'with the Warlord Era'), eu: L('附 1180、1450、1789 年', 'with 1180, 1450 and 1789') })[k];
+  const pastName = (k) => ({ cn: L('附北洋時期', 'with the Warlord Era'), eu: L('附 1180、1450、1789 年', 'with 1180, 1450 and 1789'), ru: L('附蘇聯 1924 至 1989 年', 'with the Soviet Union, 1924 to 1989') })[k];
   const menu = (on) => { $('#maps').classList.toggle('open', on); $('#mapsel').setAttribute('aria-expanded', on); };
   document.addEventListener('pointerdown', (e) => { if (!e.target.closest('.pick')) menu(false); });
   let asked = 0;
@@ -420,7 +420,7 @@
     const pool = DATA.MAPS.flatMap((k) => [...DATA[k].regions, ...DATA[k].cities.filter((c) => !c.same), ...DATA[k].feats, ...DATA[k].people]);
     const score = (i) => { const z = norm(i.zh), e = norm(i.en), a = i.alt ? norm(i.alt) : ''; return z === t || e === t ? 0 : z.startsWith(t) || e.startsWith(t) ? 1 : z.includes(t) || e.includes(t) || a.includes(t) ? 2 : 9; };
     const r = pool.map((i) => [score(i), i]).filter((x) => x[0] < 9).sort((a, b) => a[0] - b[0]).slice(0, 12);
-    hits.innerHTML = r.map(([, i]) => `<button data-id="${esc(i.id || i.region.id)}"><b>${esc(nm(i))}</b><span class="latin" style="font-size:16px" lang="${L('en', 'zh-Hant')}">${esc(sub(i))}</span><small>${i.t === 'p' ? L('人物・', 'Person, ') + esc(nm(i.region)) : i.t === 'c' ? esc(nm(i.region)) : i.t === 'f' ? kn(i.kind) : mn(DATA[i.map])}${i.t !== 'r' && DATA.NOW[i.map] ? (i.map === 'by' ? L('（北洋）', ' (Warlord Era)') : L('（歷史）', ' (historical)')) : ''}</small></button>`).join('') || `<p>${L('找不到相符的地方或人物。', 'No matching place or person.')}</p>`;
+    hits.innerHTML = r.map(([, i]) => `<button data-id="${esc(i.id || i.region.id)}"><b>${esc(nm(i))}</b><span class="latin" style="font-size:16px" lang="${L('en', 'zh-Hant')}">${esc(sub(i))}</span><small>${i.t === 'p' ? L('人物・', 'Person, ') + esc(nm(i.region)) : i.t === 'c' ? esc(nm(i.region)) : i.t === 'f' ? kn(i.kind) : mn(DATA[i.map])}${i.t !== 'r' && DATA.NOW[i.map] ? ({ by: L('（北洋）', ' (Warlord Era)'), su: L('（蘇聯）', ' (Soviet era)') }[i.map] || L('（歷史）', ' (historical)')) : ''}</small></button>`).join('') || `<p>${L('找不到相符的地方或人物。', 'No matching place or person.')}</p>`;
     hits.hidden = false;
   });
   q.addEventListener('keydown', (e) => { if (e.key === 'Enter') { const b = hits.querySelector('button'); if (b && !hits.hidden) b.click(); } if (e.key === 'Escape') closeHits(); });
@@ -455,6 +455,7 @@
   if (!DATA.MAPS.includes(set.map)) set.map = 'cn';
   if (!DATA.by.slices[set.slice]) set.slice = 4;
   if (!DATA.eo.slices[set.sliceEo]) set.sliceEo = 1;
+  if (!DATA.su.slices[set.sliceSu]) set.sliceSu = 1;
   entry = { cur: snap(), prev: null }; log('replace');
   start().then(() => SRS.cloud(() => { dueBadge(); if (!st.ses && st.mode !== 'browse') render(); }));
 })();
