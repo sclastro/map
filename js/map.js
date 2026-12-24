@@ -43,7 +43,7 @@
         if (A.slices) { r.today = p[1]; r.todayEn = e[3]; }
         M.regions.push(r);
       } else if (l[0] === '.') {
-        const c = { t: 'c', map: k, key: `${r.key}:${p[1]}`, id: `${k}/c/${r.key}:${p[1]}`, zh: p[0], en: p[1].replace(' (Jilin)', ''), info: p[3], infoEn: e[0], ipa: p[4], region: r, group: r.group, cap: !r.cities.length };
+        const c = { t: 'c', map: k, key: `${r.key}:${p[1]}`, id: `${k}/c/${r.key}:${p[1]}`, zh: p[0], en: k === 'cn' ? p[1].replace(/ \(.*\)$/, '') : p[1], info: p[3], infoEn: e[0], ipa: p[4] === '+' ? '' : p[4], adv: p[4] === '+', region: r, group: r.group, cap: !r.cities.length };
         c.same = c.zh === r.zh; // 直轄市及城邦：城市與區域同名，不另出題
         r.cities.push(c); M.cities.push(c);
       } else {
@@ -91,8 +91,9 @@
 
   /* 地圖數據有範圍，外緣以漸變淡入海色，避免陸地突然截斷 */
   const edges = ([a, b, c, d]) => {
-    const n = 110, r = (id, x1, y1, x2, y2, x, y, w, h) => `<linearGradient id="${id}" x1="${x1}" y1="${y1}" x2="${x2}" y2="${y2}"><stop class="fade" offset=".08"/><stop class="fade" offset="1" stop-opacity="0"/></linearGradient><rect class="veil" x="${x}" y="${y}" width="${w}" height="${h}" fill="url(#${id})"/>`;
-    return r('e1', 0, 0, 0, 1, a - 2, b - 2, c - a + 4, n) + r('e2', 0, 1, 0, 0, a - 2, d - n + 2, c - a + 4, n) + r('e3', 0, 0, 1, 0, a - 2, b - 2, n, d - b + 4) + r('e4', 1, 0, 0, 0, c - n + 2, b - 2, n, d - b + 4);
+    const n = 110, o = 40, r = (id, x1, y1, x2, y2, x, y, w, h) => `<linearGradient id="${id}" x1="${x1}" y1="${y1}" x2="${x2}" y2="${y2}"><stop class="fade" offset=".3"/><stop class="fade" offset="1" stop-opacity="0"/></linearGradient><rect class="veil" x="${x}" y="${y}" width="${w}" height="${h}" fill="url(#${id})"/>`;
+    const w = c - a + 2 * o, h = d - b + 2 * o, m = n + o;
+    return r('e1', 0, 0, 0, 1, a - o, b - o, w, m) + r('e2', 0, 1, 0, 0, a - o, d - n, w, m) + r('e3', 0, 0, 1, 0, a - o, b - o, m, h) + r('e4', 1, 0, 0, 0, c - n, b - o, m, h);
   };
   MAP.load = async function (k) {
     if (M && M.k === k) return;
@@ -302,7 +303,7 @@
     if (L.城 !== false) for (const c of M.cities) {
       const mine = c.region === reg;
       if (c.same && c !== sel) continue;
-      if (c === sel || mine || (c.cap && z > FROM.城) || z > 3.4) add(c, G.cities[c.key], c === sel ? 1e9 : (mine ? 5e5 : 900) + (c.cap ? 300 : 0), c === sel ? 17 : 14, c === sel ? 8 : c.cap ? 5 : 4);
+      if (c === sel || mine || (c.cap && z > FROM.城) || z > (c.adv ? 6 : 3.4)) add(c, G.cities[c.key], c === sel ? 1e9 : (mine ? 5e5 : 900) + (c.cap ? 300 : c.adv ? -100 : 0), c === sel ? 17 : 14, c === sel ? 8 : c.cap ? 5 : 4);
     }
     const minZ = { 海: 0.7, 山: FROM.山, 河: 1.35, 湖: 1.7, 地: FROM.地, 戰: FROM.戰, 事: FROM.戰 }, lay = { 戰: '戰', 事: '戰', 海: '海', 湖: '海', 河: '河', 山: '山', 地: '地' };
     for (const f of M.feats) {
@@ -366,7 +367,7 @@
       const mk = [], t = opt.hot;
       const put = (p, s) => mk.push({ p, s });
       if (!opt.quiz) for (const r of M.regions) { const b = G.regions[r.key].b; if ((b[2] - b[0]) * V.k < 9 && r !== opt.sel) put(G.regions[r.key].l, `<g data-id="${r.id}"><circle class="hit" r="15"/><circle class="tiny" r="4.5"/></g>`); }
-      if (opt.quiz && t && t.t === 'c') for (const c of M.cities) if (c !== t && z > 1.5) put(G.cities[c.key], '<g><circle class="dot" r="3"/></g>');
+      if (opt.quiz && t && t.t === 'c') for (const c of M.cities) if (c !== t && z > 1.5 && (!c.adv || t.adv)) put(G.cities[c.key], '<g><circle class="dot" r="3"/></g>');
       dots.forEach((q) => put(q.p, q.i.year ? `<g data-id="${esc(q.i.id)}"><circle class="hit" r="15"/><path class="war ${q.i.kind === '事' ? 'ev' : ''} ${q.i === opt.sel ? 'on' : ''}" d="${q.i.kind === '事' ? 'M0 -7L7 0L0 7L-7 0Z' : 'M-6 -6L6 6M6 -6L-6 6'}"/></g>` : `<g data-id="${esc(q.i.id)}"><circle class="hit" r="15"/><circle class="dot ${q.i.cap ? 'cap' : ''} ${q.i === opt.sel || opt.only ? 'on' : ''}" r="${q.i === opt.sel || opt.only ? 7 : q.i.cap ? 4.6 : 3.6}"/></g>`));
       if (t) {
         const b = boxOf(t);

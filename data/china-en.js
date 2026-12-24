@@ -24,6 +24,10 @@
 .Industrial city struck by a devastating earthquake in 1976
 .Capital of the Zhao state in the Warring States period, the source of many Chinese idioms
 .Site of the Qing imperial Mountain Resort
+.Port on the Bohai Sea; Shanhai Pass here guards the eastern end of the Ming Great Wall
+.Gateway on the old trade road to Mongolia and a venue of the 2022 Winter Olympics
+.Grand Canal city famed as a home of martial arts
+.Once a Shang capital, known in Tang times for white Xing ware
 *|Confucian thinker who held that human nature is bad and stressed ritual and learning
 *Zhuozhou|Founding emperor of Shu Han in the Three Kingdoms period
 *Laishui|Calculated pi correctly to seven decimal places
@@ -35,6 +39,10 @@
 .Former capital of the Northern Wei, near the Yungang Grottoes
 .Walled town of the Ming and Qing, birthplace of China's draft banks
 .The ancient Hedong region, known for its salt lake
+.By tradition the capital of the sage-king Yao; the Hukou Falls of the Yellow River lie nearby
+.Ancient Shangdang, a strategic basin high in the Taihang Mountains
+.Anthracite coal city at the southern end of the Taihang Mountains
+.Its territory includes the Buddhist Mount Wutai and Yanmen Pass
 *Linfen|Western Han general who routed the Xiongnu and opened the Hexi Corridor
 *|General of Shu Han, later worshipped as the god Guan Di
 *Linfen|Monk who travelled to India for scriptures and wrote A Record of Buddhist Kingdoms
@@ -48,6 +56,11 @@
 .Site of the Mausoleum of Genghis Khan
 .Homeland of the Hongshan culture and the Khitans
 .Famous for its vast grasslands
+.City of the West Liao plain, amid the Horqin grassland
+.Centre of the Xilingol grassland, grown up around the Beizi Temple
+.The Inner Mongolia Autonomous Region was founded here in 1947
+.Largest land port on the border with Russia
+.Railway port on the border with Mongolia, noted for dinosaur fossils
 *|United the Khitan tribes and founded the Liao dynasty
 *|Regent of the Liao who concluded the Treaty of Chanyuan with the Northern Song
 *|United the Mongol tribes and founded the Mongol Empire
@@ -60,6 +73,10 @@
 .Major steel city
 .Faces North Korea across the Yalu River
 .Guards the Liaoxi Corridor
+.Coal city; Nurhaci had his capital Hetu Ala in this area
+.Port at the mouth of the Liao, opened in 1861 as the first treaty port of the northeast
+.In the Liaoxi Corridor; over a million Japanese were repatriated from here after 1946
+.One of the oldest cities in the northeast and briefly the Later Jin capital
 *Fushun|United the Jurchens, founded the Later Jin and created the Eight Banners
 *|Renamed the state Great Qing and his people the Manchus
 *Haicheng|Leader of the Fengtian warlord clique, killed in the Huanggutun Incident
@@ -71,6 +88,10 @@
 .Known for winter rime along the Songhua River
 .Seat of the Yanbian Korean Autonomous Prefecture
 .Site of the royal city of Goguryeo
+.Rail hub fought over four times in the Chinese Civil War
+.City in the Changbai region known for wine and ginseng
+.On the western slopes of the Changbai Mountains, near North Korea
+.Oil city on the Songhua River; nearby Chagan Lake is famed for winter fishing
 *|King of Goguryeo, whose great stele stands in Ji'an
 *Jingyu County|Commander in the Northeast Anti-Japanese United Army, who died in battle here
 *|Last emperor of China, later emperor of the Japanese puppet state of Manchukuo
@@ -83,6 +104,10 @@
 .China's oil city
 .Near Jingpo Lake
 .China's northernmost city
+.Centre of the Sanjiang Plain on the lower Songhua River
+.Timber city in the Lesser Khingan, called the Forest Capital
+.Faces Blagoveshchensk in Russia across the Amur; northern end of the Heihe–Tengchong Line
+.Border port with Russia at the eastern end of the Chinese Eastern Railway
 *|King Mun of Balhae, who moved his capital to Shangjing Longquanfu
 *|United the Jurchens and founded the Jin dynasty
 *|Ended the Manchurian plague of 1910–11 and devised the Wu mask
@@ -104,6 +129,12 @@
 .On the shore of Lake Tai
 .Strategic city and early home of Han culture
 .Grand Canal city that flourished under the Sui and Tang
+.North bank of the Yangtze mouth, where Zhang Jian built mills and a pioneering museum
+.Manufacturing city on the Grand Canal, anciently Yanling
+.Where the Yangtze meets the Grand Canal, known for Jinshan Temple and dark vinegar
+.Seaport at the eastern end of the Longhai Railway; its Huaguo Hill is linked with Journey to the West
+.Seat of the Grand Canal grain administration and birthplace of Zhou Enlai
+.Named for sea salt; its coastal wetlands shelter wintering red-crowned cranes
 *Suqian|Hegemon-King of Western Chu, who defeated the Qin at Julu and fell at Gaixia
 *Pei County|Founding emperor of the Han dynasty
 *|Northern Song statesman, author of Memorial to Yueyang Tower
@@ -120,6 +151,12 @@
 .City with a thriving private economy
 .Canal town that produced many scholars and writers
 .World market for small commodities
+.Water town where the First Congress of the Communist Party closed on a boat on South Lake
+.South of Lake Tai, known for writing brushes and silk
+.Central Zhejiang city famed for ham; the Hengdian film studios are in its territory
+.Island city with rich fisheries and the Buddhist Mount Putuo
+.Coastal manufacturing city; the Tiantai school of Buddhism began on its Mount Tiantai
+.Crossroads of four provinces, with the southern temple of the Kong family
 *|Author of Dream Pool Essays, which records magnetic declination and movable type
 *|Patriotic Southern Song poet who left over nine thousand poems
 *Yuyao|Master of the School of Mind, who taught the unity of knowledge and action
@@ -136,6 +173,11 @@
 .Yangtze port
 .Former provincial capital, home of Huangmei opera
 .Trading centre for medicinal herbs, home town of Cao Cao
+.Hub of Huai River shipping and the Beijing–Shanghai line
+.Steel city on the Yangtze and burial place of the poet Li Bai
+.Populous city of northern Anhui, formerly Yingzhou
+.Home of Xuan paper, praised in verse by Xie Tiao and Li Bai
+.Where Ouyang Xiu wrote The Old Drunkard's Pavilion
 *Yingshang|Minister who made Duke Huan of Qi the first hegemon of the Spring and Autumn period
 *|Eastern Han physician said to have invented the anaesthetic mafeisan
 *|United the north and laid the foundation of Cao Wei; also a poet
@@ -151,6 +193,10 @@
 .Greatest port of the Song and Yuan and a starting point of the Maritime Silk Road
 .Old city of southern Fujian, near the Nanjing tulou
 .Gateway to the Wuyi Mountains, where rock tea is grown
+.Birthplace of the Mazu faith, with its mother temple on Meizhou Island
+.Hakka area of western Fujian; the Yongding tulou are a World Heritage Site
+.Industrial city in the central hills, near the Danxia landscape of Taining
+.Port of eastern Fujian known for yellow croaker and battery making
 *|Built a water-driven astronomical clock tower
 *Youxi|Great synthesiser of Neo-Confucianism, who annotated the Four Books
 *Jianyang|Author of Collected Cases of Injustice Rectified, a pioneer of forensic medicine
@@ -167,6 +213,10 @@
 .Yangtze port near Mount Lu
 .Hakka centre with surviving Song dynasty walls
 .Ancient Luling, near the Jinggang Mountains
+.Northeastern city whose territory includes Mount Sanqing and the villages of Wuyuan
+.City of western Jiangxi with rich lithium deposits
+.Ancient Linchuan, home of Wang Anshi and Tang Xianzu
+.Site of the Anyuan coal mines, a centre of the early labour movement
 *|Poet of country life, author of The Peach Blossom Spring
 *|Leader of Northern Song letters, author of The Old Toper's Pavilion
 *Fuzhou (Jiangxi)|Northern Song chancellor who carried out the New Policies
@@ -180,6 +230,12 @@
 .Home town of Confucius, with the Temple of Confucius
 .At the foot of Mount Tai
 .Port where the Bohai and Yellow Seas meet
+.Its Liugong Island was the Beiyang Fleet's base; leased to Britain in 1898
+.Kite capital, formerly Weixian
+.Site of Linzi, capital of the ancient state of Qi, and a ceramics centre
+.Grand Canal city that administered the waterway from Yuan to Qing times
+.Centre of the Yimeng hills, home of Wang Xizhi and find-spot of the Yinqueshan bamboo slips
+.At the mouth of the Yellow River, home of the Shengli oilfield
 *|Founder of Confucianism, revered as the greatest sage and teacher
 *Huimin|Author of The Art of War
 *Tengzhou|Founder of Mohism, who preached universal love and condemned aggression
@@ -197,6 +253,12 @@
 .The oldest city on the island
 .Southern port and industrial city
 .On the east coast, gateway to Taroko Gorge
+.Northern seaport known for its rain
+.Industrial city with the main international airport
+.Home of the science park and a centre of semiconductor making
+.Start of the Alishan Forest Railway, close to the Tropic of Cancer
+.Far south of Taiwan, with Kenting National Park in the county
+.Southeastern coastal city with rich indigenous culture
 *|First governor of Taiwan Province, who built railways and began modernisation
 *Miaoli|Poet who opposed the cession of Taiwan and raised volunteers against Japan
 *Yilan|Doctor who founded the Taiwanese Cultural Association
@@ -211,6 +273,11 @@
 .Northern Song capital, the scene of Along the River During the Qingming Festival
 .Site of Yinxu, where oracle bones were unearthed
 .Where Emperor Guangwu of Eastern Han rose to power
+.Cao Cao moved the last Han emperor's court here
+.Cradle of the Shang people and capital of the state of Song
+.On the upper Huai River, known for Maojian tea
+.City north of the Yellow River, site of the ancient Battle of Muye
+.Coal city; the Ru ware kilns were found in its territory
 *Luyi|Founder of Taoism, traditionally the author of the Tao Te Ching
 *Neihuang|Carried out reforms that made the state of Qin rich and strong
 *Xinzheng|The thinker who brought Legalism together
@@ -226,6 +293,10 @@
 .Site of the Chu capital and a key stronghold of the Three Kingdoms
 .Military stronghold on the middle Han River
 .Near the Wudang Mountains
+.Early steel centre, with the Daye iron mines and the ancient Tonglüshan copper mine
+.Su Shi wrote the Red Cliff rhapsodies in exile here, at Huangzhou
+.Seat of the Tujia and Miao prefecture in the west, known for its grand canyon
+.Find-spot of the Guodian Chu slips, near the Ming tomb of Xianling
 *Zigui|Poet of the Chu state, author of Li Sao
 *Xingshan|Married a Xiongnu chief to bring peace between the Han and the Xiongnu
 *|High Tang poet of landscape and country life
@@ -243,6 +314,11 @@
 .On Dongting Lake, site of Yueyang Tower
 .Forest of quartz-sandstone pillars
 .Near Mount Heng, the southern Great Mountain
+.City on the lower Yuan River, scene of a major battle in 1943
+.Rail hub and locomotive maker; the Yan Emperor's mausoleum is in its territory
+.Southwestern city, formerly Baoqing, home area of the thinker Wei Yuan
+.North of the Nanling, Hunan's gateway to Guangdong
+.Rail hub of western Hunan; Japan's surrender talks took place at nearby Zhijiang in 1945
 *Leiyang|Improved the making of paper
 *Dao County|Forerunner of Neo-Confucianism, author of On the Love of the Lotus
 *|Thinker of the Ming–Qing transition, known as Master Chuanshan
@@ -261,6 +337,14 @@
 .Home of ceramics, martial arts and Cantonese opera
 .Old city of Chaoshan culture
 .Gateway to northern Guangdong, near Mount Danxia
+.Factory city; Lin Zexu destroyed opium at Humen
+.Formerly Xiangshan, birthplace of Sun Yat-sen
+.City on the East River, where Su Shi lived in exile
+.Chaoshan seaport opened in 1860, later a special economic zone
+.Formerly Kwangchowan, leased to France from 1899 to 1945
+.Homeland of many overseas Chinese; the Kaiping diaolou are a World Heritage Site
+.Ancient Duanzhou, known for inkstones and as Matteo Ricci's first mission in China
+.Heartland of Hakka culture, formerly Jiaying
 *Xinxing|Sixth Patriarch of Chan Buddhism, whose teachings fill the Platform Sutra
 *|Tang chancellor and poet, who wrote "The bright moon rises above the sea"
 *Huadu|Founder of the Taiping Heavenly Kingdom
@@ -274,6 +358,10 @@
 .On the Li River, with China's most famous karst scenery
 .Industrial city where Liu Zongyuan was once governor
 .Port on the Beibu Gulf
+.West River hub opened to trade in 1897, known for Liubao tea
+.Site of the 1929 uprising led by Deng Xiaoping and others
+.Beibu Gulf port at the sea end of the Pinglu Canal, home area of Liu Yongfu
+.Trading city of the southeast, known for its herbal medicine market
 *|Qing official who governed over ten provinces and valued education
 *Guigang|The Wing King of the Taiping Heavenly Kingdom
 *Qinzhou|Leader of the Black Flag Army, who fought the French in Vietnam
@@ -285,6 +373,9 @@
 .Tropical beach resort
 .Where the poet Su Shi lived in exile
 .Home of many overseas Chinese and a space launch site
+.Its town of Bo'ao hosts the Boao Forum for Asia
+.In the central highlands, home to Li and Miao people
+.Set up in 2012, with its seat on Woody Island in the Paracels
 *|Leader of the Li people of Lingnan, who upheld unity and brought peace to Hainan
 *|Fifth patriarch of the Southern School of Taoism
 *|Ming grand secretary, author of the Supplement to the Extended Meaning of the Great Learning
@@ -311,6 +402,8 @@
 @cq|Chongqing Municipality|A mountain city where the Yangtze meets the Jialing. It was China's wartime capital and became a municipality in 1997.
 .Largest city on the upper Yangtze
 .Port on the Three Gorges reservoir
+.Where the Wu joins the Yangtze, famed for pickled mustard stem
+.Site of Diaoyu Fortress, where Möngke Khan died besieging the Song
 *|General of Ba who cut his own throat to save his state's cities
 *Hechuan|Southern Song commander who built Diaoyu Fortress against the Mongols
 *Zhong County|Woman general of the late Ming who led her White Pole soldiers against the Qing
@@ -325,6 +418,13 @@
 .Site of the Leshan Giant Buddha, near Mount Emei
 .Where the Yangtze takes its name, known for its liquor
 .Salt capital, known for dinosaur fossils and lantern fairs
+.Heavy engineering base; the Sanxingdui site is in its territory
+.Where the Tuo meets the Yangtze, a centre of baijiu distilling
+.Silk city on the Jialing River, home of the historian Chen Shou
+.Hub of northeastern Sichuan with rich natural gas
+.Founded in 1965 on the Jinsha River to mine vanadium, titanium and iron
+.Seat of the Liangshan Yi prefecture, with a satellite launch centre
+.Formerly Tachienlu, a hub of the tea and horse trade with Tibet
 *|Qin governor of Shu who directed the building of Dujiangyan
 *|Master of Han rhapsody, author of Rhapsody of Sir Vacuous
 *Nanchong|Author of Records of the Three Kingdoms
@@ -341,6 +441,10 @@
 .Site of the Zunyi Conference of 1935
 .Near Huangguoshu Waterfall
 .Centre of the Miao and Dong peoples of southeast Guizhou
+.Coal and steel city of the Third Front, cool in summer
+.On the borders of Sichuan and Yunnan, known for its azalea forests
+.Its Mount Fanjing is a natural World Heritage Site
+.Seat of the Qiannan Buyei and Miao prefecture, known for Maojian tea
 *Bijie|Yi chieftain who opened post roads through the mountains
 *|Qing poet and classicist, called the great scholar of the southwest
 *Zhijin|Late Qing official who had the eunuch An Dehai executed and governed Sichuan well
@@ -354,6 +458,12 @@
 .Old town of the Naxi people, near Jade Dragon Snow Mountain
 .Highland city with a largely Tibetan population
 .Seat of Xishuangbanna, home of Dai culture
+.Near the source of the Pearl River, the old gateway into Yunnan
+.Near Lake Fuxian, ancestral home of the composer Nie Er
+.Ancient Yongchang on the southern Silk Road
+.City of volcanoes and hot springs, retaken by the Chinese Expeditionary Force in 1944
+.Trading centre of Pu'er tea and a start of the Tea Horse Road
+.Northeastern gateway of Yunnan, formerly Wumeng
 *|King of Nanzhao, who set up the Dehua Stele
 *Jinning|Led seven ocean voyages, reaching as far as East Africa
 *Songming|Physician, author of Materia Medica of Southern Yunnan
@@ -367,6 +477,10 @@
 .Centre of western Tibet, site of Tashilhunpo Monastery
 .Gateway to the Yarlung Tsangpo Grand Canyon
 .Chief city of eastern Tibet, on the upper Mekong
+.The Yarlung valley here is the cradle of Tibetan culture, with Yumbulagang and Samye Monastery
+.Main town of the northern plateau, about 4,500 metres above sea level
+.Known for the Palcho Monastery and for its fort's resistance to the British in 1904
+.Seat of Ngari Prefecture, in the region of the ruined Guge kingdom
 *Maizhokunggar|United the Tibetan Empire and made Lhasa his capital
 *|Tang princess who married the Tibetan king and brought crafts and Buddhist images
 *Doilungdêqên|Founder of Tibetan medicine, said to have compiled the Four Medical Tantras
@@ -381,6 +495,10 @@
 .Seat of the Communist Party's Central Committee from 1937 to 1947
 .Where Liu Bang was made King of Han
 .City of ancient bronzes, cradle of the Zhou dynasty
+.Ming frontier fortress on the Great Wall, rich in coal
+.Eastern Guanzhong, with Mount Hua in its territory
+.On the upper Han River, south of the Qinling
+.Home of Yaozhou ware and of the physician Sun Simiao
 *|Unified China and standardised its script, weights and measures
 *|Made Confucianism the state doctrine and opened up the Western Regions
 *Chenggu|Envoy to the Western Regions whose two missions opened the Silk Road
@@ -397,6 +515,10 @@
 .Site of the Maijishan Grottoes, linked with the legend of Fuxi
 .Key town of the Hexi Corridor, near the rainbow-coloured Danxia hills
 .Great pass at the western end of the Ming Great Wall
+.One of the four Hexi commanderies; a satellite launch centre bears its name
+.Ancient Liangzhou, where the bronze Flying Horse was found
+.East of the Liupan Mountains, with the Taoist Mount Kongtong
+.Ancient Hezhou, a centre of Hui culture
 *|The "Flying General" of the Western Han, a famous archer
 *|General of Shu Han who carried on Zhuge Liang's northern campaigns
 *Lingtai|Author of The A–B Classic of Acupuncture and Moxibustion
@@ -408,6 +530,8 @@
 .Hub of the road and railway to Tibet, near Qarhan Salt Lake
 .Tibetan town in the Three Rivers' Source region
 .Town in the northeast Qaidam Basin with an observatory
+.In the Huangshui valley; the 14th Dalai Lama was born in its territory
+.Seat of the Hainan Tibetan prefecture, south of Qinghai Lake
 *|Western Han general who settled soldiers in farming colonies on the frontier
 *|Founded the Tsongkha kingdom and sided with the Song against Western Xia
 *Huangzhong|Founder of the Gelug school of Tibetan Buddhism
@@ -419,6 +543,8 @@
 .Regional capital, once Xingqing, capital of Western Xia
 .Shapotou, where the desert meets the Yellow River
 .Old Silk Road town, near the Xumishan Grottoes
+.Coal city by the northern Helan Mountains
+.Hui city in the irrigated Yellow River plain, near Qingtongxia Gorge
 *Lingwu|Took the throne at Lingwu in the An Lushan Rebellion and recovered both capitals
 *Lingwu|Tangut leader who laid the foundation of Western Xia
 *|Founding emperor of Western Xia
@@ -433,6 +559,12 @@
 .Centre of the Ili Valley
 .Ancient kingdom of Kucha, near the Kizil Caves
 .Famous for its jade
+.Built on an oilfield; its Uyghur name means black oil
+.Ancient Yizhou, the eastern gateway of Xinjiang, famed for melons
+.Built by the Xinjiang Production and Construction Corps on reclaimed land
+.Oasis on the north of the Tarim Basin, known for apples and cotton
+.Base of the Tarim oilfields, famed for fragrant pears
+.South of the Altai Mountains, near Lake Kanas
 *Ili|Western Han princess married to the Wusun, who helped the Han to manage the Western Regions
 *|Gave up the pen for the sword and became Protector-General of the Western Regions
 *|Author of the long poem Wisdom of Royal Glory

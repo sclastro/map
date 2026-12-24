@@ -246,3 +246,11 @@ main{--peek:80px}.bigtext main{--peek:94px}
 .ans{margin-top:10px;padding-top:8px;display:grid;grid-template-columns:minmax(0,1fr) 210px;align-items:center;gap:0 16px}.ans>*{grid-column:1/-1}.ans>strong{grid-column:1;grid-row:1}.ans>.go{grid-column:2;grid-row:1;margin:0!important}
 }
 @media(max-width:560px){[data-sheet=peek]:not(.pulling) #panel>h2{font-size:21px}[data-sheet=peek]:not(.pulling) #panel>.tabs{gap:12px}[data-sheet=peek]:not(.pulling) #panel{column-gap:10px}}
+.tick{display:flex;align-items:center;gap:10px;min-height:44px;margin-top:8px;text-align:start}
+.tick::before{content:"";width:20px;height:20px;flex:none;border:2px solid var(--main);border-radius:4px}
+.tick[aria-pressed=true]::before{background:linear-gradient(var(--main),var(--main)) center/12px 12px no-repeat}
+#back{position:sticky;top:0;z-index:2;display:flex;align-items:center;gap:4px;width:max-content;max-width:100%;min-height:44px;margin:-8px 0 2px -8px;padding:0 14px 0 6px;color:var(--main);background:var(--paper);border-radius:8px;font-weight:600}
+#back svg{width:22px;height:22px;flex:none;fill:none;stroke:currentColor;stroke-width:2.4;stroke-linecap:round;stroke-linejoin:round}#back span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+@media(max-width:900px){#back{margin-top:0}
+[data-sheet=peek]:not(.pulling) #panel>#back{display:flex;margin:0 -6px 0 -8px;min-height:42px;max-width:34%;padding-inline-end:8px}}
+@media(max-width:560px){[data-sheet=peek]:not(.pulling) #panel>#back{width:44px;padding:0;justify-content:center;margin-inline-end:-4px}[data-sheet=peek]:not(.pulling) #back span{display:none}}

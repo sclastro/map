@@ -4,7 +4,7 @@
   const esc = (s) => String(s).replace(/[&<>"']/g, (c) => `&#${c.charCodeAt(0)};`);
   const panel = $('#panel');
   SRS.load();
-  const set = Object.assign({ map: 'cn', lang: 'both', layers: {}, auto: true, rate: 'normal', ask: 'both', how: 'pick', max: 20, tab: 'place', tabBy: 'now', slice: 4, sliceEo: 1, ui: 'zh', big: false, wide: false, sheet: 'peek', sheet2: 'half' }, SRS.set);
+  const set = Object.assign({ map: 'cn', lang: 'both', layers: {}, auto: true, rate: 'normal', ask: 'both', how: 'pick', max: 20, tab: 'place', tabBy: 'now', slice: 4, sliceEo: 1, ui: 'zh', big: false, wide: false, sheet: 'peek', sheet2: 'half', adv: false }, SRS.set);
   SRS.set = set;
   const st = { mode: 'browse', sel: null, group: null, ses: null, field: '', kind: 'r' };
   const M = () => DATA[set.map];
@@ -62,7 +62,7 @@
     if (s) return itemView(s);
     if (st.group) return groupView(st.group);
     const tab = isOld() ? set.tabBy : set.tab;
-    const tabs = `<div class="tabs">${[...(isOld() ? [['now', L('局勢', 'Situation')]] : []), ['place', placeWord()], ['nature', isOld() ? L('戰事', 'Events') : L('山川', 'Nature')], ['people', L('人物', 'People')]].map(([k, v]) => `<button data-tab="${k}" aria-pressed="${tab === k}">${v}</button>`).join('')}</div>`;
+    const tabs = `<div class="tabs">${[...(isOld() ? ['now'] : []), 'place', 'nature', 'people'].map((k) => `<button data-tab="${k}" aria-pressed="${tab === k}">${tabName(k)}</button>`).join('')}</div>`;
     let body;
     if (tab === 'now') body = situation();
     else if (tab === 'place') body = m.groups.map((g) => `<div class="gh"><h3>${gn(g)}</h3><button class="link" data-group="${g}">${L('看此區', 'Show area')}</button></div><div class="grid">${m.regions.filter((r) => r.group === g).map(chip).join('')}</div>`).join('');
@@ -101,14 +101,15 @@
     const m = M(), rs = m.regions.filter((r) => r.group === g);
     panel.innerHTML = `<h2>${gn(g)}</h2><div class="latin">${L(m.groupsEn[g], g)}</div><ul class="rows" style="margin-top:14px">${rs.map((r) => `<li><div><button class="link n" data-id="${r.id}">${two(r)}</button></div><div class="v">${says(r)}</div><div class="d m">${esc(info(r))}</div></li>`).join('')}</ul><button class="btn go" style="margin-top:18px" data-unit="${set.map}|r|${g}">${L('學習此區', 'Learn this area')}</button>`;
   }
+  const cityRows = (list, head) => (list.length ? `<h3>${head}</h3><ul class="rows">${list.map((c) => `<li><div><button class="link n" data-id="${esc(c.id)}">${two(c)}</button></div><div class="v">${says(c)}</div><div class="d m">${esc(info(c))}</div></li>`).join('')}</ul>` : '');
   function regionView(r) {
     const all = M().regions, n = all.indexOf(r), pr = all[(n + all.length - 1) % all.length], nx = all[(n + 1) % all.length];
     const facts = [...(r.today ? [[L('今日範圍', 'Today'), L(r.today, r.todayEn).replace(/^今/, '')]] : []), [L('全稱', 'Full name'), L(r.full, r.fullEn)], [L('簡稱', 'Short form'), r.abbr], [capital(r), r.cities[0].same ? '' : nm(r.cities[0])], [L('其他譯名', 'Variants'), r.alt]].filter((f) => f[1] && f[1] !== nm(r));
     const ppl = r.people.filter((p) => !st.field || p.field === st.field);
     panel.innerHTML = `<h2>${esc(nm(r))}</h2>${names(r)}<p>${esc(info(r))}</p><dl>${facts.map((f) => `<dt>${f[0]}</dt><dd>${esc(f[1])}</dd>`).join('')}</dl>${r.today ? rulers(r) : ''}
-      <h3>${L('重點城市', 'Main cities')}</h3><ul class="rows">${r.cities.map((c) => `<li><div><button class="link n" data-id="${esc(c.id)}">${two(c)}</button></div><div class="v">${says(c)}</div><div class="d m">${esc(info(c))}</div></li>`).join('')}</ul>
+      ${cityRows(r.cities.filter((c) => !c.adv), L('重點城市', 'Main cities'))}${cityRows(r.cities.filter((c) => c.adv), L('進階城市', 'More cities'))}
       <h3>${L('歷史人物', 'Notable people')}</h3>${fieldChips()}<ul class="rows" style="margin-top:8px">${ppl.map((p) => person(p)).join('') || `<li class="m">${L('此類別暫未收錄人物。', 'No one is listed in this category yet.')}</li>`}</ul>
-      <div class="pn"><button class="btn" data-id="${pr.id}">${L('上一個：', 'Previous: ')}${esc(nm(pr))}</button><button class="btn" data-id="${nx.id}">${L('下一個：', 'Next: ')}${esc(nm(nx))}</button></div>`;
+      <div class="pn"><button class="btn" data-swap data-id="${pr.id}">${L('上一個：', 'Previous: ')}${esc(nm(pr))}</button><button class="btn" data-swap data-id="${nx.id}">${L('下一個：', 'Next: ')}${esc(nm(nx))}</button></div>`;
   }
   function itemView(i) {
     const ppl = i.t === 'c' ? i.region.people.filter((p) => p.place === i.zh) : [];
@@ -120,27 +121,64 @@
     out.push(s || st.group ? `<button data-home="1">${mn(M())}</button>` : `<span>${mn(M())}</span>`);
     if (g) out.push(s ? `<button data-group="${g}">${gn(g)}</button>` : `<span>${gn(g)}</span>`);
     if (r) out.push(s.t === 'c' ? `<button data-id="${r.id}">${esc(nm(r))}</button>` : `<span>${esc(nm(r))}</span>`);
+    if (s && s.t === 'f') out.push(`<button data-home="nature">${tabName('nature')}</button>`);
     if (s && s.t !== 'r') out.push(`<span>${esc(nm(s))}</span>`);
     $('#crumb').innerHTML = out.join('<i>›</i>'); $('#crumb').classList.toggle('root', out.length === 1);
   }
+  /* ---------- 返回 ----------
+     每次轉頁都寫入瀏覽器的瀏覽紀錄，頁內「返回」、瀏覽器返回鍵及手機返回手勢因此一致；
+     返回時還原原先的列表、分頁及捲動位置 */
+  const snap = () => ({ map: set.map, mode: st.mode, id: st.sel ? st.sel.id : '', group: st.group || '', ses: !!st.ses, kind: st.kind, field: st.field, tab: set[isOld() ? 'tabBy' : 'tab'], top: panel.scrollTop });
+  const spot = (s) => [s.map, s.mode, s.id, s.group, s.ses].join('|');
+  let entry = { cur: null, prev: null }, logs = true;
+  const log = (how) => { try { history[how + 'State'](entry, ''); } catch (e) { logs = false; } };
+  /* 於轉頁後呼叫：h 為轉頁前的 snap()，swap 表示取代現頁而不另記一頁 */
+  function mark(h, swap) {
+    const now = snap();
+    if (spot(h) === spot(now)) return;
+    if (swap || (h.ses && now.ses)) { entry = { cur: now, prev: entry.prev }; log('replace'); }
+    else { entry = { cur: h, prev: entry.prev }; log('replace'); entry = { cur: now, prev: h }; log('push'); }
+    backBar();
+  }
+  async function restore(e) {
+    const s = e.cur; entry = e;
+    if (s.map !== set.map) await useMap(s.map);
+    st.ses = null; st.mode = s.mode; st.kind = s.kind; st.sel = s.id ? DATA.items[s.id] : null; st.group = s.group || null; st.field = s.field;
+    if (s.mode === 'browse' && !s.id && !s.group) { set[isOld() ? 'tabBy' : 'tab'] = s.tab; SRS.store(); }
+    render(); panel.scrollTop = s.top;
+    if (st.sel) MAP.focus(st.sel); else if (st.group) MAP.group(st.group); else MAP.home();
+  }
+  addEventListener('popstate', (e) => { if (e.state && e.state.cur) { closeHits(); if ($('#dlg').open) $('#dlg').close(); restore(e.state); } });
+  const back = () => (logs ? history.back() : restore({ cur: entry.prev, prev: null }));
+  const tabName = (k) => ({ now: L('局勢', 'Situation'), place: placeWord(), nature: isOld() ? L('戰事', 'Events') : L('山川', 'Nature'), people: L('人物', 'People') })[k];
+  /* 詳情頁頂部的返回按鈕，註明返回何處 */
+  function backBar() {
+    const o = $('#back'), p = entry.prev; if (o) o.remove();
+    if (!p || st.ses || st.mode !== 'browse' || !(st.sel || st.group)) return;
+    const to = p.mode !== 'browse' ? (p.mode === 'learn' ? L('學習', 'Learn') : L('溫習', 'Review')) : p.id ? nm(DATA.items[p.id]) : p.map !== set.map ? mn(DATA[p.map]) : p.group ? gn(p.group) : tabName(p.tab);
+    panel.insertAdjacentHTML('afterbegin', `<button id="back" data-act="back" aria-label="${L('返回', 'Back to ')}${esc(to)}"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg><span>${L('返回', 'Back to ')}${esc(to)}</span></button>`);
+  }
   async function select(i, opt = {}) {
+    const h = snap();
     if (i && i.map !== set.map) await useMap(i.map);
     if (i && i.year && isOld() && !i.near(set[sk()])) { set[sk()] = i.slice; SRS.store(); MAP.config(set); } // 轉至該事件的年代
     if (st.mode !== 'browse') { st.mode = 'browse'; st.ses = null; }
     st.sel = i; st.group = opt.group || null; st.field = '';
-    render(); panel.scrollTop = 0;
+    render(); panel.scrollTop = 0; mark(h, opt.swap);
     if (i) MAP.focus(i); else if (st.group) MAP.group(st.group); else MAP.home();
   }
 
   /* ---------- 學習單元 ---------- */
   function units(map) {
     const m = DATA[map], U = [];
-    const cut = (list, kind, name) => {
+    const cut = (list, kind, name, adv) => {
+      if (!list.length) return;
       const n = Math.ceil(list.length / 8), size = Math.ceil(list.length / n);
-      for (let i = 0; i < n; i++) U.push({ id: `${map}|${kind}|${name}${n > 1 ? '|' + i : ''}`, kind, map, name: L(name, kind === 'f' ? m.kinds[1][Object.keys(m.kinds[0]).find((k) => m.kinds[0][k] === name)] : m.groupsEn[name]) + (n > 1 ? L(`（${N[i]}）`, ` (${i + 1})`) : ''), items: list.slice(i * size, (i + 1) * size) });
+      for (let i = 0; i < n; i++) U.push({ id: `${map}|${kind}|${adv ? '進階' : ''}${name}${n > 1 ? '|' + i : ''}`, kind, map, name: (adv ? L('進階：', 'More: ') : '') + L(name, kind === 'f' ? m.kinds[1][Object.keys(m.kinds[0]).find((k) => m.kinds[0][k] === name)] : m.groupsEn[name]) + (n > 1 ? L(`（${N[i]}）`, ` (${i + 1})`) : ''), items: list.slice(i * size, (i + 1) * size) });
     };
     for (const g of m.groups) cut(m.regions.filter((r) => r.group === g), 'r', g);
-    for (const g of m.groups) cut(m.cities.filter((c) => c.group === g && !c.same), 'c', g);
+    for (const g of m.groups) cut(m.cities.filter((c) => c.group === g && !c.same && !c.adv), 'c', g);
+    if (set.adv) for (const g of m.groups) cut(m.cities.filter((c) => c.group === g && c.adv), 'c', g, true);
     for (const k in m.kinds[0]) cut(m.feats.filter((f) => f.kind === k), 'f', m.kinds[0][k]);
     return U;
   }
@@ -154,6 +192,7 @@
     const lab = { r: placeWord(), c: L('城市', 'Cities'), f: isOld() ? L('戰事', 'Events') : L('山川', 'Nature') };
     panel.innerHTML = `<h2>${L('分區學習', 'Learn by area')}</h2><p>${L('每組三至八個地方。先逐一認識位置、名稱及讀音，再看圖作答；答對者自動編入溫習。', 'Each set has three to eight places. Study their positions, names and sounds, then answer from the map. What you answer is scheduled for review.')}</p>
       <div class="tabs">${Object.entries(lab).map(([k, v]) => `<button data-kind="${k}" aria-pressed="${st.kind === k}">${v}</button>`).join('')}</div>
+      ${st.kind === 'c' && M().cities.some((c) => c.adv) ? `<button class="tick" data-act="adv" aria-pressed="${!!set.adv}">${L(`包括進階城市（${M().cities.filter((c) => c.adv).length} 個）`, `Include more cities (${M().cities.filter((c) => c.adv).length})`)}</button>` : ''}
       ${next ? `<button class="btn go" style="margin:12px 0 16px" data-unit="${next.id}">${prog(next).a > 0 ? L('繼續', 'Continue') : L('開始', 'Start')}${colon()}${next.name}</button>` : `<p>${L('此類別已全部學過，請按時溫習。', 'You have learnt everything in this category. Keep up your reviews.')}</p>`}
       ${us.map((u) => { const p = prog(u); return `<button class="unit" data-unit="${u.id}"><b>${u.name}</b><small>${p.b === 1 ? L('已熟記', 'Mastered') : p.a === 1 ? L('已學', 'Learnt') : p.a > 0 ? L('已學 ', '') + `${Math.round(p.a * 100)}%` + L('', ' learnt') : `${u.items.length} ${L('個', 'places')}`}</small><small style="grid-column:1/-1">${u.items.map((i) => esc(nm(i).replace(/（.*）| \(.*\)/, ''))).join(L('、', ', '))}</small><span class="bar"><i style="width:${p.b * 100}%;background:var(--main)"></i><i style="width:${(p.a - p.b) * 100}%;background:color-mix(in srgb,var(--main) 45%,var(--panel2))"></i></span></button>`; }).join('')}`;
   }
@@ -162,7 +201,7 @@
     /* 「學習此區」可能對應已拆分的單元 */
     const v = u || units(id.split('|')[0]).find((x) => x.id.startsWith(id));
     if (!v) return;
-    st.mode = 'learn'; st.kind = v.kind; st.sel = st.group = null; st.ses = { step: 'study', unit: v, items: v.items, i: 0 }; render(); studyMap();
+    const h = snap(); st.mode = 'learn'; st.kind = v.kind; st.sel = st.group = null; st.ses = { step: 'study', unit: v, items: v.items, i: 0 }; render(); studyMap(); mark(h);
   }
   function studyMap() {
     const i = st.ses.items[st.ses.i]; MAP.show({ hot: i, only: i }); i.t === 'r' ? MAP.context(i) : MAP.focus(i); panel.scrollTop = 0;
@@ -181,11 +220,11 @@
   /* ---------- 測驗 ---------- */
   const mix = (a) => { a = a.slice(); for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; };
   function startQuiz(keys, back) {
-    st.ses = { step: 'quiz', q: keys, i: 0, total: keys.length, right: 0, done: 0, wrong: new Set(), back, unit: st.ses && st.ses.unit };
-    ask();
+    const h = snap(); st.ses = { step: 'quiz', q: keys, i: 0, total: keys.length, right: 0, done: 0, wrong: new Set(), back, unit: st.ses && st.ses.unit };
+    mark(h); ask();
   }
   function options(i, l) {
-    const m = DATA[i.map], pool = (i.t === 'r' ? m.regions : i.t === 'c' ? m.cities.filter((c) => !c.same) : m.feats).filter((x) => x !== i && x[l] !== i[l]);
+    const m = DATA[i.map], pool = (i.t === 'r' ? m.regions : i.t === 'c' ? m.cities.filter((c) => !c.same && (!c.adv || i.adv)) : m.feats).filter((x) => x !== i && x[l] !== i[l]);
     const near = mix(pool.filter((x) => x.group === i.group)), far = mix(pool.filter((x) => x.group !== i.group)), out = [i], seen = new Set([i[l]]);
     for (const x of [...near, ...far]) if (out.length < 4 && !seen.has(x[l])) { seen.add(x[l]); out.push(x); }
     return mix(out);
@@ -262,7 +301,7 @@
     chrome(); crumb(); dueBadge(); far(); hold();
     const s = st.ses;
     if (s) return { study, quiz, end }[s.step]();
-    if (st.mode === 'browse') { MAP.show({ sel: st.sel, group: st.group }); browse(); } else { MAP.show({}); st.mode === 'learn' ? learn() : review(); }
+    if (st.mode === 'browse') { MAP.show({ sel: st.sel, group: st.group }); browse(); backBar(); } else { MAP.show({}); st.mode === 'learn' ? learn() : review(); }
   }
   let asked = 0;
   async function useMap(k) {
@@ -272,19 +311,19 @@
     try { await MAP.load(k); } catch (e) { if (n === asked) panel.innerHTML = `<h2>${L('地圖未能載入', 'The map did not load')}</h2><p>${L('已重試數次仍未成功，請檢查網絡。', 'Several tries failed. Please check your connection.')}</p><button class="btn go" data-act="retry">${L('再試一次', 'Try again')}</button>`; throw e; }
     if (n !== asked) return new Promise(() => {}); // 載入期間已改選其他地圖
   }
-  async function go(mode) { if (mode !== 'browse') set.wide = false; st.mode = mode; st.ses = null; st.sel = st.group = null; render(); MAP.home(); panel.scrollTop = 0; }
+  async function go(mode) { const h = snap(); if (mode !== 'browse') set.wide = false; st.mode = mode; st.ses = null; st.sel = st.group = null; render(); MAP.home(); panel.scrollTop = 0; mark(h); }
 
   document.addEventListener('click', async (e) => {
     const b = e.target.closest('button'); if (!b || b.disabled) return;
     const d = b.dataset;
     if (d.say) return say([d.text, d.say]);
-    if (d.id) { closeHits(); return select(DATA.items[d.id]); }
-    if (d.era) { if (d.era === set.map) return; await useMap(d.era); if (st.ses || st.mode !== 'browse') st.ses = null; st.sel = st.group = null; st.field = ''; render(); MAP.refit(); panel.scrollTop = 0; return; }
+    if (d.id) { closeHits(); return select(DATA.items[d.id], { swap: 'swap' in d }); }
+    if (d.era) { if (d.era === set.map) return; const h = snap(); await useMap(d.era); if (st.ses || st.mode !== 'browse') st.ses = null; st.sel = st.group = null; st.field = ''; render(); MAP.refit(); panel.scrollTop = 0; mark(h); return; }
     if (d.slice) { set[sk()] = +d.slice; SRS.store(); MAP.config(set); const y = panel.scrollTop; render(); panel.scrollTop = y; return; }
-    if (d.map) { if (d.map === (DATA.NOW[set.map] || set.map) && st.mode === 'browse') return select(null); await useMap(d.map); st.sel = st.group = st.ses = null; st.field = ''; render(); MAP.refit(); return MAP.home(); }
+    if (d.map) { if (d.map === (DATA.NOW[set.map] || set.map) && st.mode === 'browse') return select(null); const h = snap(); await useMap(d.map); st.sel = st.group = st.ses = null; st.field = ''; render(); MAP.refit(); mark(h); return MAP.home(); }
     if (d.mode) return go(d.mode);
     if (d.group) return select(null, { group: d.group });
-    if (d.home) return select(null);
+    if (d.home) { if (d.home !== '1') set[isOld() ? 'tabBy' : 'tab'] = d.home; return select(null); }
     if (d.tab) { set[isOld() ? 'tabBy' : 'tab'] = d.tab; SRS.store(); return render(); }
     if (d.kind) { st.kind = d.kind; return render(); }
     if (d.field !== undefined) { st.field = d.field; const y = panel.scrollTop; render(); panel.scrollTop = y; return; }
@@ -311,7 +350,9 @@
     quiz() { startQuiz(mix(st.ses.items.flatMap((i) => langs().map((l) => `${i.id}#${l}`))), 'learn'); },
     review() { startQuiz(SRS.due().filter((k) => DATA.items[k.slice(0, k.lastIndexOf('#'))]).slice(0, set.max), 'review'); },
     more, skip() { answer(false, { text: '' }); },
-    quit() { go(st.mode); },
+    back,
+    quit() { const p = entry.prev; if (entry.cur && entry.cur.ses && p && !p.ses && p.mode === st.mode) back(); else go(st.mode); },
+    adv() { set.adv = !set.adv; SRS.store(); render(); },
     close() { $('#dlg').close(); },
     async copy() { const t = $('#io'); t.value = JSON.stringify({ cards: SRS.cards, reset: SRS.reset }); t.select(); try { await navigator.clipboard.writeText(t.value); toast(L('已複製。', 'Copied.')); } catch (e) { toast(L('請自行複製文字框內的文字。', 'Please copy the text in the box yourself.')); } },
     paste() { try { const o = JSON.parse($('#io').value); if (!o || !o.cards) throw 0; SRS.merge(o.cards, 0); SRS.save(); toast(L(`已匯入，現有 ${Object.keys(SRS.cards).length} 題。`, `Imported. You now have ${Object.keys(SRS.cards).length} questions.`)); if (!st.ses) render(); } catch (e) { toast(L('內容格式不符，未有匯入。', 'That text is not a valid record, so nothing was imported.')); } },
@@ -405,5 +446,6 @@
   if (!DATA.MAPS.includes(set.map)) set.map = 'cn';
   if (!DATA.by.slices[set.slice]) set.slice = 4;
   if (!DATA.eo.slices[set.sliceEo]) set.sliceEo = 1;
+  entry = { cur: snap(), prev: null }; log('replace');
   start().then(() => SRS.cloud(() => { dueBadge(); if (!st.ses && st.mode !== 'browse') render(); }));
 })();
