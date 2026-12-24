@@ -23,7 +23,7 @@ function load(name, url = NE + name + '.geojson') {
   return JSON.parse(fs.readFileSync(f, 'utf8'));
 }
 globalThis.window = {};
-require('../data/china.js'); require('../data/europe.js'); require('../data/beiyang.js'); require('../data/europe-old.js');
+require('../data/china.js'); require('../data/europe.js'); require('../data/beiyang.js'); require('../data/europe-old.js'); require('../data/asia.js');
 const ATLAS = window.ATLAS;
 
 /* d3 以順時針為外環；逐個多邊形修正方向 */
@@ -57,7 +57,9 @@ const LABEL = { he: [115.4, 38.35], nm: [111.6, 42.3], gs: [103.9, 35.9], gd: [1
 
 const bigRivers = {};
 function build(k) {
-  const cfg = k !== 'eu' && k !== 'eo'
+  const cfg = k === 'as'
+    ? { proj: geoAzimuthalEqualArea().rotate([-117, -21]).clipAngle(60), box: [[92, -10.6], [146, 43.5], [87.7, 49], [120, 52.3], [94.8, 5.8], [141.2, -9.2], [106, -8.6]], ext: [-420, -120, 1420, 1320] }
+    : k !== 'eu' && k !== 'eo'
     ? { proj: geoConicEqualArea().parallels([25, 47]).rotate([-104.5, 0]).center([0, 36]), box: [[73, 39], [135, 48], [104, 18.1], [122, 53.6], [112, 16.8]], ext: [-520, -160, 1520, 1080], sea: 1.2e-7 }
     : { proj: geoAzimuthalEqualArea().rotate([-19, -53]).clipAngle(55), box: [[-24.5, 65], [60, 56], [33, 34.6], [26, 71.2], [50, 40], [-9.6, 38], [24, 34.4]], ext: [-520, -120, 1520, 1010] };
   cfg.proj.fitExtent([[0, 0], [1000, 1e6]], { type: 'MultiPoint', coordinates: cfg.box });
@@ -89,6 +91,11 @@ function build(k) {
     /* 俄羅斯及土耳其只有部分列為歷史地區，須保留底圖；其餘已完全覆蓋的國家不繪底圖 */
     const all = 'FRA MCO GBR IRL IMN GGY JEY CHE LIE SVN ESP AND PRT ITA SMR VAT HRV DNK FRO SWE NOR ISL FIN ALD EST LVA LTU UKR BLR GEO HUN SVK SRB AUT ROU MDA BIH KOS MNE BGR ALB MKD GRC CYP CYN CNM ESB WSB DEU NLD BEL LUX CZE POL'.split(' ').filter((c) => !['IMN', 'GGY', 'JEY', 'CNM'].includes(c));
     base = admin.filter((f) => !all.includes(f.properties.ADM0_A3));
+  } else if (k === 'as') {
+    const get = (c) => ({ type: 'GeometryCollection', geometries: admin.filter((f) => c.includes(f.properties.ADM0_A3)).map((f) => f.geometry) });
+    for (const r of R) src[r.id] = fixWind(get([r.code]));
+    const mine = new Set(R.map((r) => r.code));
+    base = admin.filter((f) => !mine.has(f.properties.ADM0_A3));
   } else {
     /* 克里米亞按聯合國大會第 68/262 號決議繪入烏克蘭 */
     const ukr = load('ne_10m_admin_0_countries_ukr').features;
@@ -139,13 +146,14 @@ function build(k) {
     }
   });
 
+  if (ATLAS[k].links) out.links = ATLAS[k].links.map(([id, x, y]) => [id, full([x, y])]);
   /* 湖泊、河流底圖 */
   const inView = (g) => { const d = gp(g); return d && d.length > 10 ? d : ''; };
   const simp = (g, w) => {
     let t = presimplify(topology({ x: g }, 1e6), sphericalTriangleArea);
     return feature(simplify(t, w), t.objects.x);
   };
-  const LK = lakes.filter((f) => f.geometry && (f.properties.scalerank ?? 9) <= (k[0] === 'e' ? 5 : 6));
+  const LK = lakes.filter((f) => f.geometry && (f.properties.scalerank ?? 9) <= (k === 'cn' || k === 'by' ? 6 : 5));
   out.lakes = inView(simp({ type: 'GeometryCollection', geometries: LK.map((f) => fixWind(f.geometry)) }, 2e-8));
   const RV = rivers.filter((f) => f.geometry && (f.properties.scalerank ?? 9) <= 6);
   out.rivers = inView(simp({ type: 'MultiLineString', coordinates: RV.flatMap((f) => lines(f.geometry)) }, 3e-8));
@@ -169,7 +177,7 @@ function build(k) {
         const L = pts(key).map(full), n = L.length, mid = (a, b) => [(a[0] + b[0]) / 2, (a[1] + b[1]) / 2].map((v) => +v.toFixed(1)).join(',');
         o.d = 'M' + mid(L[n - 1], L[0]) + L.map((q, i) => 'Q' + q.join(',') + ' ' + mid(q, L[(i + 1) % n])).join('') + 'Z';
       } else if (kind === '河') {
-        const box = { 'Han River': [105, 29.5, 114.6, 34.5], 'Po': [6, 44, 13, 46] }[id];
+        const box = k === 'as' ? { 'Han River': [126, 36, 129.6, 39] }[id] : { 'Han River': [105, 29.5, 114.6, 34.5], 'Po': [6, 44, 13, 46] }[id];
         const fs2 = rivers.filter((f) => f.geometry && nm(f).some((n) => want.includes(n)));
         const L = fs2.flatMap((f) => lines(f.geometry)).filter((c) => !box || (c[0][0] > box[0] && c[0][0] < box[2] && c[0][1] > box[1] && c[0][1] < box[3]));
         want.forEach((w) => fs2.some((f) => nm(f).includes(w)) || console.log('缺河段', id, w));
@@ -199,7 +207,7 @@ function build(k) {
   for (let j = 0; j < H; j++) for (let i = 0; i < W; i++) { const q = P.invert([x0 + (i + 0.5) * (x1 - x0) / W, y0 + (j + 0.5) * (y1 - y0) / H]) || [0, -89]; buf[(j * W + i) * 2] = q[0]; buf[(j * W + i) * 2 + 1] = q[1]; }
   fs.writeFileSync(`${RAW}inv-${k}-${W}x${H}.f32`, Buffer.from(buf.buffer));
 }
-for (const k of process.argv[2] ? process.argv[2].split(',') : ['cn', 'by', 'eu', 'eo']) build(k);
+for (const k of process.argv[2] ? process.argv[2].split(',') : ['cn', 'by', 'eu', 'eo', 'as']) build(k);
 
 /* 粵拼：先用個別修正，再以 to-jyutping 標註 */
 const FIX = require('./jyutping-fix.js');

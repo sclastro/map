@@ -254,3 +254,9 @@ main{--peek:80px}.bigtext main{--peek:94px}
 @media(max-width:900px){#back{margin-top:0}
 [data-sheet=peek]:not(.pulling) #panel>#back{display:flex;margin:0 -6px 0 -8px;min-height:42px;max-width:34%;padding-inline-end:8px}}
 @media(max-width:560px){[data-sheet=peek]:not(.pulling) #panel>#back{width:44px;padding:0;justify-content:center;margin-inline-end:-4px}[data-sheet=peek]:not(.pulling) #back span{display:none}}
+/* 地圖選單 */
+.pick{position:relative}#mapsel{display:flex;align-items:center;gap:8px;min-height:42px;padding:0 12px 0 14px;background:var(--main);color:var(--on);border-radius:8px;font-weight:600;white-space:nowrap}
+#mapsel::after{content:"";width:8px;height:8px;border:solid currentColor;border-width:0 2px 2px 0;transform:translateY(-2px) rotate(45deg)}#mapsel[aria-expanded=true]::after{transform:translateY(2px) rotate(225deg)}
+#maps{display:none;position:absolute;left:0;top:calc(100% + 6px);z-index:9;min-width:240px;max-height:70vh;overflow:auto;background:var(--paper);border:1px solid var(--line);border-radius:10px;box-shadow:0 10px 30px #0003;padding:6px}#maps.open{display:block}
+#maps button{display:flex;flex-wrap:wrap;align-items:baseline;gap:2px 10px;width:100%;min-height:48px;padding:10px 12px;border-radius:6px;text-align:start}#maps b{font-weight:600;white-space:nowrap}#maps small{color:var(--soft)}
+#maps button:hover,#maps button:focus-visible{background:var(--panel2)}#maps button[aria-pressed=true]{background:var(--main);color:var(--on)}#maps [aria-pressed=true] small{color:inherit}

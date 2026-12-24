@@ -14,7 +14,8 @@
     by: { fields: [FIELDS_BY, { 軍: 'Soldiers', 政: 'Politics and society', 革: 'Revolutionaries' }], kinds: [KINDS_BY, { 戰: 'Wars and battles', 事: 'Major events' }] },
   };
   D.SETS.eo = { fields: [FIELDS_EO, { 政: 'Rulers and politics', 軍: 'War', 教: 'Religion', 文: 'Culture', 科: 'Science and exploration' }], kinds: D.SETS.by.kinds };
-  D.MAPS = ['cn', 'by', 'eu', 'eo'];
+  D.MAPS = ['cn', 'by', 'eu', 'eo', 'as'];
+  D.PAST = { cn: 'by', eu: 'eo' };
   D.NOW = { by: 'cn', eo: 'eu' }; // 歷史地圖所對應的現代地圖，兩者投影及地勢陰影相同
   /* 年份的英文寫法 */
   const ERA = { 春秋: 'Spring and Autumn period', 戰國: 'Warring States period', 東周: 'Eastern Zhou', 西漢: 'Western Han', 北魏: 'Northern Wei' };
@@ -39,7 +40,7 @@
       const p = l.slice(1).split('|'), e = eng();
       if (l[0] === '@') {
         r = { t: 'r', map: k, key: p[0], id: `${k}/r/${p[0]}`, zh: p[2], en: p[3], ipa: p[4], group: p[5], full: p[7], info: p[8], fullEn: e[1], infoEn: e[2], cities: [], people: [] };
-        if (k[0] === 'e') r.alt = p[6]; else r.abbr = p[6];
+        if (k === 'cn' || k === 'by') r.abbr = p[6]; else r.alt = p[6];
         if (A.slices) { r.today = p[1]; r.todayEn = e[3]; }
         M.regions.push(r);
       } else if (l[0] === '.') {
@@ -75,6 +76,7 @@
       for (const f of M.feats) { const y = f.year.match(/\d+/g).map(Number).pop(); f.slice = M.slices.reduce((b, x, i) => (Math.abs(x.id - y) < Math.abs(M.slices[b].id - y) ? i : b), 0); f.near = (i) => (k === 'by' ? Math.abs(M.slices[i].id - y) <= 1 : i === f.slice); }
     }
     for (const i of [...M.regions, ...M.cities, ...M.feats]) D.items[i.id] = i;
+    if (!D.NOW[k]) D.items['@' + k] = { t: 'm', map: k, id: '@' + k, zh: M.zh, en: M.en };
   }
 
   const $ = (s) => document.querySelector(s);
@@ -274,11 +276,11 @@
   const wide = (s, px) => [...s].reduce((a, c) => a + (c.charCodeAt(0) > 0x2e00 ? 1.08 : 0.53), 0) * px;
   /* 一個標籤的各行文字：名稱、另一語言的名稱、歷史地圖的主政者 */
   function tags(i, px, z, on) {
-    const zh = i.zh.replace(/（.*）/, ''), en = i.en.replace(/ \(.*\)/, ''), lang = opt.only ? 'both' : set.lang, F = opt.only ? 1 : big(), out = [];
+    const go = i.t === 'm' || (i.t === 'r' && i.map !== M.k) ? ' ›' : '', zh = i.zh.replace(/（.*）/, ''), en = i.en.replace(/ \(.*\)/, ''), lang = opt.only ? 'both' : set.lang, F = opt.only ? 1 : big(), out = [];
     const w = M.slices && i.t === 'r' && !opt.only && set.layers.主 !== false && now().who[i.key], min = px > 5 ? 12.5 * F : 0;
     const put = (t, p, c, sp = 0) => out.push({ t, px: p, c, w: wide(t, p) * (/^[rw] en/.test(c) ? 1.12 : 1) + [...t].length * sp * p, h: p * (out.length ? 1.05 : 1.24) });
-    const ls = i.t === 'w' ? 0.14 : i.t === 'r' ? 0.06 : i.kind === '地' ? 0.22 : 0;
-    if (lang === 'en') put(en, px * 1.05, `${i.t} en`, i.t === 'w' ? 0.14 : 0); else put(zh, px, i.t, ls);
+    const ls = i.t === 'w' ? 0.14 : i.t === 'r' || i.t === 'm' ? 0.06 : i.kind === '地' ? 0.22 : 0;
+    if (lang === 'en') put(en + go, px * 1.05, `${i.t} en`, i.t === 'w' ? 0.14 : 0); else put(zh + go, px, i.t, ls);
     const e = Math.max(min, px * (i.t === 'w' ? 0.7 : 0.8));
     if (lang === 'both' && (!w || z > 2.2 || on) && !(i.t === 'w' && W < 700 && px > 1)) put(en, e, 'en');
     if (w) { const wEn = lang === 'en' || (lang === 'both' && set.ui === 'en'); put(wEn ? w.en.replace(/ \(.*?\)/, '') : w.zh.replace(/（.*?）/g, ''), e, wEn ? 'who en' : 'who'); }
@@ -300,6 +302,8 @@
       if (r === sel && z > 3 && r.cities.length > 1 && L.城 !== false) continue;
       if (z < 9 || r !== reg) if (sz > 34 || z > 2.2 || r === sel) add(r, g.l, (r === sel ? 1e8 : 1000) + sz, Math.max(13.5, Math.min(22, 11 + sz / 28)));
     }
+    /* 鄰近地區的名稱，點選後轉至該地圖 */
+    for (const [id, p] of G.links || []) if (D.items[id]) add(D.items[id], p, id[0] === '@' ? 990 : 890, id[0] === '@' ? 20 : 14);
     if (L.城 !== false) for (const c of M.cities) {
       const mine = c.region === reg;
       if (c.same && c !== sel) continue;
@@ -339,7 +343,7 @@
         if (r) c = [[0, -r - h + 1, 0], [r + 1 + w, -h / 2, 1], [0, r, 0], [-r - 1 - w, -h / 2, -1]];
         else {
           c = [[0, -first, 0]];
-          const b = i.t === 'r' && G.regions[i.key].b;
+          const b = i.t === 'r' && i.map === M.k && G.regions[i.key].b;
           if (b) { const mx = (b[2] - b[0]) * V.k * 0.22, my = (b[3] - b[1]) * V.k * 0.24; for (const [dx, dy] of [[0, -0.6], [0, 0.6], [0.5, 0], [-0.5, 0], [0, -1], [0, 1], [0.5, -1], [-0.5, -1], [0.5, 1], [-0.5, 1]]) if (Math.abs(dx * w) <= mx && Math.abs(dy * h) <= my) c.push([dx * w, dy * h - first, 0]); }
           if (i.t === 'w') for (const [dx, dy] of [[0, -0.5], [0, 0.5], [0.3, 0], [-0.3, 0], [0, -0.9], [0, 0.9], [0.6, 0], [-0.6, 0], [0.5, 0.6], [-0.5, 0.6], [0.5, -0.6], [-0.5, -0.6]]) c.push([dx * w, dy * h - first, 0]);
           c = c.map(([dx, dy, a]) => { const X = x + dx, m = Math.max(w + 2, Math.min(W - w - 2, X)); return [Math.abs(m - X) < 46 ? dx + m - X : dx, dy, a]; }); // 避免被畫面邊緣裁去

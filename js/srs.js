@@ -40,6 +40,7 @@
   const moved = (k) => { const [id, l] = k.split('#'); return RENAMED[id] ? `${RENAMED[id]}#${l}` : k; };
   const dayStart = (t) => { const d = new Date(t); d.setHours(0, 0, 0, 0); return d; };
 
+  const MAPS = ['cn', 'by', 'eu', 'eo', 'as'];
   S.next = function (card, ok, now) {
     const c = card || { b: 0, d: 0, n: 0, w: 0 };
     const due = !card || c.d <= now;
@@ -58,7 +59,7 @@
   S.merge = function (cards, reset) {
     let ch = false;
     if (reset > S.reset) { S.reset = reset; ch = true; }
-    for (const old in cards || {}) { const k = moved(old); if (S.valid(cards[old]) && /^(cn|by|eu|eo)\/[rcf]\/.+#(zh|en)$/.test(k) && (!S.cards[k] || S.cards[k].t < cards[old].t)) { const { b, d, t, n, w } = cards[old]; S.cards[k] = { b, d, t, n, w }; ch = true; } }
+    for (const old in cards || {}) { const k = moved(old); if (S.valid(cards[old]) && /^(cn|by|eu|eo|as|ru|su|na|oc)\/[rcf]\/.+#(zh|en)$/.test(k) && (!S.cards[k] || S.cards[k].t < cards[old].t)) { const { b, d, t, n, w } = cards[old]; S.cards[k] = { b, d, t, n, w }; ch = true; } }
     for (const k in S.cards) if (S.cards[k].t < S.reset) { delete S.cards[k]; ch = true; }
     return ch;
   };
@@ -88,14 +89,14 @@
         busy[m] = false;
         if (pack(m) + S.reset !== last[m]) push(m);
       };
-      for (const m of ['cn', 'by', 'eu', 'eo']) ref(m).onSnapshot((snap) => {
+      for (const m of MAPS) ref(m).onSnapshot((snap) => {
         if (snap.exists) {
           const v = snap.data();
           try { if (S.merge(JSON.parse(v.cards), v.reset || 0)) { S.store(); onChange(); } last[m] = v.cards + (v.reset || 0); } catch (e) { /* 忽略 */ }
         }
         if (!snap.metadata || !snap.metadata.fromCache) { ready[m] = true; S.synced = true; push(m); }
       }, () => {});
-      const all = () => ['cn', 'by', 'eu', 'eo'].forEach(push);
+      const all = () => MAPS.forEach(push);
       let timer;
       S.onSave(() => { clearTimeout(timer); timer = setTimeout(all, 1500); });
       addEventListener('visibilitychange', () => { if (document.hidden) all(); });
