@@ -1,9 +1,9 @@
-// 以 Wikidata 核對人物生卒年。用法：node tools/verify.mjs
+// 以 Wikidata 核對人物生卒年。用法：node tools/verify.mjs [資料檔名…]，如 node tools/verify.mjs northam oceania
 import { createRequire } from 'module';
 import { execFileSync } from 'child_process';
 const require = createRequire(import.meta.url);
 globalThis.window = {};
-require('../data/china.js'); require('../data/europe.js');
+for (const f of process.argv[2] ? process.argv.slice(2) : ['china', 'europe', 'asia', 'russia', 'northam', 'oceania']) require(`../data/${f}.js`);
 const people = [];
 for (const k in window.ATLAS) for (const l of window.ATLAS[k].text.split('\n')) if (l[0] === '*') { const [zh, en, yr] = l.slice(1).split('|'); people.push({ zh, en, yr }); }
 const q = async (names) => {
