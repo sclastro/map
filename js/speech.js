@@ -1,14 +1,15 @@
-/* 發音：粵語及英式英語，使用瀏覽器內置語音 */
+/* 發音：粵語、英式英語及日語（只用於日本地圖），使用瀏覽器內置語音 */
 (function () {
   const synth = window.speechSynthesis;
-  const T = (window.SPEECH = { voices: { yue: [], en: [] }, ok: !!synth });
-  const like = { yue: ['HiuGaai', 'HiuMaan', 'Google', 'Sinji', 'Sin-ji'], en: ['Sonia', 'Libby', 'Google UK English Female', 'Serena', 'Kate', 'Daniel'] };
+  const T = (window.SPEECH = { voices: { yue: [], en: [], ja: [] }, ok: !!synth });
+  const like = { yue: ['HiuGaai', 'HiuMaan', 'Google', 'Sinji', 'Sin-ji'], en: ['Sonia', 'Libby', 'Google UK English Female', 'Serena', 'Kate', 'Daniel'], ja: ['Nanami', 'Google', 'Kyoko', 'O-ren', 'Haruka'] };
   const rank = (v, k) => { const i = like[k].findIndex((n) => v.name.includes(n)); return i < 0 ? 99 : i; };
   function refresh() {
     const all = synth.getVoices();
     T.loaded = all.length > 0;
     T.voices.yue = all.filter((v) => /^(zh[-_]HK|yue|zh[-_]Hant[-_]HK)/i.test(v.lang)).sort((a, b) => rank(a, 'yue') - rank(b, 'yue'));
     T.voices.en = all.filter((v) => /^en[-_]GB/i.test(v.lang)).sort((a, b) => rank(a, 'en') - rank(b, 'en'));
+    T.voices.ja = all.filter((v) => /^ja/i.test(v.lang)).sort((a, b) => rank(a, 'ja') - rank(b, 'ja'));
   }
   if (synth) { refresh(); if (synth.addEventListener) synth.addEventListener('voiceschanged', refresh); }
   const clean = (s) => s.replace(/（.*?）|\(.*?\)/g, '').replace(/[–·]/g, ' ');
@@ -16,7 +17,7 @@
   const LET = { ł: 'l', Ł: 'L', đ: 'd', Đ: 'D', ð: 'd', þ: 'th', Þ: 'Th', ø: 'o', Ø: 'O', æ: 'ae', Æ: 'Ae', ı: 'i' };
   const plain = (s) => s.normalize('NFC').replace(/[^\x00-\x7fàâäçéèêëîïôöûùüñÀÂÄÇÉÈÊËÎÏÔÖÛÙÜÑ]/g, (c) => LET[c] || c.normalize('NFD').replace(/[\u0300-\u036f]/g, ''));
   T.plain = plain;
-  /* parts: [[文字, 'yue'|'en'], …] */
+  /* parts: [[文字, 'yue'|'en'|'ja'], …] */
   T.say = function (parts, set, warn) {
     if (!synth) return warn('none');
     refresh();
@@ -26,7 +27,7 @@
       const v = list.find((x) => x.name === set[k + 'Voice']) || list[0];
       if (T.loaded && !v) { warn(k); continue; }
       if (v) u.voice = v;
-      u.lang = v ? v.lang.replace('_', '-') : k === 'yue' ? 'zh-HK' : 'en-GB';
+      u.lang = v ? v.lang.replace('_', '-') : { yue: 'zh-HK', en: 'en-GB', ja: 'ja-JP' }[k];
       u.rate = set.rate === 'slow' ? 0.65 : 0.92;
       synth.speak(u);
       T.last = u; // 保留參照，避免 Chrome 過早回收

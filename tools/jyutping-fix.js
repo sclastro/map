@@ -1,5 +1,6 @@
 /* 個別粵拼修正（多音字） */
 module.exports = {
+  愛知縣: 'oi3 zi1 jyun6', 高知縣: 'gou1 zi1 jyun6', 三重縣: 'saam1 cung4 jyun6', 津輕為信: 'zeon1 heng1 wai4 seon3', 新島八重: 'san1 dou2 baat3 cung4', 畠山重忠: 'tin4 saan1 zung6 zung1', 歌川廣重: 'go1 cyun1 gwong2 zung6', 大隈重信: 'daai6 wui1 zung6 seon3', 宮本武藏: 'gung1 bun2 mou5 zong6', 清少納言: 'cing1 siu3 naap6 jin4', 蒲生君平: 'pou4 sang1 gwan1 ping4', 蒲生氏鄉: 'pou4 sang1 si6 hoeng1', 羽生結弦: 'jyu5 sang1 git3 jin4', 草間彌生: 'cou2 gaan1 nei4 sang1', 平將門: 'ping4 zoeng3 mun4',
   五卅慘案: 'ng5 saa1 caam2 on3', 朝陽: 'ciu4 joeng4', 唐生智: 'tong4 sang1 zi3',
   老舍: 'lou5 se2', 陳省身: 'can4 sing2 san1', 成吉思汗: 'sing4 gat1 si1 hon4', 俺答汗: 'jim3 daap3 hon4', 阿曼尼莎汗: 'aa3 maan6 nei4 saa1 hon4',
   曾國藩: 'zang1 gwok3 faan4', 米芾: 'mai5 fat1', 太行山脈: 'taai3 hong4 saan1 mak6', 橫斷山脈: 'waang4 dyun6 saan1 mak6', 雅魯藏布江: 'ngaa5 lou5 zong6 bou3 gong1',

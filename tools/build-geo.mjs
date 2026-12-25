@@ -23,7 +23,7 @@ function load(name, url = NE + name + '.geojson') {
   return JSON.parse(fs.readFileSync(f, 'utf8'));
 }
 globalThis.window = {};
-require('../data/china.js'); require('../data/europe.js'); require('../data/beiyang.js'); require('../data/europe-old.js'); require('../data/asia.js'); require('../data/russia.js'); require('../data/soviet.js'); require('../data/northam.js'); require('../data/oceania.js');
+require('../data/china.js'); require('../data/europe.js'); require('../data/beiyang.js'); require('../data/europe-old.js'); require('../data/asia.js'); require('../data/russia.js'); require('../data/soviet.js'); require('../data/northam.js'); require('../data/oceania.js'); require('../data/japan.js');
 const ATLAS = window.ATLAS;
 
 /* d3 以順時針為外環；逐個多邊形修正方向 */
@@ -57,7 +57,9 @@ const LABEL = { he: [115.4, 38.35], nm: [111.6, 42.3], gs: [103.9, 35.9], gd: [1
 
 const bigRivers = {};
 function build(k) {
-  const cfg = k === 'na'
+  const cfg = k === 'jp'
+    ? { proj: geoAzimuthalEqualArea().rotate([-137, -36]).clipAngle(40), box: [[127.6, 26], [145.9, 43.3], [141.9, 45.6]], ext: [-460, -160, 1420, 1560], sm: 0.15 }
+    : k === 'na'
     ? { proj: geoAzimuthalEqualArea().rotate([100, -47]).clipAngle(75), box: [[-160.3, 21.8], [-155.5, 18.9], [-178, 51.6], [-168, 65.6], [-156, 71.4], [-92.2, 14.5], [-80.5, 25], [-52.6, 47.5], [-86.7, 21], [-70, 83.1], [-95, 81.4]], ext: [-360, -120, 1360, 1160], sm: 3 }
     : k === 'oc'
     ? { proj: geoAzimuthalEqualArea().rotate([-145, 28]).clipAngle(60), box: [[112.9, -26], [115, -34.6], [131, -11], [142.5, -10.4], [147, -43.8], [167.4, -47.4], [178.6, -37.7], [173, -34.3]], ext: [-420, -220, 1420, 1000], sm: 3 }
@@ -108,11 +110,11 @@ function build(k) {
     }
     const all = 'RUS UKR BLR MDA EST LVA LTU GEO ARM AZE KAZ KAB UZB TKM KGZ TJK'.split(' ');
     base = admin.filter((f) => !all.includes(f.properties.ADM0_A3));
-  } else if (k === 'na' || k === 'oc') {
-    /* 州、省及南北二島由 build-state-regions.py 生成 */
+  } else if (k === 'na' || k === 'oc' || k === 'jp') {
+    /* 州、省、都道府縣及南北二島由 build-state-regions.py 生成 */
     const own = JSON.parse(fs.readFileSync(`${root}/tools/${k}-regions.json`, 'utf8')).features;
     for (const r of R) src[r.id] = fixWind((own.find((x) => x.properties.id === r.id) || admin.find((x) => x.properties.ADM0_A3 === r.code)).geometry);
-    base = admin.filter((f) => !(k === 'na' ? ['USA', 'CAN', 'MEX'] : ['AUS', 'NZL']).includes(f.properties.ADM0_A3));
+    base = admin.filter((f) => !({ na: ['USA', 'CAN', 'MEX'], oc: ['AUS', 'NZL'], jp: ['JPN'] }[k]).includes(f.properties.ADM0_A3));
   } else if (k === 'as') {
     const get = (c) => ({ type: 'GeometryCollection', geometries: admin.filter((f) => c.includes(f.properties.ADM0_A3)).map((f) => f.geometry) });
     for (const r of R) src[r.id] = fixWind(get([r.code]));
@@ -157,8 +159,8 @@ function build(k) {
     }).filter((x) => x.a > 0).sort((a, b) => b.a - a.a);
     const main = pp.filter((x) => x.a > pp[0].a * 0.12);
     let b = [Math.min(...main.map((x) => x.b[0][0])), Math.min(...main.map((x) => x.b[0][1])), Math.max(...main.map((x) => x.b[1][0])), Math.max(...main.map((x) => x.b[1][1]))];
-    const LABEL2 = { na: { fl: [-81.7, 28.3], la: [-92.4, 31], mi: [-84.8, 43.6], ak: [-152.5, 65.6], hi: [-155.5, 19.6], id: [-114.5, 43.9], md: [-76.8, 39.45], bc: [-124.8, 54.6], nu: [-97.5, 64.6], nt: [-119.5, 64], nl: [-61.8, 53.6], ns: [-63.6, 45], on: [-86, 50.2], ma: [-71.9, 42.35], nj: [-74.5, 40.1], tx: [-99.2, 31.4] } }[k];
-    const l = LABEL2 && LABEL2[r.id] ? full(LABEL2[r.id]) : LABEL[r.id] && !['ru', 'na', 'oc'].includes(k) ? full(LABEL[r.id]) : polylabel([pp[0].p[0].map((c) => P(c)).filter(Boolean)], 0.5).slice(0, 2);
+    const LABEL2 = { jp: { tokyo: [139.35, 35.71], hokkaido: [142.9, 43.45], nagasaki: [129.85, 32.95], okinawa: [128.05, 26.6], kagoshima: [130.55, 31.75] }, na: { fl: [-81.7, 28.3], la: [-92.4, 31], mi: [-84.8, 43.6], ak: [-152.5, 65.6], hi: [-155.5, 19.6], id: [-114.5, 43.9], md: [-76.8, 39.45], bc: [-124.8, 54.6], nu: [-97.5, 64.6], nt: [-119.5, 64], nl: [-61.8, 53.6], ns: [-63.6, 45], on: [-86, 50.2], ma: [-71.9, 42.35], nj: [-74.5, 40.1], tx: [-99.2, 31.4] } }[k];
+    const l = LABEL2 && LABEL2[r.id] ? full(LABEL2[r.id]) : LABEL[r.id] && !['ru', 'na', 'oc', 'jp'].includes(k) ? full(LABEL[r.id]) : polylabel([pp[0].p[0].map((c) => P(c)).filter(Boolean)], 0.5).slice(0, 2);
     out.regions[r.id] = { d, b: b.map((n) => +n.toFixed(1)), l: l.map((n) => +n.toFixed(1)), c: col[i] };
     for (const c of r.cities) {
       out.cities[r.id + ':' + c.en] = full(c.ll);
@@ -176,9 +178,12 @@ function build(k) {
     let t = presimplify(topology({ x: g }, 1e6), sphericalTriangleArea);
     return feature(simplify(t, w * sm), t.objects.x);
   };
-  const LK = lakes.filter((f) => f.geometry && (f.properties.scalerank ?? 9) <= (k === 'cn' || k === 'by' ? 6 : 5));
+  /* Natural Earth 未收錄的日本河流及湖泊，取自 OpenStreetMap（ODbL） */
+  const more = k === 'jp' ? JSON.parse(fs.readFileSync(root + '/tools/jp-water.json', 'utf8')).features : [], isLake = (f) => /Polygon/.test(f.geometry.type);
+  const lakesAll = [...lakes, ...more.filter(isLake)], riversAll = [...rivers, ...more.filter((f) => !isLake(f))];
+  const LK = lakesAll.filter((f) => f.geometry && (f.properties.scalerank ?? 9) <= (k === 'cn' || k === 'by' ? 6 : 5));
   out.lakes = inView(simp({ type: 'GeometryCollection', geometries: LK.map((f) => fixWind(f.geometry)) }, 2e-8));
-  const RV = rivers.filter((f) => f.geometry && (f.properties.scalerank ?? 9) <= 6);
+  const RV = riversAll.filter((f) => f.geometry && (f.properties.scalerank ?? 9) <= 6);
   out.rivers = inView(simp({ type: 'MultiLineString', coordinates: RV.flatMap((f) => lines(f.geometry)) }, 3e-8));
 
   ATLAS[k].features.trim().split('\n').forEach((l) => {
@@ -201,12 +206,12 @@ function build(k) {
         o.d = 'M' + mid(L[n - 1], L[0]) + L.map((q, i) => 'Q' + q.join(',') + ' ' + mid(q, L[(i + 1) % n])).join('') + 'Z';
       } else if (kind === '河') {
         const box = k === 'as' ? { 'Han River': [126, 36, 129.6, 39] }[id] : { 'Han River': [105, 29.5, 114.6, 34.5], 'Po': [6, 44, 13, 46] }[id];
-        const fs2 = rivers.filter((f) => f.geometry && nm(f).some((n) => want.includes(n)));
+        const fs2 = riversAll.filter((f) => f.geometry && nm(f).some((n) => want.includes(n)));
         const L = fs2.flatMap((f) => lines(f.geometry)).filter((c) => !box || (c[0][0] > box[0] && c[0][0] < box[2] && c[0][1] > box[1] && c[0][1] < box[3]));
         want.forEach((w) => fs2.some((f) => nm(f).includes(w)) || console.log('缺河段', id, w));
         o.d = inView(simp({ type: 'MultiLineString', coordinates: L }, 2e-8)); o.line = 1;
       } else {
-        const set = kind === '湖' ? lakes : kind === '海' ? seas : regs;
+        const set = kind === '湖' ? lakesAll : kind === '海' ? seas : regs;
         const hit = set.filter((f) => f.geometry && nm(f).some((n) => want.includes(n) || (kind === '湖' && want.includes(n.replace(/ Hu$|^Lake /, '')))));
         if (!hit.length) console.log('缺圖形', id, key);
         o.d = inView(simp({ type: 'GeometryCollection', geometries: hit.map((f) => fixWind(f.geometry)) }, kind === '湖' ? 1e-8 : 6e-7));
@@ -231,7 +236,7 @@ function build(k) {
   for (let j = 0; j < H; j++) for (let i = 0; i < W; i++) { const q = P.invert([x0 + (i + 0.5) * (x1 - x0) / W, y0 + (j + 0.5) * (y1 - y0) / H]) || [0, -89]; buf[(j * W + i) * 2] = q[0]; buf[(j * W + i) * 2 + 1] = q[1]; }
   fs.writeFileSync(`${RAW}inv-${k}-${W}x${H}.f32`, Buffer.from(buf.buffer));
 }
-for (const k of process.argv[2] ? process.argv[2].split(',') : ['cn', 'by', 'eu', 'eo', 'as', 'ru', 'su', 'na', 'oc']) build(k);
+for (const k of process.argv[2] ? process.argv[2].split(',') : ['cn', 'by', 'eu', 'eo', 'as', 'ru', 'su', 'na', 'oc', 'jp']) build(k);
 
 /* 粵拼：先用個別修正，再以 to-jyutping 標註 */
 const FIX = require('./jyutping-fix.js');

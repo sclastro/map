@@ -136,6 +136,7 @@ main{flex:1;min-height:0;display:grid;grid-template-columns:minmax(0,1fr) 410px}
 .say:hover{border-color:var(--main)}
 .say svg{width:16px;height:16px;fill:none;stroke:var(--main);stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
 .names{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:6px 12px;align-items:center;margin:10px 0 14px;padding-block:12px;border-block:1px solid var(--line)}
+.names .ja>span:first-child{font:500 18px/1.4 "Noto Serif JP","Hiragino Mincho ProN","Yu Mincho",serif}.rows [lang=ja]{font-family:"Noto Sans JP","Hiragino Sans","Yu Gothic",sans-serif}
 .names b{font-weight:500;color:var(--soft)}
 dl{display:grid;grid-template-columns:5.2em minmax(0,1fr);gap:4px 8px;margin:12px 0}
 dt{color:var(--soft)}dd{margin:0}
@@ -223,7 +224,7 @@ main[data-sheet=fit] #panel{max-height:62vh}[data-sheet=fit]>#grip{display:none}
 [data-sheet=peek]:not(.pulling) #panel>.tabs{display:flex;order:2;margin:0;border:0;gap:16px;margin-inline-start:auto}
 [data-sheet=peek]:not(.pulling) #panel>p{display:-webkit-box;order:3;flex:1 0 100%;margin:0;-webkit-box-orient:vertical;-webkit-line-clamp:2;overflow:hidden}[data-sheet=peek]:not(.pulling) #panel>p~p{display:none}
 [data-sheet=peek]:not(.pulling) #panel>.names{display:flex;flex:1;order:1;border:0;margin:0;padding:0;gap:8px}
-[data-sheet=peek]:not(.pulling) .names>span{flex:1;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}[data-sheet=peek]:not(.pulling) .names br,[data-sheet=peek]:not(.pulling) .names>span:nth-of-type(2),[data-sheet=peek]:not(.pulling) .names .ipa{display:none}
+[data-sheet=peek]:not(.pulling) .names>span{flex:1;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}[data-sheet=peek]:not(.pulling) .names br,[data-sheet=peek]:not(.pulling) .names>span:nth-of-type(2),[data-sheet=peek]:not(.pulling) .names .ja,[data-sheet=peek]:not(.pulling) .names .ipa{display:none}
 #tools{left:8px;right:8px;bottom:8px;gap:6px}#time button{padding:5px 7px}#top{left:8px;top:8px;gap:6px}#era button{padding:5px 9px}}
 /* 手機：語言、圖層及圖例收進「圖層」按鈕 */
 @media(max-width:900px){

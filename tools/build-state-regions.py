@@ -1,4 +1,4 @@
-"""由一級行政區界線生成美國各州、加拿大各省及地區（na）與澳洲各州及新西蘭南北二島（oc），輸出 tools/na-regions.json 及 tools/oc-regions.json，供 build-geo.mjs 使用。
+"""由一級行政區界線生成美國各州、加拿大各省及地區（na）、澳洲各州及新西蘭南北二島（oc）與日本都道府縣（jp），輸出 tools/*-regions.json，供 build-geo.mjs 使用。
 來源：Natural Earth（公有領域）。用法：python3 tools/build-state-regions.py（需 shapely、pyshp；原始檔由 build-eo-regions.py 下載）"""
 import json, os, warnings
 import shapefile, shapely
@@ -10,12 +10,18 @@ HERE = os.path.dirname(os.path.abspath(__file__))
 fix = lambda g: shapely.make_valid(g).buffer(0)
 parts = lambda g: [p for p in getattr(g, 'geoms', [g]) if p.geom_type == 'Polygon']
 NI = 'AUK WKO WGN MWT TKI NTL BOP GIS HKB'.split(); SI = 'STL MBH NSN TAS WTC OTA CAN'.split()
-R = {'na': {}, 'oc': {}}
+JP = 'hokkaido aomori iwate miyagi akita yamagata fukushima ibaraki tochigi gunma saitama chiba tokyo kanagawa niigata toyama ishikawa fukui yamanashi nagano gifu shizuoka aichi mie shiga kyoto osaka hyogo nara wakayama tottori shimane okayama hiroshima yamaguchi tokushima kagawa ehime kochi fukuoka saga nagasaki kumamoto oita miyazaki kagoshima okinawa'.split()
+R = {'na': {}, 'oc': {}, 'jp': {}}
 for s in shapefile.Reader(HERE + '/raw/a1/ne_10m_admin_1_states_provinces.shp', encoding='utf8').iterShapeRecords():
     p = s.record.as_dict(); c, code = p['adm0_a3'], p['iso_3166_2'] or ''
-    if c not in ('USA', 'CAN', 'AUS', 'NZL') or '~' in code and p['name'] != 'Jervis Bay Territory': continue
+    if c not in ('USA', 'CAN', 'AUS', 'NZL', 'JPN') or '~' in code and p['name'] != 'Jervis Bay Territory': continue
     q = code[3:]; g = fix(shape(s.shape.__geo_interface__))
-    if c in ('USA', 'CAN'):
+    if c == 'JPN':
+        k, rid = 'jp', JP[int(q) - 1]
+        if rid == 'okinawa':  # 原始資料誤把奄美群島劃入沖繩縣，改歸鹿兒島縣
+            amami = [x for x in parts(g) if x.bounds[0] > 128.3 and x.bounds[1] > 27]
+            R[k].setdefault('kagoshima', []).extend(amami); g = unary_union([x for x in parts(g) if x not in amami])
+    elif c in ('USA', 'CAN'):
         g = unary_union([translate(x, -360) if x.bounds[0] > 100 else x for x in parts(g)])  # 阿留申群島跨越 180° 經線
         k, rid = 'na', q.lower()
     else:
@@ -29,7 +35,7 @@ for k, D in R.items():
     out = []
     for rid, gs in D.items():
         g = fix(unary_union([x.buffer(2e-4, join_style=2) for x in gs]).buffer(-2e-4, join_style=2))
-        ps = [p for p in parts(g) if p.area > 2e-3] or parts(g)
+        ps = [p for p in parts(g) if p.area > (2e-4 if k == 'jp' else 2e-3)] or parts(g)
         out.append({'type': 'Feature', 'properties': {'id': rid}, 'geometry': mapping(shapely.set_precision(shapely.MultiPolygon(ps), 1e-4))})
     f = f'{HERE}/{k}-regions.json'
     json.dump({'type': 'FeatureCollection', 'features': out}, open(f, 'w'), separators=(',', ':'))
