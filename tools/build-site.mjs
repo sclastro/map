@@ -7,8 +7,8 @@ fs.rmSync(out, { recursive: true, force: true });
 fs.mkdirSync(out + 'a', { recursive: true });
 const FILES = {};
 const put = (name, data) => { const [, b, x] = name.match(/([^/]+)\.(\w+)$/); const f = `a/${b}.${createHash('sha256').update(data).digest('hex').slice(0, 10)}.${x}`; fs.writeFileSync(out + f, data); return (FILES[name] = f); };
-for (const k of ['cn', 'by', 'eu', 'eo', 'as', 'ru', 'su', 'na', 'oc', 'jp']) put(`data/geo-${k}.js`, read(`data/geo-${k}.js`));
-for (const k of ['cn', 'eu', 'as', 'ru', 'na', 'oc', 'jp']) put(`img/relief-${k}.webp`, read(`img/relief-${k}.webp`));
+for (const k of ['cn', 'by', 'eu', 'eo', 'as', 'ru', 'su', 'na', 'oc', 'jp', 'tw']) put(`data/geo-${k}.js`, read(`data/geo-${k}.js`));
+for (const k of ['cn', 'eu', 'as', 'ru', 'na', 'oc', 'jp', 'tw']) put(`img/relief-${k}.webp`, read(`img/relief-${k}.webp`));
 let html = read('index.html').toString();
 const [block] = html.match(/<!-- app -->[\s\S]*<!-- \/app -->/);
 const list = [...block.matchAll(/src="([^"]+)"/g)].map((m) => m[1]).filter((f) => f !== 'js/load.js');
@@ -17,7 +17,7 @@ const app = put('js/app.js', list.map((f) => read(f)).join('\n;\n'));
 const boot = `window.FILES=${JSON.stringify(FILES)};
 ${read('js/load.js')}
 (function(){var m='cn';try{m=JSON.parse(localStorage.getItem('yutu.v1')).set.map||m}catch(e){}
-if(!/^(cn|by|eu|eo|as|ru|su|na|oc|jp)$/.test(m))m='cn';
+if(!/^(cn|by|eu|eo|as|ru|su|na|oc|jp|tw)$/.test(m))m='cn';
 LOAD('data/geo-'+m+'.js',function(){return window.GEO&&window.GEO[m]}).catch(function(){});
 LOAD('js/app.js',function(){return window.MAP&&window.APP}).catch(function(){document.querySelector('#panel').innerHTML='<h2>未能載入</h2><p>請檢查網絡後重新載入。Please check your connection.</p><button class="btn go" onclick="location.reload()">重新載入 Reload</button>'})})();`;
 if (/<\/script/i.test(boot)) throw new Error('載入程式不可含 </script');

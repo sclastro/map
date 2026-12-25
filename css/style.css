@@ -137,6 +137,7 @@ main{flex:1;min-height:0;display:grid;grid-template-columns:minmax(0,1fr) 410px}
 .say svg{width:16px;height:16px;fill:none;stroke:var(--main);stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
 .names{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:6px 12px;align-items:center;margin:10px 0 14px;padding-block:12px;border-block:1px solid var(--line)}
 .names .ja>span:first-child{font:500 18px/1.4 "Noto Serif JP","Hiragino Mincho ProN","Yu Mincho",serif}.rows [lang=ja]{font-family:"Noto Sans JP","Hiragino Sans","Yu Gothic",sans-serif}
+.zy{letter-spacing:.03em}
 .names b{font-weight:500;color:var(--soft)}
 dl{display:grid;grid-template-columns:5.2em minmax(0,1fr);gap:4px 8px;margin:12px 0}
 dt{color:var(--soft)}dd{margin:0}

@@ -15,8 +15,8 @@
   };
   D.SETS.eo = { fields: [FIELDS_EO, { 政: 'Rulers and politics', 軍: 'War', 教: 'Religion', 文: 'Culture', 科: 'Science and exploration' }], kinds: D.SETS.by.kinds };
   D.SETS.su = D.SETS.eo;
-  D.MAPS = ['cn', 'by', 'eu', 'eo', 'as', 'jp', 'ru', 'su', 'na', 'oc'];
-  D.MORE = { 'as/r/jp': 'jp' }; // 另有專圖的國家
+  D.MAPS = ['cn', 'by', 'eu', 'eo', 'as', 'jp', 'tw', 'ru', 'su', 'na', 'oc'];
+  D.MORE = { 'as/r/jp': 'jp', 'cn/r/tw': 'tw' }; // 另有專圖的地區
   D.PAST = { cn: 'by', eu: 'eo', ru: 'su' };
   D.SLICE = { by: 'slice', eo: 'sliceEo', su: 'sliceSu' }; // 各歷史地圖所選年份的設定名稱
   D.NOW = { by: 'cn', eo: 'eu', su: 'ru' }; // 歷史地圖所對應的現代地圖，兩者投影及地勢陰影相同
@@ -72,11 +72,17 @@
       }
     }
     M.people.sort((a, b) => a.y - b.y);
-    if (A.ja) { // 日本地圖：日文寫法、讀音及舊國名
-      const ja = Object.fromEntries(A.ja.trim().split('\n').map((l) => { const [z, k, y] = l.split('|'); return [z, { k, y }]; }));
-      for (const i of [...M.regions, ...M.cities, ...M.feats, ...M.people]) i.ja = ja[i.zh];
-      for (const l of A.old.trim().split('\n')) { const [id, z, e] = l.split('|'), x = M.regions.find((q) => q.key === id); x.old = z; x.oldEn = e; }
+    const all = [...M.regions, ...M.cities, ...M.feats, ...M.people];
+    if (A.zy) { // 台灣地圖：國語注音
+      const zy = Object.fromEntries(A.zy.trim().split('\n').map((l) => l.split('|')));
+      for (const i of all) i.zy = zy[i.zh];
     }
+    if (A.ja) { // 日本地圖：日文寫法及讀音
+      const ja = Object.fromEntries(A.ja.trim().split('\n').map((l) => { const [z, k, y] = l.split('|'); return [z, { k, y }]; }));
+      for (const i of all) i.ja = ja[i.zh];
+    }
+    /* 舊國名（日本，按區域代號）或舊地名（台灣，按名稱） */
+    if (A.old) for (const l of A.old.trim().split('\n')) { const [id, z, e] = l.split('|'), x = all.find((q) => (q.t === 'r' && q.key === id) || q.zh === id); x.old = z; x.oldEn = e; }
     if (A.slices) {
       M.loose = new Set(A.loose.split(' ')); // 各自為政的類別：全圖時仍按地區標示
       M.power = {}; for (const l of A.powers.trim().split('\n')) { const [q, zh, en] = l.split('|'); M.power[q] = { zh, en }; }

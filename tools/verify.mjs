@@ -3,7 +3,7 @@ import { createRequire } from 'module';
 import { execFileSync } from 'child_process';
 const require = createRequire(import.meta.url);
 globalThis.window = {};
-for (const f of process.argv[2] ? process.argv.slice(2) : ['china', 'europe', 'asia', 'russia', 'northam', 'oceania', 'japan']) require(`../data/${f}.js`);
+for (const f of process.argv[2] ? process.argv.slice(2) : ['china', 'europe', 'asia', 'russia', 'northam', 'oceania', 'japan', 'taiwan']) require(`../data/${f}.js`);
 const people = [];
 for (const k in window.ATLAS) for (const l of window.ATLAS[k].text.split('\n')) if (l[0] === '*') { const [zh, en, yr] = l.slice(1).split('|'); people.push({ zh, en, yr }); }
 const q = async (names) => {

@@ -2,16 +2,16 @@
 const assert = require('assert'), fs = require('fs'), path = require('path');
 globalThis.window = {};
 const d = path.join(__dirname, '..', 'data');
-for (const f of ['china', 'europe', 'asia', 'russia', 'northam', 'oceania', 'japan', 'soviet', 'beiyang', 'europe-old', 'china-en', 'europe-en', 'asia-en', 'russia-en', 'northam-en', 'oceania-en', 'japan-en', 'soviet-en', 'beiyang-en', 'europe-old-en', 'jyutping', 'geo-cn', 'geo-by', 'geo-eu', 'geo-eo', 'geo-as', 'geo-ru', 'geo-su', 'geo-na', 'geo-oc', 'geo-jp']) require(path.join(d, f + '.js'));
+for (const f of ['china', 'europe', 'asia', 'russia', 'northam', 'oceania', 'japan', 'taiwan', 'soviet', 'beiyang', 'europe-old', 'china-en', 'europe-en', 'asia-en', 'russia-en', 'northam-en', 'oceania-en', 'japan-en', 'taiwan-en', 'soviet-en', 'beiyang-en', 'europe-old-en', 'jyutping', 'geo-cn', 'geo-by', 'geo-eu', 'geo-eo', 'geo-as', 'geo-ru', 'geo-su', 'geo-na', 'geo-oc', 'geo-jp', 'geo-tw']) require(path.join(d, f + '.js'));
 const { ATLAS, GEO, JYUT, EN } = window;
 const count = {};
-for (const k of ['cn', 'by', 'eu', 'eo', 'as', 'ru', 'su', 'na', 'oc', 'jp']) {
+for (const k of ['cn', 'by', 'eu', 'eo', 'as', 'ru', 'su', 'na', 'oc', 'jp', 'tw']) {
   const n = (count[k] = { 區域: 0, 城市: 0, 人物: 0, 地理事物: 0 }), ids = new Set();
   let r;
   for (const l of ATLAS[k].text.trim().split('\n')) {
     const p = l.slice(1).split('|');
     if (l[0] === '@') { r = p[0]; n.區域++; assert.equal(p.length, 9, l); assert(ATLAS[k].groups.includes(p[5]), l); assert(GEO[k].regions[r].d.length > 20, l); assert(JYUT[p[2]], l); assert(!ids.has(r)); ids.add(r); }
-    else if (l[0] === '.') { n.城市++; if (k === 'cn' && p[4]) { n.進階 = (n.進階 || 0) + 1; assert.equal(p.pop(), '+', l); } assert.equal(p.length, /eu|as|ru|na|oc|jp/.test(k) ? 5 : 4, l); assert(GEO[k].cities[`${r}:${p[1]}`], l); assert(JYUT[p[0]], l); }
+    else if (l[0] === '.') { n.城市++; if (k === 'cn' && p[4]) { n.進階 = (n.進階 || 0) + 1; assert.equal(p.pop(), '+', l); } assert.equal(p.length, /eu|as|ru|na|oc|jp|tw/.test(k) ? 5 : 4, l); assert(GEO[k].cities[`${r}:${p[1]}`], l); assert(JYUT[p[0]], l); }
     else if (l[0] === '*') { n.人物++; assert.equal(p.length, 6, l); assert(({ by: '軍政革', eo: '政軍教文科', su: '政軍教文科' }[k] || '政文科').includes(p[3]), l); assert(JYUT[p[0]], l); }
     else assert.fail(l);
   }
@@ -36,7 +36,14 @@ for (const k of ['cn', 'by', 'eu', 'eo', 'as', 'ru', 'su', 'na', 'oc', 'jp']) {
   for (const l of A.features.trim().split('\n')) assert(ja.has(l.split('|')[1]), l);
   assert.deepEqual(A.old.trim().split('\n').map((l) => l.split('|')[0]).sort(), Object.keys(GEO.jp.regions).sort());
 }
-assert.equal(count.jp.區域, 47); assert.equal(count.cn.區域, 34); assert.equal(count.eu.區域, 50);
+/* 台灣地圖：每個名稱均須有注音，字數相符；舊地名須指向現有名稱 */
+{
+  const A = ATLAS.tw, zy = new Map(A.zy.trim().split('\n').map((l) => l.split('|')));
+  const all = [...A.text.trim().split('\n').map((l) => l.slice(1).split('|')[l[0] === '@' ? 2 : 0]), ...A.features.trim().split('\n').map((l) => l.split('|')[1])];
+  for (const z of all) { assert(/^[ㄅ-ㄩˊˇˋ˙ ]+$/.test(zy.get(z)), z); assert.equal(zy.get(z).split(' ').length, [...z.replace(/（.*?）|[·\-]/g, '')].length, z); }
+  for (const l of A.old.trim().split('\n')) { const p = l.split('|'); assert(p.length === 3 && all.includes(p[0]) && p[1] && p[2], l); }
+}
+assert.equal(count.tw.區域, 22); assert.equal(count.jp.區域, 47); assert.equal(count.cn.區域, 34); assert.equal(count.eu.區域, 50);
 /* 歷史地圖：每個地區在每個時間點均須有主政者，並有英文名 */
 for (const k of ['by', 'eo', 'su']) {
   const B = ATLAS[k], rows = B.who.trim().split('\n').map((l) => l.split('|'));
