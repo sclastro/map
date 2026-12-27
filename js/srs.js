@@ -41,6 +41,17 @@
   const dayStart = (t) => { const d = new Date(t); d.setHours(0, 0, 0, 0); return d; };
 
   const MAPS = ['cn', 'by', 'eu', 'eo', 'as', 'jp', 'tw', 'ru', 'su', 'na', 'oc'];
+  /* 卡鍵格式：地圖/類別/名稱#語言。地圖清單只在 MAPS 一處，增加地圖時不致遺漏 */
+  const KEYS = new RegExp(`^(${MAPS.join('|')})/[rcf]/.+#(zh|en)$`);
+  S.MAPS = MAPS;
+  /* 考核語言按地圖選擇，存於 set.test。未選擇者沿用舊設定 ask；東亞、日本及台灣的英文名稱多為當地語言的拼音，預設只考中文。
+     取消考核的語言，其溫習卡保留但不列入溫習，重新選用即恢復 */
+  const ZH = ['as', 'jp', 'tw'];
+  S.langs = (map) => {
+    const own = ((S.set.test || {})[map] || []).filter((l) => l === 'zh' || l === 'en');
+    return own.length ? own : ZH.includes(map) || S.set.ask === 'zh' ? ['zh'] : S.set.ask === 'en' ? ['en'] : ['zh', 'en'];
+  };
+  S.live = (k) => S.langs(k.split('/')[0]).includes(k.slice(k.lastIndexOf('#') + 1));
   S.next = function (card, ok, now) {
     const c = card || { b: 0, d: 0, n: 0, w: 0 };
     const due = !card || c.d <= now;
@@ -53,13 +64,13 @@
     return { b, d, t: now, n: c.n + 1, w: c.w + (ok ? 0 : 1) };
   };
   S.answer = function (key, ok) { S.cards[key] = S.next(S.cards[key], ok, Date.now()); S.save(); };
-  S.due = (map, now = Date.now()) => Object.keys(S.cards).filter((k) => (!map || k.startsWith(map + '/')) && S.cards[k].d <= now).sort((a, b) => S.cards[a].d - S.cards[b].d);
+  S.due = (map, now = Date.now()) => Object.keys(S.cards).filter((k) => (!map || k.startsWith(map + '/')) && S.live(k) && S.cards[k].d <= now).sort((a, b) => S.cards[a].d - S.cards[b].d);
   S.valid = (c) => c && ['b', 'd', 't', 'n', 'w'].every((k) => Number.isFinite(c[k])) && c.b >= 0 && c.b < STEPS.length;
   /* 合併兩份進度：同一張卡取較新者 */
   S.merge = function (cards, reset) {
     let ch = false;
     if (reset > S.reset) { S.reset = reset; ch = true; }
-    for (const old in cards || {}) { const k = moved(old); if (S.valid(cards[old]) && /^(cn|by|eu|eo|as|ru|su|na|oc)\/[rcf]\/.+#(zh|en)$/.test(k) && (!S.cards[k] || S.cards[k].t < cards[old].t)) { const { b, d, t, n, w } = cards[old]; S.cards[k] = { b, d, t, n, w }; ch = true; } }
+    for (const old in cards || {}) { const k = moved(old); if (S.valid(cards[old]) && KEYS.test(k) && (!S.cards[k] || S.cards[k].t < cards[old].t)) { const { b, d, t, n, w } = cards[old]; S.cards[k] = { b, d, t, n, w }; ch = true; } }
     for (const k in S.cards) if (S.cards[k].t < S.reset) { delete S.cards[k]; ch = true; }
     return ch;
   };

@@ -189,9 +189,9 @@
     for (const k in m.kinds[0]) cut(m.feats.filter((f) => f.kind === k), 'f', m.kinds[0][k]);
     return U;
   }
-  const langs = () => (set.ask === 'both' ? ['zh', 'en'] : [set.ask]);
+  const langs = SRS.langs;
   const prog = (u) => {
-    const ks = u.items.flatMap((i) => langs().map((l) => SRS.cards[`${i.id}#${l}`]));
+    const ks = u.items.flatMap((i) => langs(u.map).map((l) => SRS.cards[`${i.id}#${l}`]));
     return { a: ks.filter((c) => c && c.b >= 1).length / ks.length, b: ks.filter((c) => c && c.b >= 4).length / ks.length };
   };
   function learn() {
@@ -200,6 +200,7 @@
     panel.innerHTML = `<h2>${L('分區學習', 'Learn by area')}</h2><p>${L('每組三至八個地方。先逐一認識位置、名稱及讀音，再看圖作答；答對者自動編入溫習。', 'Each set has three to eight places. Study their positions, names and sounds, then answer from the map. What you answer is scheduled for review.')}</p>
       <div class="tabs">${Object.entries(lab).map(([k, v]) => `<button data-kind="${k}" aria-pressed="${st.kind === k}">${v}</button>`).join('')}</div>
       ${st.kind === 'c' && M().cities.some((c) => c.adv) ? `<button class="tick" data-act="adv" aria-pressed="${!!set.adv}">${L(`包括進階城市（${M().cities.filter((c) => c.adv).length} 個）`, `Include more cities (${M().cities.filter((c) => c.adv).length})`)}</button>` : ''}
+      <div class="tests" role="group" aria-label="${L('考核名稱', 'Names tested')}"><span>${L('考核名稱', 'Names tested')}</span>${[['zh', L('中文', 'Chinese')], ['en', L('英文', 'English')]].map(([l, v]) => `<button class="tick" data-test="${l}" aria-pressed="${langs(set.map).includes(l)}">${v}</button>`).join('')}</div>
       ${next ? `<button class="btn go" style="margin:12px 0 16px" data-unit="${next.id}">${prog(next).a > 0 ? L('繼續', 'Continue') : L('開始', 'Start')}${colon()}${next.name}</button>` : `<p>${L('此類別已全部學過，請按時溫習。', 'You have learnt everything in this category. Keep up your reviews.')}</p>`}
       ${us.map((u) => { const p = prog(u); return `<button class="unit" data-unit="${u.id}"><b>${u.name}</b><small>${p.b === 1 ? L('已熟記', 'Mastered') : p.a === 1 ? L('已學', 'Learnt') : p.a > 0 ? L('已學 ', '') + `${Math.round(p.a * 100)}%` + L('', ' learnt') : `${u.items.length} ${L('個', 'places')}`}</small><small style="grid-column:1/-1">${u.items.map((i) => esc(nm(i).replace(/（.*）| \(.*\)/, ''))).join(L('、', ', '))}</small><span class="bar"><i style="width:${p.b * 100}%;background:var(--main)"></i><i style="width:${(p.a - p.b) * 100}%;background:color-mix(in srgb,var(--main) 45%,var(--panel2))"></i></span></button>`; }).join('')}`;
   }
@@ -213,7 +214,8 @@
   function studyMap() {
     const i = st.ses.items[st.ses.i]; MAP.show({ hot: i, only: i }); i.t === 'r' ? MAP.context(i) : MAP.focus(i); panel.scrollTop = 0;
     const j = i.ja && SPEECH.voices.ja.length ? [[kata(i.ja.y), 'ja']] : i.zy && SPEECH.voices.cmn.length ? [[i.zh, 'cmn']] : [];
-    if (set.auto) en() ? say([i.en, 'en'], [i.zh, 'yue'], ...j) : say([i.zh, 'yue'], [i.en, 'en'], ...j);
+    const e = langs(i.map).includes('en') ? [[i.en, 'en']] : []; // 不考英文時，不自動讀英文
+    if (set.auto) en() ? say(...e, [i.zh, 'yue'], ...j) : say([i.zh, 'yue'], ...e, ...j);
   }
   function study() {
     const s = st.ses, i = s.items[s.i], last = s.i === s.items.length - 1;
@@ -286,7 +288,7 @@
   /* ---------- 溫習 ---------- */
   const dueBy = (s) => DATA.MAPS.map((k) => [k, SRS.due(k).length]).filter((x) => x[1]).map(([k, n]) => `${mn(DATA[k])} ${n}`).join(s);
   function review() {
-    const due = SRS.due(), ks = Object.keys(SRS.cards), n = SRS.STEPS.map(() => 0);
+    const due = SRS.due(), ks = Object.keys(SRS.cards).filter(SRS.live), n = SRS.STEPS.map(() => 0);
     ks.forEach((k) => n[SRS.cards[k].b]++);
     const lab = L(['須重溫', '一日', '兩日', '四日', '八日', '十六日', '三十五日', '八十日'], ['Relearn', '1 day', '2 days', '4 days', '8 days', '16 days', '35 days', '80 days']), top = Math.max(1, ...n);
     const nx = ks.length && !due.length ? new Date(Math.min(...ks.map((k) => SRS.cards[k].d))) : null;
@@ -340,6 +342,11 @@
     if (d.slice) { set[sk()] = +d.slice; SRS.store(); MAP.config(set); const y = panel.scrollTop; render(); panel.scrollTop = y; return; }
     if (d.map) { if (d.map === (DATA.NOW[set.map] || set.map) && st.mode === 'browse') return select(null); const h = snap(); await useMap(d.map); st.sel = st.group = st.ses = null; st.field = ''; render(); MAP.refit(); mark(h); return MAP.home(); }
     if (d.mode) return go(d.mode);
+    if (d.test) { // 考核語言：至少保留一種
+      const now = langs(set.map), on = ['zh', 'en'].filter((l) => (l === d.test) !== now.includes(l));
+      if (!on.length) return toast(L('中文及英文須至少選擇一種。', 'Please keep at least one language.'));
+      set.test = { ...set.test, [set.map]: on }; SRS.store(); const y = panel.scrollTop; render(); panel.scrollTop = y; const f = $(`[data-test=${d.test}]`); if (f) f.focus({ preventScroll: true }); return;
+    }
     if (d.group) return select(null, { group: d.group });
     if (d.home) { if (d.home !== '1') set[isOld() ? 'tabBy' : 'tab'] = d.home; return select(null); }
     if (d.tab) { set[isOld() ? 'tabBy' : 'tab'] = d.tab; SRS.store(); return render(); }
@@ -365,7 +372,7 @@
   const acts = {
     retry() { start(); },
     next() { st.ses.i++; render(); studyMap(); }, prev() { st.ses.i--; render(); studyMap(); },
-    quiz() { startQuiz(mix(st.ses.items.flatMap((i) => langs().map((l) => `${i.id}#${l}`))), 'learn'); },
+    quiz() { startQuiz(mix(st.ses.items.flatMap((i) => langs(i.map).map((l) => `${i.id}#${l}`))), 'learn'); },
     review() { startQuiz(SRS.due().filter((k) => DATA.items[k.slice(0, k.lastIndexOf('#'))]).slice(0, set.max), 'review'); },
     more, skip() { answer(false, { text: '' }); },
     back,
@@ -441,7 +448,7 @@
     const vs = (k) => (SPEECH.voices[k].length ? SPEECH.voices[k].map((v) => [v.name, v.name]) : [['', L('此裝置未有安裝', 'Not installed')]]);
     $('#dlg').innerHTML = `<h2>${L('設定', 'Settings')}</h2>
       <h3>${L('顯示', 'Display')}</h3>${sel('big', L('文字大小', 'Text size'), [[false, L('標準', 'Standard')], [true, L('大字（適合投影）', 'Large (for projecting)')]])}
-      <h3>${L('測驗', 'Quiz')}</h3>${sel('ask', L('考核名稱', 'Names tested'), [['both', L('中文及英文', 'Both')], ['zh', L('只考中文', 'Chinese only')], ['en', L('只考英文', 'English only')]])}${sel('how', L('作答方式', 'Answer by'), [['pick', L('四選一', 'Multiple choice')], ['type', L('輸入名稱', 'Typing')]])}${sel('max', L('每次溫習', 'Each review'), [10, 20, 40].map((n) => [n, `${n} ${L('題', 'questions')}`]))}
+      <h3>${L('測驗', 'Quiz')}</h3>${sel('how', L('作答方式', 'Answer by'), [['pick', L('四選一', 'Multiple choice')], ['type', L('輸入名稱', 'Typing')]])}${sel('max', L('每次溫習', 'Each review'), [10, 20, 40].map((n) => [n, `${n} ${L('題', 'questions')}`]))}<p class="note">${L('考核中文或英文名稱，可在各地圖的「學習」頁分別選擇。', 'Choose whether to test Chinese or English names on the Learn page of each map.')}</p>
       <h3>${L('發音', 'Pronunciation')}</h3>${sel('auto', L('自動讀出', 'Read aloud'), [[true, L('開啟', 'On')], [false, L('關閉', 'Off')]])}${sel('rate', L('語速', 'Speed'), [['normal', L('正常', 'Normal')], ['slow', L('慢速', 'Slow')]])}${sel('yueVoice', L('粵語', 'Cantonese'), vs('yue'))}${sel('enVoice', L('英式英語', 'British English'), vs('en'))}${sel('jaVoice', L('日語', 'Japanese'), vs('ja'))}${sel('cmnVoice', L('國語', 'Mandarin'), vs('cmn'))}
       <p class="note">${L('語音由裝置提供。如欠粵語，Windows 可於「設定 › 時間與語言 › 語音」新增「中文（香港特別行政區）」；iPhone 可於「設定 › 輔助使用 › 語音內容 › 聲音」下載。日語及國語語音的安裝方法相同，分別選「日本語」及「中文（台灣）」即可。Edge 瀏覽器內置的語音音質較佳。', 'Voices come from your device. If Cantonese is missing, on Windows add Chinese (Hong Kong SAR) under Settings › Time & language › Speech; on iPhone download it under Settings › Accessibility › Spoken Content › Voices. Add Japanese or Chinese (Taiwan) in the same way. The Edge browser has good built-in voices.')}</p>
       <h3>${L('學習紀錄', 'Learning record')}</h3><p class="note">${SRS.synced ? L('紀錄已與您的 Claude 帳戶同步，各裝置共用。', 'Your record is synced with your Claude account and shared by your devices.') : L('紀錄存於此瀏覽器。如要轉移至另一裝置，請複製下列文字，再於該裝置匯入。', 'Your record is kept in this browser. To move it to another device, copy the text below and import it there.')}</p>

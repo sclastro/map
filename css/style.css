@@ -250,6 +250,7 @@ main{--peek:80px}.bigtext main{--peek:94px}
 .ans{margin-top:10px;padding-top:8px;display:grid;grid-template-columns:minmax(0,1fr) 210px;align-items:center;gap:0 16px}.ans>*{grid-column:1/-1}.ans>strong{grid-column:1;grid-row:1}.ans>.go{grid-column:2;grid-row:1;margin:0!important}
 }
 @media(max-width:560px){[data-sheet=peek]:not(.pulling) #panel>h2{font-size:21px}[data-sheet=peek]:not(.pulling) #panel>.tabs{gap:12px}[data-sheet=peek]:not(.pulling) #panel{column-gap:10px}}
+.tests{display:flex;flex-wrap:wrap;align-items:center;gap:0 20px;margin-top:8px}.tests>span{color:var(--soft)}.tests .tick{margin-top:0}
 .tick{display:flex;align-items:center;gap:10px;min-height:44px;margin-top:8px;text-align:start}
 .tick::before{content:"";width:20px;height:20px;flex:none;border:2px solid var(--main);border-radius:4px}
 .tick[aria-pressed=true]::before{background:linear-gradient(var(--main),var(--main)) center/12px 12px no-repeat}

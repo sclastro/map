@@ -65,5 +65,14 @@ c = S.next(c, false, t0 + 2 * day); assert.deepEqual([c.b, c.w, c.d], [0, 1, t0 
 S.cards = { 'cn/r/gd#zh': { b: 1, d: 0, t: 10, n: 1, w: 0 } };
 assert(S.merge({ 'cn/r/gd#zh': { b: 3, d: 9, t: 20, n: 2, w: 0 }, 'bad': { b: 1 } }, 0)); assert.equal(S.cards['cn/r/gd#zh'].b, 3); assert(!S.cards.bad);
 assert(!S.merge({ 'cn/r/gd#zh': { b: 1, d: 0, t: 10, n: 1, w: 0 } }, 0));
-S.merge({}, 30); assert.deepEqual(S.cards, {});
+/* 每幅地圖的紀錄均須能存能讀 */
+for (const k of S.MAPS) { const z = `${k}/r/x#zh`; assert(S.merge({ [z]: { b: 1, d: 0, t: 25, n: 1, w: 0 } }, 0) && S.cards[z], k + ' 的溫習紀錄未能讀取'); }
+assert.deepEqual([...S.MAPS].sort(), Object.keys(ATLAS).sort());
+/* 考核語言按地圖選擇；東亞、日本及台灣預設只考中文。未選用的卡保留，但不列入溫習 */
+const old = { b: 1, d: 0, t: 25, n: 1, w: 0 }, L = () => ['as', 'jp', 'tw', 'eu', 'cn'].map((k) => S.langs(k).join('+')).join(' ');
+S.merge({ 'as/r/th#en': old, 'cn/r/gd#en': old }, 0);
+S.set = {}; assert.equal(L(), 'zh zh zh zh+en zh+en'); assert(S.cards['as/r/th#en']); assert.deepEqual(S.due('as', 1), ['as/r/x#zh']); assert(S.due('cn', 1).includes('cn/r/gd#en'));
+S.set = { ask: 'both', test: { as: ['zh', 'en'], cn: ['zh'] } }; assert.equal(L(), 'zh+en zh zh zh+en zh'); assert(S.due('as', 1).includes('as/r/th#en') && !S.due('cn', 1).includes('cn/r/gd#en'));
+S.set = { ask: 'zh', test: { eu: ['en'], jp: [] } }; assert.equal(L(), 'zh zh zh en zh');
+S.set = {}; S.merge({}, 30); assert.deepEqual(S.cards, {});
 console.log('全部通過', JSON.stringify(count));
