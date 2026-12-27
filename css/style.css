@@ -85,7 +85,7 @@ main{flex:1;min-height:0;display:grid;grid-template-columns:minmax(0,1fr) 410px}
 #labels .w{font-weight:900;letter-spacing:.14em}#labels .w.en{font-weight:700;letter-spacing:.14em}
 #labels .f海 text,#labels .f湖 text,#labels .f河 text{fill:light-dark(#1f5468,#9fd0e0);stroke:light-dark(#e9f3f0c0,#10161bd0);font-weight:500;font-style:italic}
 #labels .f山 text{fill:light-dark(#6a3f22,#dcb491);font-weight:700}
-#labels .f地 text{fill:light-dark(#55513a,#c5c09f);font-weight:500;letter-spacing:.22em}
+#labels .f地 text{fill:light-dark(#55513a,#c5c09f);font-weight:500;letter-spacing:.22em}#labels .f地 text.en{letter-spacing:.02em}
 #labels .on text{fill:var(--hot);font-weight:900}
 #marks .dot{fill:var(--paper);stroke:var(--ink);stroke-width:1.5}
 #marks .cap{fill:var(--ink)}
@@ -93,7 +93,7 @@ main{flex:1;min-height:0;display:grid;grid-template-columns:minmax(0,1fr) 410px}
 #marks [data-id]{cursor:pointer}
 #marks .hit{fill:transparent;stroke:none}
 #marks .ring{fill:none;stroke:var(--hot);stroke-width:3;pointer-events:none}
-#marks .tiny{fill:var(--main);stroke:var(--paper);stroke-width:1.5}
+#marks .tiny{fill:var(--main);stroke:var(--paper);stroke-width:1.5}#marks .tiny.n{fill:light-dark(#8a5a34,#dcb491)}
 @media(prefers-reduced-motion:no-preference){#marks .ring{animation:p 1.5s ease-out infinite}@keyframes p{from{r:9px;opacity:1}to{r:28px;opacity:0}}}
 
 #top{position:absolute;left:12px;top:12px;display:flex;flex-wrap:wrap;gap:8px;max-width:calc(100% - 90px);pointer-events:none}#top>*{pointer-events:auto}
