@@ -26,7 +26,7 @@ for (const k of MAPS) {
   vm.runInContext(read(`data/geo-${k}.js`).toString(), win);
   put(`data/geo-${k}.js`, `(window.GEO=window.GEO||{}).${k}=UNPACK(${JSON.stringify(walk(win.GEO[k]))});`);
   const names = new Set([...win.ATLAS[k].text.trim().split('\n').map((l) => l.slice(1).split('|')[l[0] === '@' ? 2 : 0]), ...win.ATLAS[k].features.trim().split('\n').map((l) => l.split('|')[1])]);
-  const parts = [['ATLAS', { [k]: win.ATLAS[k] }], ['EN', Object.fromEntries([k, k + 'Slices', k + 'Who'].filter((x) => win.EN[x]).map((x) => [x, win.EN[x]]))], ['MORE', win.MORE[k] ? { [k]: win.MORE[k] } : {}], ['JYUT', Object.fromEntries([...names].map((z) => [z, win.JYUT[z]]))], ['NATURE', win.NATURE && win.NATURE[k] ? { [k]: win.NATURE[k] } : {}]];
+  const parts = [['ATLAS', { [k]: win.ATLAS[k] }], ['EN', Object.fromEntries([k, k + 'Slices', k + 'Who'].filter((x) => win.EN[x]).map((x) => [x, win.EN[x]]))], ['MORE', win.MORE[k] ? { [k]: win.MORE[k] } : {}], ['JYUT', Object.fromEntries([...names].map((z) => [z, win.JYUT[z]]))], ['NATURE', Object.fromEntries(win.ATLAS[k].features.trim().split('\n').map((l) => l.split('|')[2]).flatMap((n) => [`${k}:${n}`, n]).filter((n) => win.NATURE[n]).map((n) => [n, win.NATURE[n]]))]];
   put(`data/text-${k}.js`, parts.map(([n, v]) => `window.${n}=Object.assign(window.${n}||{},${JSON.stringify(v)});`).join('\n'));
 }
 for (const f of fs.readdirSync(root + 'img')) if (/^relief-\w+\.webp$/.test(f)) put(`img/${f}`, read(`img/${f}`));

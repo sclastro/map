@@ -55,7 +55,15 @@
   const oldTxt = (i) => (i.old ? `<div class="m">${L('舊稱：', 'Formerly ')}${esc(L(i.old, i.oldEn))}</div>` : '');
   /* 面積、人口及名次，以及歷史、地理、物產、名勝四項 */
   const count = (n) => (en() ? (n >= 1e6 ? `${+(n / 1e6).toPrecision(3)} million` : n >= 1e4 ? (Math.round(n / 1e3) * 1e3).toLocaleString('en') : n.toLocaleString('en')) : n >= 1e8 ? `${(n / 1e8).toFixed(2)} 億` : n >= 1e6 ? `${Math.round(n / 1e4).toLocaleString('en')} 萬` : n >= 1e4 ? `${+(n / 1e4).toFixed(1)} 萬` : n.toLocaleString('en'));
+  /* 山川湖海的數字及說明 */
+  const natural = (f) => {
+    const num = (v) => (+v >= 1e6 ? L(`${+(v / 1e4).toFixed(0) >= 1e4 ? +(v / 1e8).toFixed(2) + ' 億' : (+(v / 1e4).toFixed(0)).toLocaleString('en') + ' 萬'}`, `${Math.round(v / 1e4) / 100} million`) : (+v).toLocaleString('en'));
+    const km = (v) => L(`約 ${num(v)} 公里`.replace(/([萬億]) /, '$1'), `about ${num(v)} km`), k2 = (v) => L(`約 ${num(v)} 平方公里`.replace(/([萬億]) /, '$1'), `about ${num(v)} km²`), m = (v) => L(`約 ${num(v)} 米`, `about ${num(v)} m`);
+    const as = { 長: [L('長度', 'Length'), km], 流域: [L('流域面積', 'Basin'), k2], 面: [L('面積', 'Area'), k2], 深: [L('最深', 'Deepest'), m], 窄: [L('最窄', 'Narrowest'), km], 寬: [L('寬度', 'Width'), km], 高: [L('高度', 'Height'), m], 頂: [L('最高點', 'Highest point'), (v) => { const p = v.split('/'), h = p.pop(), z = p.length > 2 ? [p.shift(), p.join('/')] : p; return L(`${z[0]}，${(+h).toLocaleString('en')} 米`, `${z[1]}, ${(+h).toLocaleString('en')} m`); }] };
+    return f.fig.split(';').filter(Boolean).map((t) => { const [, k, v] = t.match(/^(流域|.)(.+)$/); return [as[k][0], as[k][1](v)]; }).concat([[L('資料', 'Notes'), L(f.zh, f.en)]]).map(([t, d]) => `<dt>${t}</dt><dd>${esc(d)}</dd>`).join('');
+  };
   const detail = (r) => {
+    if (r.facts) return natural(r.facts);
     const m = r.more; if (!m) return '';
     const rank = (n) => (m.in ? L(`（${{ cn: '全國', jp: '全國', tw: '全台', eu: '歐洲', as: '本圖各國', us: '美國五十州', ca: '加拿大', au: '澳洲', ru: '俄羅斯各區', cis: '前蘇聯各國' }[m.in]}第 ${n} 位）`, ` (no. ${n}${{ cn: '', jp: '', tw: '', eu: ' in Europe', as: ' on this map', us: ' of the 50 states', ca: ' in Canada', au: ' in Australia', ru: ' of 8 in Russia', cis: ' of 14 former Soviet states' }[m.in]})`) : '');
     const rows = [[L('面積', 'Area'), L(`約 ${m.area.toLocaleString('en')} 平方公里`, `${m.area.toLocaleString('en')} km²`) + rank(m.areaN)], [L('人口', 'People'), L(`約 ${count(m.pop)}，${m.year} 年`, `about ${count(m.pop)}, ${m.year}`) + rank(m.popN)], ...L(['歷史', '地理', '物產', '名勝'], ['History', 'Land', 'Products', 'Sights']).map((t, n) => [t, L(m.zh, m.en)[n]])];
@@ -129,7 +137,7 @@
   }
   function itemView(i) {
     const ppl = i.t === 'c' ? i.region.people.filter((p) => p.place === i.zh) : [];
-    panel.innerHTML = `<h2>${esc(nm(i))}</h2>${names(i)}<p>${esc(info(i))}</p>${altTxt(i)}${oldTxt(i)}${i.t === 'c' ? `<p>${L('所屬：', 'Located in: ')}<button class="link" data-id="${i.region.id}">${esc(nm(i.region))}</button></p>` : `<p class="note">${i.year ? `${L('年份：', 'Year: ')}${i.year}${L('　', ', ')}` : ''}${L('類別：', 'Category: ')}${kn(i.kind)}</p>`}${ppl.length ? `<h3>${L('相關人物', 'People from here')}</h3><ul class="rows">${ppl.map((p) => person(p)).join('')}</ul>` : ''}
+    panel.innerHTML = `<h2>${esc(nm(i))}</h2>${names(i)}<p>${esc(info(i))}</p>${altTxt(i)}${oldTxt(i)}${i.t === 'c' ? `<p>${L('所屬：', 'Located in: ')}<button class="link" data-id="${i.region.id}">${esc(nm(i.region))}</button></p>` : `<p class="note">${i.year ? `${L('年份：', 'Year: ')}${i.year}${L('　', ', ')}` : ''}${L('類別：', 'Category: ')}${kn(i.kind)}</p>${i.facts ? `<dl>${detail(i)}</dl>` : ''}`}${ppl.length ? `<h3>${L('相關人物', 'People from here')}</h3><ul class="rows">${ppl.map((p) => person(p)).join('')}</ul>` : ''}
       ${i.t === 'f' ? `<h3>${L('其他', 'Other ')}${L(kn(i.kind), kn(i.kind).toLowerCase())}</h3><div class="grid">${M().feats.filter((f) => f.kind === i.kind && f !== i).map(chip).join('')}</div>` : `<h3>${L('同區城市', 'Other cities here')}</h3><div class="grid">${i.region.cities.filter((c) => c !== i).map(chip).join('')}</div>`}${share()}`;
   }
   /* ---------- 網址 ----------
@@ -285,7 +293,7 @@
       ${i.t === 'r' && !i.cities[0].same ? `<p>${capital(i)}${colon()}${esc(nm(i.cities[0]))} ${esc(sub(i.cities[0]))}</p>` : ''}
       ${i.t === 'c' ? `<p>${L('所屬：', 'Located in: ')}${esc(nm(i.region))}</p>` : ''}
       <div class="pn"><button class="btn" data-act="prev" ${s.i ? '' : 'disabled'}>${L('上一個', 'Previous')}</button><button class="btn go" data-act="${last ? 'quiz' : 'next'}">${last ? L('開始測驗', 'Start quiz') : L('下一個', 'Next')}</button></div>
-      ${last ? '' : `<p style="text-align:center"><button class="link" data-act="quiz">${L('略過，直接測驗', 'Skip to the quiz')}</button></p>`}${people}${i.more ? `<h3>${L('詳細資料', 'In detail')}</h3><dl>${detail(i)}</dl>` : ''}${share()}`;
+      ${last ? '' : `<p style="text-align:center"><button class="link" data-act="quiz">${L('略過，直接測驗', 'Skip to the quiz')}</button></p>`}${people}${i.more || i.facts ? `<h3>${L('詳細資料', 'In detail')}</h3><dl>${detail(i)}</dl>` : ''}${share()}`;
   }
 
   /* ---------- 測驗 ---------- */

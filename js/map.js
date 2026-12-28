@@ -102,6 +102,7 @@
       /* 每件大事所屬的時間點：取年份最接近者 */
       for (const f of M.feats) { const y = f.year.match(/\d+/g).map(Number).pop(); f.slice = M.slices.reduce((b, x, i) => (Math.abs(x.id - y) < Math.abs(M.slices[b].id - y) ? i : b), 0); f.near = (i) => (k === 'by' ? Math.abs(M.slices[i].id - y) <= 1 : i === f.slice); }
     }
+    const NT = window.NATURE || {}; for (const i of M.feats) i.facts = NT[`${k}:${i.en}`] || NT[i.en];
     for (const i of all) if (window.ALIAS[i.zh] && i.t !== 'r') i.alt = window.ALIAS[i.zh];
     for (const i of [...M.regions, ...M.cities, ...M.feats]) D.items[i.id] = i;
   };

@@ -2,7 +2,7 @@
 const assert = require('assert'), fs = require('fs'), path = require('path');
 globalThis.window = {};
 const d = path.join(__dirname, '..', 'data');
-for (const f of ['china', 'europe', 'asia', 'russia', 'northam', 'oceania', 'japan', 'taiwan', 'soviet', 'beiyang', 'europe-old', 'china-en', 'europe-en', 'asia-en', 'russia-en', 'northam-en', 'oceania-en', 'japan-en', 'taiwan-en', 'soviet-en', 'beiyang-en', 'europe-old-en', 'more', 'jyutping', 'geo-cn', 'geo-by', 'geo-eu', 'geo-eo', 'geo-as', 'geo-ru', 'geo-su', 'geo-na', 'geo-oc', 'geo-jp', 'geo-tw']) require(path.join(d, f + '.js'));
+for (const f of ['china', 'europe', 'asia', 'russia', 'northam', 'oceania', 'japan', 'taiwan', 'soviet', 'beiyang', 'europe-old', 'china-en', 'europe-en', 'asia-en', 'russia-en', 'northam-en', 'oceania-en', 'japan-en', 'taiwan-en', 'soviet-en', 'beiyang-en', 'europe-old-en', 'more', 'nature', 'alias', 'jyutping', 'geo-cn', 'geo-by', 'geo-eu', 'geo-eo', 'geo-as', 'geo-ru', 'geo-su', 'geo-na', 'geo-oc', 'geo-jp', 'geo-tw']) require(path.join(d, f + '.js'));
 const { ATLAS, GEO, JYUT, EN } = window;
 const count = {};
 for (const k of ['cn', 'by', 'eu', 'eo', 'as', 'ru', 'su', 'na', 'oc', 'jp', 'tw']) {
@@ -55,6 +55,14 @@ for (const k in MORE) {
     r.slice(4, 8).forEach((t) => assert(t.length > 5 && t.endsWith('。') && !/[,;:()](?!\d)/.test(t), k + ' ' + r[0] + ' ' + t));
     r.slice(8).forEach((t) => assert(t.length > 10 && t.endsWith('.') && !/[\u4e00-\u9fff]/.test(t), k + ' ' + r[0] + ' ' + t));
   }
+}
+/* 山川詳細資料：現代地圖每項均須有，數字格式正確，中英對應 */
+const NT = window.NATURE, used = new Set();
+for (const k in MORE) for (const l of ATLAS[k].features.trim().split('\n')) { const n = l.split('|')[2], key = NT[`${k}:${n}`] ? `${k}:${n}` : n; assert(NT[key], '欠山川資料 ' + k + ' ' + n); used.add(key); }
+for (const n in NT) {
+  const f = NT[n]; assert(used.has(n), '多餘山川資料 ' + n);
+  for (const t of f.fig.split(';').filter(Boolean)) assert(/^(長|流域|面|深|窄|寬|高)[\d.]+$|^頂[^/]+\/.+\/\d+$/.test(t), n + ' ' + t);
+  assert(f.zh.endsWith('。') && !/[,;:()](?!\d)/.test(f.zh), n); assert(f.en.endsWith('.') && !/[\u4e00-\u9fff]/.test(f.en), n);
 }
 /* 歷史地圖：每個地區在每個時間點均須有主政者，並有英文名 */
 for (const k of ['by', 'eo', 'su']) {
