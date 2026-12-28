@@ -16,7 +16,7 @@
   };
   D.SETS.eo = { fields: [FIELDS_EO, { 政: 'Rulers and politics', 軍: 'War', 教: 'Religion', 文: 'Culture', 科: 'Science and exploration' }], kinds: D.SETS.by.kinds };
   D.SETS.su = D.SETS.eo;
-  D.MAPS = ['cn', 'by', 'eu', 'eo', 'as', 'jp', 'tw', 'ru', 'su', 'sa', 'na', 'oc'];
+  D.MAPS = ['cn', 'by', 'eu', 'eo', 'as', 'jp', 'tw', 'ru', 'su', 'sa', 'me', 'na', 'oc'];
   D.MORE = { 'as/r/jp': 'jp', 'cn/r/tw': 'tw' }; // 另有專圖的地區
   D.PAST = { cn: 'by', eu: 'eo', ru: 'su' };
   D.SLICE = { by: 'slice', eo: 'sliceEo', su: 'sliceSu' }; // 各歷史地圖所選年份的設定名稱
@@ -28,6 +28,8 @@
     if (ERA[s]) return ERA[s];
     const c = s.match(/^(約?)(前?)(\d+)世紀$/);
     if (c) return `${c[1] && 'c. '}${nth(+c[3])} century${c[2] && ' BC'}`;
+    if (/在位$/.test(s)) return 'reigned ' + D.yearsEn(s.slice(0, -2));
+    if (!s.includes('–')) return s.replace(/^(約?)(前?)(\d+)$/, (_, q, p, n) => `${q && 'c. '}${n}${p && ' BC'}`);
     const [a, b] = s.split('–').map((x) => ({ c: x.includes('約') ? 'c. ' : '', bc: x.includes('前'), n: x.replace(/[約前]/g, '') }));
     if (!b.n) return `born ${a.c}${a.n}`;
     if (a.n === '?') return `died ${b.c}${b.n}${b.bc ? ' BC' : ''}`;

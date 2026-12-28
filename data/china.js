@@ -6,6 +6,8 @@
   zh: '中國', en: 'China',
   groups: ['華北', '東北', '華東', '華中', '華南', '西南', '西北'],
   groupsEn: { 華北: 'North China', 東北: 'Northeast China', 華東: 'East China', 華中: 'Central China', 華南: 'South China', 西南: 'Southwest China', 西北: 'Northwest China' },
+  /* 鄰近地區：名稱連結至其他地圖 */
+  links: [['@sa', 80.5, 26.6]],
   text: `
 @bj|110000|北京|Beijing|beɪˈdʒɪŋ|華北|京|北京市（直轄市）|元、明、清三代帝都，故宮、天壇及長城八達嶺皆在此。
 .北京|Beijing|116.40,39.90|中國首都，政治及文化中心

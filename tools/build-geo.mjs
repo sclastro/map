@@ -23,7 +23,7 @@ function load(name, url = NE + name + '.geojson') {
   return JSON.parse(fs.readFileSync(f, 'utf8'));
 }
 globalThis.window = {};
-require('../data/china.js'); require('../data/europe.js'); require('../data/beiyang.js'); require('../data/europe-old.js'); require('../data/asia.js'); require('../data/russia.js'); require('../data/soviet.js'); require('../data/northam.js'); require('../data/oceania.js'); require('../data/japan.js'); require('../data/taiwan.js'); require('../data/southasia.js');
+require('../data/china.js'); require('../data/europe.js'); require('../data/beiyang.js'); require('../data/europe-old.js'); require('../data/asia.js'); require('../data/russia.js'); require('../data/soviet.js'); require('../data/northam.js'); require('../data/oceania.js'); require('../data/japan.js'); require('../data/taiwan.js'); require('../data/southasia.js'); require('../data/mideast.js');
 const ATLAS = window.ATLAS;
 
 /* d3 以順時針為外環；逐個多邊形修正方向 */
@@ -75,6 +75,8 @@ function build(k) {
     ? { proj: geoAzimuthalEqualArea().rotate([-145, 28]).clipAngle(60), box: [[112.9, -26], [115, -34.6], [131, -11], [142.5, -10.4], [147, -43.8], [167.4, -47.4], [178.6, -37.7], [173, -34.3]], ext: [-420, -220, 1420, 1000], sm: 3 }
     : k === 'sa'
     ? { proj: geoAzimuthalEqualArea().rotate([-79, -20]).clipAngle(50), box: [[60.5, 29.5], [97.4, 28.2], [74.9, 38.5], [73.2, -0.7], [94, 6.7]], ext: [-420, -140, 1420, 1360], sm: 1.4 }
+    : k === 'me'
+    ? { proj: geoAzimuthalEqualArea().rotate([-44, -28]).clipAngle(50), box: [[25.6, 40], [63.4, 27.2], [34.9, 42.2], [54.5, 12.1], [24.7, 31.6]], ext: [-420, -140, 1420, 1100], sm: 1.4 }
     : k === 'ru' || k === 'su'
     ? { proj: geoAzimuthalEqualArea().rotate([-96, -58]).clipAngle(70), box: [[20, 54.5], [23, 48.5], [34, 44.4], [45, 38.5], [62.4, 35.2], [132, 42.4], [146, 43.4], [160, 51], [-170, 66], [180, 71], [104, 78], [60, 80.5], [95, 81.3], [28, 70]], ext: [-420, -140, 1420, 1100], sm: 4 }
     : k === 'as'
@@ -122,11 +124,11 @@ function build(k) {
     }
     const all = 'RUS UKR BLR MDA EST LVA LTU GEO ARM AZE KAZ KAB UZB TKM KGZ TJK'.split(' ');
     base = admin.filter((f) => !all.includes(f.properties.ADM0_A3));
-  } else if (['na', 'oc', 'jp', 'tw', 'sa'].includes(k)) {
+  } else if (['na', 'oc', 'jp', 'tw', 'sa', 'me'].includes(k)) {
     /* 州、省、邦、都道府縣及南北二島由 build-state-regions.py 生成，台灣縣市由 build-tw-regions.mjs 生成 */
     const own = JSON.parse(fs.readFileSync(`${root}/tools/${k}-regions.json`, 'utf8')).features;
     for (const r of R) src[r.id] = fixWind((own.find((x) => x.properties.id === r.id) || admin.find((x) => x.properties.ADM0_A3 === r.code)).geometry);
-    base = admin.filter((f) => !({ na: ['USA', 'CAN', 'MEX'], oc: ['AUS', 'NZL'], jp: ['JPN'], tw: ['TWN'], sa: ['IND', 'KAS', 'PAK', 'AFG', 'BGD', 'NPL', 'BTN', 'LKA', 'MDV'] }[k]).includes(f.properties.ADM0_A3));
+    base = admin.filter((f) => !({ na: ['USA', 'CAN', 'MEX'], oc: ['AUS', 'NZL'], jp: ['JPN'], tw: ['TWN'], sa: ['IND', 'KAS', 'PAK', 'AFG', 'BGD', 'NPL', 'BTN', 'LKA', 'MDV'], me: R.map((r) => r.code) }[k]).includes(f.properties.ADM0_A3));
   } else if (k === 'as') {
     const get = (c) => ({ type: 'GeometryCollection', geometries: admin.filter((f) => c.includes(f.properties.ADM0_A3)).map((f) => f.geometry) });
     for (const r of R) src[r.id] = fixWind(get([r.code]));
@@ -248,7 +250,7 @@ function build(k) {
   for (let j = 0; j < H; j++) for (let i = 0; i < W; i++) { const q = P.invert([x0 + (i + 0.5) * (x1 - x0) / W, y0 + (j + 0.5) * (y1 - y0) / H]) || [0, -89]; buf[(j * W + i) * 2] = q[0]; buf[(j * W + i) * 2 + 1] = q[1]; }
   fs.writeFileSync(`${RAW}inv-${k}-${W}x${H}.f32`, Buffer.from(buf.buffer));
 }
-for (const k of process.argv[2] ? process.argv[2].split(',') : ['cn', 'by', 'eu', 'eo', 'as', 'ru', 'su', 'na', 'oc', 'jp', 'tw', 'sa']) build(k);
+for (const k of process.argv[2] ? process.argv[2].split(',') : ['cn', 'by', 'eu', 'eo', 'as', 'ru', 'su', 'na', 'oc', 'jp', 'tw', 'sa', 'me']) build(k);
 
 /* 粵拼：先用個別修正，再以 to-jyutping 標註 */
 const FIX = require('./jyutping-fix.js');

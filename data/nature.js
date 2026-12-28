@@ -380,4 +380,54 @@ Khyber Pass|長53;高1070|亞歷山大、加茲尼的馬哈茂德及帖木兒的
 Wakhan Corridor|長350;窄13|十九世紀末由英、俄劃為緩衝地帶，以免兩國接壤；玄奘及馬可·波羅均曾經過，居民多為瓦罕人。|Drawn by Britain and Russia in the late 19th century as a buffer between them. Xuanzang and Marco Polo both came this way; most people are Wakhi.
 Malabar Coast|長845|古羅馬、阿拉伯、中國及葡萄牙商船先後來此，猶太及基督教社群歷史悠久；水鄉潟湖縱橫。|Ships of Rome, Arabia, China and Portugal came in turn, and Jews and Christians settled early. It is laced with lagoons.
 Coromandel Coast|長674|名稱源自「朱羅之地」；十七世紀英、荷、法、丹各國均在此設商館，2004 年海嘯重創沿岸。|The name comes from the land of the Cholas. British, Dutch, French and Danes all traded here in the 17th century; the 2004 tsunami struck it hard.
+Nile|長6650;流域3254555|白尼羅河源自東非湖區，青尼羅河源自埃塞俄比亞，於喀土穆匯合；1970 年亞斯旺高壩建成後不再泛濫。|The White Nile rises among the lakes of East Africa and the Blue Nile in Ethiopia; they meet at Khartoum. The Aswan High Dam of 1970 ended the yearly flood.
+Tigris|長1900;流域375000|源自土耳其東部，亞述古都尼尼微及阿拔斯巴格達均臨河；上游土耳其水壩令下游水量大減。|Rises in eastern Turkey. Nineveh and Abbasid Baghdad stood on its banks. Turkish dams upstream have cut its flow.
+Euphrates|長2800;流域500000|源自土耳其高原，經敘利亞入伊拉克，與底格里斯河匯成阿拉伯河；河水灌溉孕育世界最早的城市。|Rises in the Turkish highlands and crosses Syria into Iraq, joining the Tigris as the Shatt al-Arab. Its water fed the first cities.
+Shatt al-Arab|長200|伊朗稱為阿爾萬德河；主權爭議為兩伊戰爭導火線之一，兩岸昔日有全球最大的棗椰林。|Called the Arvand in Iran. A quarrel over it helped start the Iran–Iraq War, and its banks once had the world's largest palm forest.
+Jordan River|長251;流域18300|為約旦與以色列及約旦河西岸的分界，海拔低於海平面；因大量引水，下游流量僅餘昔日一成左右。|It divides Jordan from Israel and the West Bank, below sea level. So much water is taken that only about a tenth of the old flow is left.
+Kızılırmak|長1355;流域78180|古稱哈利斯河，赫梯帝國的核心在河曲之內；公元前 585 年日食令呂底亞與米底在此停戰。|The ancient Halys, whose great bend held the Hittite heartland. An eclipse in 585 BC is said to have stopped a battle here.
+Suez Canal|長193|1869 年由法國人雷賽布主持建成；約一成多世界貿易經此，免繞好望角。2021 年貨輪長賜號擱淺，堵塞六日。|Built by the Frenchman de Lesseps in 1869. Over a tenth of world trade passes through instead of rounding Africa; the Ever Given blocked it for six days in 2021.
+Dead Sea|長50;面605;深298|鹽度約為海水近十倍，人可浮於水面；水位每年下降約一米。西岸昆蘭山洞出土《死海古卷》。|Nearly ten times as salty as the ocean, so people float. It falls about a metre a year. The Dead Sea Scrolls were found in caves at Qumran.
+Sea of Galilee|長21;面166;深43|湖面約低於海平面 210 米，為世界最低的淡水湖；相傳耶穌在湖面行走，彼得在此捕魚為生。|About 210 m below sea level, the lowest freshwater lake. Jesus is said to have walked on it, and Peter fished here.
+Lake Tuz|長80;面1500;深2|夏季乾涸成白色鹽原，火烈鳥在此繁殖；土耳其語「圖茲」即鹽。|It dries to a white plain in summer, and flamingos breed here. Tuz is Turkish for salt.
+Lake Urmia|長140;面5200|面積為全盛時數字，曾為中東最大湖泊；因築壩、抽取地下水及乾旱，水量失去九成以上。|The area is that of its full extent, when it was the largest lake in the Middle East. Dams, wells and drought have taken over nine-tenths of its water.
+Lake Tharthar|面2710|1956 年建成，把底格里斯河洪水引入天然窪地，使巴格達免受昔日的水患。|Opened in 1956 to draw off floods from the Tigris into a natural hollow, saving Baghdad from the inundations of earlier years.
+Lake Nasser|長479;面5250;深130|淹沒大片努比亞土地，約十萬人遷徙；聯合國教科文組織把阿布辛貝等神廟切割，搬至高處。|It drowned much of Nubia and displaced about 100,000 people. UNESCO cut up Abu Simbel and other temples and moved them to higher ground.
+Sea of Marmara|長280;面11350;深1370|全部位於土耳其境內，因盛產大理石的馬爾馬拉島得名；北安納托利亞斷層經海底，威脅伊斯坦堡。|It lies wholly in Turkey and is named after an island of marble. A great fault runs under it and threatens Istanbul.
+Bosporus|長31;窄0.7|伊斯坦堡橫跨兩岸，有三座大橋及海底隧道；1936 年《蒙特勒公約》規定各國船隻的通行權。|Istanbul spans it with three bridges and tunnels below. The Montreux Convention of 1936 governs the passage of ships.
+Dardanelles|長61;窄1.2|古稱赫勒斯滂，特洛伊故城在其南岸入口；1915 年加里波利之戰，協約國軍隊登陸失敗。|The ancient Hellespont, with Troy by its mouth. The Allied landings at Gallipoli failed here in 1915.
+Red Sea|長2250;面438000;深3040|由兩板塊分離而成，仍在擴闊；珊瑚礁豐富。相傳摩西率以色列人由此出埃及，現為歐亞航運要道。|Formed as two plates pull apart, and still widening. Rich in coral. Moses is said to have crossed it; today it is a main route between Europe and Asia.
+Gulf of Aqaba|長180;深1850|埃及、以色列、約旦及沙地阿拉伯均臨此灣；1967 年埃及封鎖蒂朗海峽，觸發六日戰爭。|Egypt, Israel, Jordan and Saudi Arabia share it. Egypt's closing of the Straits of Tiran led to the war of 1967.
+Gulf of Suez|長314;深70|水淺而蘊藏石油，為埃及主要海上油田；西奈半島在其東岸。|Shallow and rich in oil, it holds Egypt's main offshore fields, with Sinai on its eastern shore.
+Persian Gulf|長989;面251000;深90|沿岸國家蘊藏全球近半石油；水淺而鹹，昔日以採珠聞名，1991 年海灣戰爭曾造成巨大漏油。|The states around it hold nearly half the world's oil. Shallow and salty, it was once known for pearls, and the war of 1991 caused a vast oil spill.
+Strait of Hormuz|長167;窄39|全球約五分之一石油經此運出；鄭和船隊曾到訪霍爾木茲島，1507 年葡萄牙人佔領該島。|About a fifth of the world's oil passes through. Zheng He's fleet called at Hormuz island, which the Portuguese took in 1507.
+Gulf of Oman|長560;面181000;深3694|北岸為伊朗，南岸為阿曼及阿聯酋；油輪候航之地，近年屢有襲擊事件。|Iran lies to the north, Oman and the Emirates to the south. Tankers wait here, and several have been attacked in recent years.
+Gulf of Aden|長1000;面410000|2008 年前後海盜猖獗，中國等多國派海軍護航；海底地殼仍在擴張，把阿拉伯與非洲分開。|Pirates swarmed here around 2008, and China and other navies sent escorts. Its floor is still spreading, parting Arabia from Africa.
+Bab el-Mandeb|窄26|早期人類或由此離開非洲；2023 年起胡塞武裝襲擊商船，許多船隻改繞好望角。|Early humans may have left Africa this way. Houthi attacks on ships since 2023 have sent many round the Cape instead.
+Pontic Mountains|長1000;頂卡奇卡爾山/Kaçkar Dağı/3937|北坡多雨，為全球最大榛子及土耳其茶葉產區；懸崖上有蘇梅拉修道院。|Its wet northern slopes grow most of the world's hazelnuts and all of Turkey's tea. Sumela Monastery clings to a cliff here.
+Mount Ararat|高5137|雪頂休眠火山，為亞美尼亞民族象徵，見於其國徽，惟山體在土耳其境內。|A snow-capped dormant volcano. It is the national symbol of Armenia and on its arms, though it stands in Turkey.
+Zagros Mountains|長1600;頂德納山/Dena/4409|人類最早馴養山羊之地；山麓油田豐富，1908 年中東首次在馬斯吉德蘇萊曼開採出石油。|Goats were first tamed here. Oil lies along its foothills, and the first in the Middle East was struck at Masjed Soleyman in 1908.
+Alborz|長900;頂達馬萬德峰/Damavand/5609|達馬萬德峰為亞洲最高火山，波斯神話中惡王扎哈克被縛於此；北坡有古老闊葉林，為世界遺產。|Damavand is Asia's highest volcano, where the tyrant Zahhak lies chained in Persian myth. The forests of its northern slope are World Heritage.
+Hejaz Mountains|高2100|山間有麥加及麥地那；1908 年鄂圖曼建成漢志鐵路，由大馬士革通往麥地那，後遭勞倫斯率眾破壞。|Mecca and Medina lie among its hills. The Ottoman railway of 1908 from Damascus to Medina was raided by Lawrence of Arabia.
+Asir Mountains|頂索達山/Jabal Sawda/3000|山坡梯田種植大麥及咖啡，村落建有彩繪石屋，刺柏林中有狒狒出沒。|Barley and coffee grow on terraces, houses are brightly painted, and baboons live in the juniper woods.
+Hajar Mountains|長700;頂沙姆斯山/Jebel Shams/3018|有世上保存最佳的海洋地殼岩石；山中以千年灌溉渠引水，種植玫瑰、石榴及椰棗。|It has some of the best exposed ocean crust on Earth. Ancient channels water roses, pomegranates and dates.
+Mount Lebanon|長160;頂庫奈特薩瓦達峰/Qurnat as Sawda'/3088|古埃及及所羅門均由此取雪松建船建殿；馬龍派基督徒及德魯茲人長期在山中避居。|Egypt and Solomon took its cedars for ships and temples. Maronite Christians and Druze long found refuge here.
+Mount Sinai|高2285|山下的聖凱瑟琳修道院建於六世紀，為世界最古老而仍有人修行的修道院之一，藏有珍貴古抄本。|Saint Catherine's Monastery at its foot, built in the 6th century, is among the oldest still in use and holds precious manuscripts.
+Arabian Peninsula|面3237500|大部分為沙漠，古希臘人稱南部為「幸福的阿拉伯」；石油及天然氣於二十世紀徹底改變當地社會。|Mostly desert, though the Greeks called the south Arabia Felix. Oil and gas transformed it in the twentieth century.
+Rub' al Khali|面650000|沙丘可高達 250 米；加瓦爾等巨型油田在北緣，英國探險家塞西格於 1940 年代兩度橫越。|Dunes reach 250 m. Giant oilfields such as Ghawar lie by its northern edge. The explorer Thesiger crossed it twice in the 1940s.
+An Nafud|面103600|以紅沙及驟起狂風聞名；附近朱巴岩畫約有一萬年歷史，為世界遺產。勞倫斯曾率軍橫越，奇襲亞喀巴。|Known for red sand and sudden winds. The rock art of Jubbah, some 10,000 years old, is World Heritage. Lawrence's force skirted it to surprise Aqaba.
+Syrian Desert|面500000|多為礫石平原，古代商隊經帕爾米拉往來；貝都因人在此游牧，南緣有黑色熔岩荒原。|Mostly gravel plain, crossed by caravans by way of Palmyra. Bedouin herd here, and black lava fields lie to the south.
+Mesopotamia|面310000|蘇美爾、阿卡德、巴比倫及亞述相繼興起，創出楔形文字、輪子、六十進制及法典；名稱為希臘語「河間之地」。|Sumer, Akkad, Babylon and Assyria rose in turn and gave the world cuneiform, the wheel, counting in sixties and law codes. The name is Greek.
+Iranian Plateau|面3700000|古波斯帝國的基地，瑣羅亞斯德教由此傳播；居民自古修築坎兒井，引地下水灌溉。|Heartland of the Persian empires and of Zoroastrianism. Its people long dug qanats, tunnels that bring underground water to the fields.
+Dasht-e Kavir|長800;面77600|地表為鹽殼，下有泥沼，極為危險；乾旱少人，邊緣保護區有亞洲獵豹。|Its salt crust hides mud beneath and is dangerous to cross. Asiatic cheetahs survive in reserves on its edge.
+Dasht-e Lut|面51800|風蝕地形「雅丹」高逾百米，沙丘高近 480 米，2016 年列入世界自然遺產。|Wind has carved ridges over 100 m high, and its dunes reach some 480 m. It has been World Heritage since 2016.
+Sinai Peninsula|面61000;頂凱瑟琳山/Mount Catherine/2629|1967 年遭以色列佔領，1982 年按和約全部交還埃及；南端為潛水勝地，北部為沙漠。|Taken by Israel in 1967 and returned in full by 1982 under their peace treaty. The south is a diving resort and the north is desert.
+Nile Delta|長160;面24000|河道在開羅以北分為兩支，盛產棉花、稻米及柑橘；海平面上升及泥沙減少令海岸侵蝕加劇。|The river splits in two north of Cairo. It grows cotton, rice and citrus fruit, but rising seas and a lack of silt are eating away the coast.
+Western Desert|面680650|佔埃及三分之二國土，有錫瓦、巴哈利亞等綠洲及白沙漠奇岩；1942 年阿拉曼戰役在其北緣。|Two-thirds of Egypt, with oases such as Siwa and Bahariya and the chalk shapes of the White Desert. El Alamein was fought on its northern edge in 1942.
+Eastern Desert|面223000|古埃及人在此開採黃金、紫水晶及斑岩；隱修士聖安東尼的修道院為基督教最古老修院之一。|Ancient Egyptians mined gold, amethyst and porphyry here. The monastery of Saint Anthony is one of the oldest in Christendom.
+Negev|面13000|納巴泰人香料之路經此，有阿夫達特等古城；以色列在此發展滴灌農業。|The Nabataean incense route crossed it past towns such as Avdat. Israel developed drip irrigation here.
+Golan Heights|面1800|1981 年以色列單方面將其納入本國法律管轄，聯合國安理會宣布無效；俯瞰加利利湖，盛產蘋果及葡萄酒。|Israel applied its own law here in 1981, which the UN Security Council declared void. It overlooks the Sea of Galilee and grows apples and wine.
+Hadhramaut|長640|古代乳香之路經此；居民善於航海經商，許多東南亞阿拉伯裔的祖籍在此。|The incense road ran through it. Its people were seafaring traders, and many Arabs of South-East Asia trace their roots here.
+Socotra|長132;面3796;頂哈傑希爾山/Haggeher Mountains/1503|孤懸海上數百萬年，三分之一以上植物為特有種，稱「印度洋的加拉帕戈斯」，2008 年列入世界遺產。|Cut off for millions of years, over a third of its plants grow nowhere else. It became a World Heritage site in 2008.
+Musandam Peninsula|面1800;頂哈里姆山/Jebel Harim/2087|海岸曲折陡峭，有「阿拉伯的挪威」之稱；與阿曼本土為阿聯酋所隔。|Its steep drowned valleys earn it the name Norway of Arabia. The Emirates separate it from the rest of Oman.
 `.trim().split('\n').flatMap((l) => { const [k, fig, zh, en] = l.split('|'); return k.split(';').map((n) => [n, { fig, zh, en }]); }));

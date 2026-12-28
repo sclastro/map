@@ -3,6 +3,8 @@
   zh: '歐洲', en: 'Europe',
   groups: ['北歐', '波羅的海', '西歐', '中歐', '南歐', '巴爾幹', '東歐', '歐亞交界'],
   groupsEn: { 北歐: 'Nordic countries', 波羅的海: 'Baltic states', 西歐: 'Western Europe', 中歐: 'Central Europe', 南歐: 'Southern Europe', 巴爾幹: 'The Balkans', 東歐: 'Eastern Europe', 歐亞交界: 'Between Europe and Asia' },
+  /* 鄰近地區：名稱連結至其他地圖 */
+  links: [['@me', 43, 34.2]],
   text: `
 @is|ISL|冰島|Iceland|ˈaɪslənd|北歐||冰島共和國|火山與冰川之國，930 年創立的議會為世界最古老議會之一。
 .雷克雅未克|Reykjavik|-21.94,64.15|首都，世界最北的主權國家首都|ˈreɪkjəvɪk
