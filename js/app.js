@@ -188,14 +188,15 @@
   /* ---------- 返回 ----------
      每次轉頁都寫入瀏覽器的瀏覽紀錄，頁內「返回」、瀏覽器返回鍵及手機返回手勢因此一致；
      返回時還原原先的列表、分頁及捲動位置 */
-  const snap = () => ({ map: set.map, mode: st.mode, id: st.sel ? st.sel.id : '', group: st.group || '', ses: !!st.ses, set: st.ses && st.ses.unit ? st.ses.unit.id : '', kind: st.kind, field: st.field, tab: set[isOld() ? 'tabBy' : 'tab'], top: panel.scrollTop });
+  const snap = () => ({ map: set.map, mode: st.mode, id: st.sel ? st.sel.id : '', group: st.group || '', ses: !!st.ses, set: st.ses && st.ses.unit ? st.ses.unit.id : '', kind: st.kind, field: st.field, tab: set[isOld() ? 'tabBy' : 'tab'], top: panel.scrollTop, url: url() });
   const spot = (s) => [s.map, s.mode, s.id, s.group, s.ses].join('|');
   let entry = { cur: null, prev: null }, logs = true;
-  const log = (how) => { try { history[how + 'State'](entry, '', url()); } catch (e) { try { history[how + 'State'](entry, ''); } catch (x) { logs = false; } } };
+  const log = (how) => { try { history[how + 'State'](entry, '', entry.cur.url); } catch (e) { try { history[how + 'State'](entry, ''); } catch (x) { logs = false; } } };
+  const relog = () => { entry.cur = snap(); log('replace'); };
   /* 於轉頁後呼叫：h 為轉頁前的 snap()，swap 表示取代現頁而不另記一頁 */
   function mark(h, swap) {
     const now = snap();
-    if (spot(h) === spot(now)) return void (h.kind !== now.kind && log('replace'));
+    if (spot(h) === spot(now)) return void (h.kind !== now.kind && relog());
     if (swap || (h.ses && now.ses)) { entry = { cur: now, prev: entry.prev }; log('replace'); }
     else { entry = { cur: h, prev: entry.prev }; log('replace'); entry = { cur: now, prev: h }; log('push'); }
     backBar();
@@ -203,6 +204,7 @@
   async function restore(e) {
     const s = e.cur; entry = e;
     if (s.map !== set.map) await useMap(s.map);
+    const y = s.url && (parse(s.url) || {}).year, n = y && isOld() ? M().slices.findIndex((x) => x.id === y) : -1; if (n >= 0) { set[sk()] = n; MAP.config(set); }
     st.ses = null; st.mode = s.mode; st.kind = s.kind; st.sel = s.id ? DATA.items[s.id] : null; st.group = s.group || null; st.field = s.field;
     if (s.mode === 'browse' && !s.id && !s.group) { set[isOld() ? 'tabBy' : 'tab'] = s.tab; SRS.store(); }
     render(); panel.scrollTop = s.top;
@@ -399,7 +401,7 @@
     if (d.map) menu(false);
     if (d.id) { closeHits(); return select(DATA.items[d.id], { swap: 'swap' in d }); }
     if (d.era) { if (d.era === set.map) return; const h = snap(); await useMap(d.era); if (st.ses || st.mode !== 'browse') st.ses = null; st.sel = st.group = null; st.field = ''; render(); MAP.refit(); panel.scrollTop = 0; mark(h); return; }
-    if (d.slice) { set[sk()] = +d.slice; SRS.store(); MAP.config(set); const y = panel.scrollTop; render(); panel.scrollTop = y; return log('replace'); }
+    if (d.slice) { set[sk()] = +d.slice; SRS.store(); MAP.config(set); const y = panel.scrollTop; render(); panel.scrollTop = y; return relog(); }
     if (d.map) { if (d.map === (DATA.NOW[set.map] || set.map) && st.mode === 'browse') return select(null); const h = snap(); await useMap(d.map); st.sel = st.group = st.ses = null; st.field = ''; render(); MAP.refit(); mark(h); return MAP.home(); }
     if (d.mode) return go(d.mode);
     if (d.who) { // 學習卡：展開或收起人物事跡
@@ -414,7 +416,7 @@
     if (d.group) return select(null, { group: d.group });
     if (d.home) { if (d.home !== '1') set[isOld() ? 'tabBy' : 'tab'] = d.home; return select(null); }
     if (d.tab) { set[isOld() ? 'tabBy' : 'tab'] = d.tab; SRS.store(); return render(); }
-    if (d.kind) { st.kind = d.kind; render(); return log('replace'); }
+    if (d.kind) { st.kind = d.kind; render(); return relog(); }
     if (d.field !== undefined) { st.field = d.field; const y = panel.scrollTop; render(); panel.scrollTop = y; return; }
     if (d.unit) return openUnit(d.unit);
     if (d.opt) { const s = st.ses, o = s.opts[+d.opt]; return answer(o === s.item, { pick: +d.opt }); }
