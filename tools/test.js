@@ -46,7 +46,7 @@ for (const k of ['cn', 'by', 'eu', 'eo', 'as', 'ru', 'su', 'na', 'oc', 'jp', 'tw
 assert.equal(count.tw.區域, 22); assert.equal(count.jp.區域, 47); assert.equal(count.cn.區域, 34); assert.equal(count.eu.區域, 50);
 /* 詳細資料：每區一行，中英各四項，中文用全形標點 */
 const { MORE } = window;
-assert.deepEqual(Object.keys(MORE).sort(), ['cn', 'eu', 'jp', 'tw']);
+assert.deepEqual(Object.keys(MORE).sort(), ['as', 'cn', 'eu', 'jp', 'na', 'oc', 'ru', 'tw']);
 for (const k in MORE) {
   const rows = MORE[k].trim().split('\n').map((l) => l.split('|'));
   assert.deepEqual(rows.map((r) => r[0]).sort(), Object.keys(GEO[k].regions).sort());

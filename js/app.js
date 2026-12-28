@@ -56,7 +56,7 @@
   const count = (n) => (en() ? (n >= 1e6 ? `${+(n / 1e6).toPrecision(3)} million` : n >= 1e4 ? (Math.round(n / 1e3) * 1e3).toLocaleString('en') : n.toLocaleString('en')) : n >= 1e8 ? `${(n / 1e8).toFixed(2)} 億` : n >= 1e6 ? `${Math.round(n / 1e4).toLocaleString('en')} 萬` : n >= 1e4 ? `${+(n / 1e4).toFixed(1)} 萬` : n.toLocaleString('en'));
   const detail = (r) => {
     const m = r.more; if (!m) return '';
-    const rank = (n) => L(`（第 ${n} 位）`, ` (no. ${n})`);
+    const rank = (n) => (m.in ? L(`（${{ cn: '全國', jp: '全國', tw: '全台', eu: '歐洲', as: '本圖各國', us: '美國五十州', ca: '加拿大', au: '澳洲', ru: '俄羅斯各區', cis: '前蘇聯各國' }[m.in]}第 ${n} 位）`, ` (no. ${n}${{ cn: '', jp: '', tw: '', eu: ' in Europe', as: ' on this map', us: ' of the 50 states', ca: ' in Canada', au: ' in Australia', ru: ' of 8 in Russia', cis: ' of 14 former Soviet states' }[m.in]})`) : '');
     const rows = [[L('面積', 'Area'), L(`約 ${m.area.toLocaleString('en')} 平方公里`, `${m.area.toLocaleString('en')} km²`) + rank(m.areaN)], [L('人口', 'People'), L(`約 ${count(m.pop)}，${m.year} 年`, `about ${count(m.pop)}, ${m.year}`) + rank(m.popN)], ...L(['歷史', '地理', '物產', '名勝'], ['History', 'Land', 'Products', 'Sights']).map((t, n) => [t, L(m.zh, m.en)[n]])];
     return rows.map((f) => `<dt>${f[0]}</dt><dd>${esc(f[1])}</dd>`).join('');
   };

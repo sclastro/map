@@ -73,7 +73,9 @@
     }
     if (window.MORE[k]) { // 詳細資料：面積、人口、歷史、地理、物產、名勝
       for (const l of window.MORE[k].trim().split('\n')) { const p = l.split('|'), x = M.regions.find((q) => q.key === p[0]); x.more = { area: +p[1], pop: +p[2], year: p[3], zh: p.slice(4, 8), en: p.slice(8, 12) }; }
-      for (const f of ['area', 'pop']) [...M.regions].sort((a, b) => b.more[f] - a.more[f]).forEach((r, n) => (r.more[f + 'N'] = n + 1));
+      /* 名次只與同類比較：美國五十州、加拿大各省、俄羅斯各區等分別排列；首都特區、墨西哥及新西蘭兩島不排 */
+      const who = (r) => (k === 'na' ? (/^(dc|mx)$/.test(r.key) ? '' : r.group === '加拿大' ? 'ca' : 'us') : k === 'oc' ? (r.group === '新西蘭' ? '' : 'au') : k === 'ru' ? (r.group.startsWith('俄') ? 'ru' : 'cis') : k);
+      for (const f of ['area', 'pop']) { const n = {}; for (const r of [...M.regions].sort((a, b) => b.more[f] - a.more[f])) { const w = (r.more.in = who(r)); r.more[f + 'N'] = n[w] = (n[w] || 0) + 1; } }
     }
     M.people.sort((a, b) => a.y - b.y);
     const all = [...M.regions, ...M.cities, ...M.feats, ...M.people];
