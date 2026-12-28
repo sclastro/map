@@ -9,4 +9,6 @@ module.exports = {
   庫楚姆汗: 'fu3 co2 mou5 hon4', 阿布賚汗: 'aa3 bou3 loi6 hon4', 朱奈德汗: 'zyu1 noi6 dak1 hon4', '阿梅特汗·蘇爾坦': 'aa3 mui4 dak6 hon4 sou1 ji5 taan2', 薩彥嶺: 'saat3 jin6 ling5', 外興安嶺: 'ngoi6 hing1 on1 ling5',
   滁州: 'ceoi4 zau1', 葫蘆島: 'wu4 lou4 dou2',
   牛頓: 'ngau4 deon6', 秦嶺: 'ceon4 ling5', 南嶺: 'naam4 ling5', 大興安嶺: 'daai6 hing1 on1 ling5',
+  /* 南亞 */
+  普利色毗羅闍三世: 'pou2 lei6 sik1 pei4 lo4 se4 saam1 sai3', 羅闍羅闍一世: 'lo4 se4 lo4 se4 jat1 sai3', 大吉嶺: 'daai6 gat1 ling5',
 };

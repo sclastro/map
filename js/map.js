@@ -16,7 +16,7 @@
   };
   D.SETS.eo = { fields: [FIELDS_EO, { 政: 'Rulers and politics', 軍: 'War', 教: 'Religion', 文: 'Culture', 科: 'Science and exploration' }], kinds: D.SETS.by.kinds };
   D.SETS.su = D.SETS.eo;
-  D.MAPS = ['cn', 'by', 'eu', 'eo', 'as', 'jp', 'tw', 'ru', 'su', 'na', 'oc'];
+  D.MAPS = ['cn', 'by', 'eu', 'eo', 'as', 'jp', 'tw', 'ru', 'su', 'sa', 'na', 'oc'];
   D.MORE = { 'as/r/jp': 'jp', 'cn/r/tw': 'tw' }; // 另有專圖的地區
   D.PAST = { cn: 'by', eu: 'eo', ru: 'su' };
   D.SLICE = { by: 'slice', eo: 'sliceEo', su: 'sliceSu' }; // 各歷史地圖所選年份的設定名稱
@@ -36,7 +36,7 @@
     return `${a.c}${a.n}–${b.c}${b.n}${b.bc ? ' BC' : ''}`;
   };
   /* 各地圖的文字資料分檔載入。未載入前只有名稱；載入後由 D.add 解析，D[k].ok 為真 */
-  const NAMES = { cn: ['中國', 'China'], by: ['北洋時期', 'Warlord Era China'], eu: ['歐洲', 'Europe'], eo: ['歷史上的歐洲', 'Historical Europe'], as: ['東亞及東南亞', 'East and Southeast Asia'], jp: ['日本', 'Japan'], tw: ['台灣', 'Taiwan'], ru: ['俄羅斯及前蘇聯各國', 'Russia and the Former Soviet States'], su: ['蘇聯', 'The Soviet Union'], na: ['北美洲', 'North America'], oc: ['澳洲及新西蘭', 'Australia and New Zealand'] };
+  const NAMES = { cn: ['中國', 'China'], by: ['北洋時期', 'Warlord Era China'], eu: ['歐洲', 'Europe'], eo: ['歷史上的歐洲', 'Historical Europe'], as: ['東亞及東南亞', 'East and Southeast Asia'], sa: ['南亞', 'South Asia'], me: ['中東', 'The Middle East'], jp: ['日本', 'Japan'], tw: ['台灣', 'Taiwan'], ru: ['俄羅斯及前蘇聯各國', 'Russia and the Former Soviet States'], su: ['蘇聯', 'The Soviet Union'], na: ['北美洲', 'North America'], oc: ['澳洲及新西蘭', 'Australia and New Zealand'] };
   for (const k of D.MAPS) { D[k] = { k, zh: NAMES[k][0], en: NAMES[k][1] }; if (!D.NOW[k]) D.items['@' + k] = { t: 'm', map: k, id: '@' + k, zh: D[k].zh, en: D[k].en }; }
   D.need = (k) => LOAD(`data/text-${k}.js`, () => window.ATLAS && window.ATLAS[k] && window.EN && window.EN[k], (n) => onSlow(n)).then(() => D.add(k));
   D.all = () => Promise.all(D.MAPS.map(D.need));
@@ -81,7 +81,7 @@
     if (window.MORE && window.MORE[k]) { // 詳細資料：面積、人口、歷史、地理、物產、名勝
       for (const l of window.MORE[k].trim().split('\n')) { const p = l.split('|'), x = M.regions.find((q) => q.key === p[0]); x.more = { area: +p[1], pop: +p[2], year: p[3], zh: p.slice(4, 8), en: p.slice(8, 12) }; }
       /* 名次只與同類比較：美國五十州、加拿大各省、俄羅斯各區等分別排列；首都特區、墨西哥及新西蘭兩島不排 */
-      const who = (r) => (k === 'na' ? (/^(dc|mx)$/.test(r.key) ? '' : r.group === '加拿大' ? 'ca' : 'us') : k === 'oc' ? (r.group === '新西蘭' ? '' : 'au') : k === 'ru' ? (r.group.startsWith('俄') ? 'ru' : 'cis') : k);
+      const who = (r) => (k === 'na' ? (/^(dc|mx)$/.test(r.key) ? '' : r.group === '加拿大' ? 'ca' : 'us') : k === 'oc' ? (r.group === '新西蘭' ? '' : 'au') : k === 'ru' ? (r.group.startsWith('俄') ? 'ru' : 'cis') : k === 'sa' ? (r.group.startsWith('印度') ? 'in' : '') : k);
       for (const f of ['area', 'pop']) { const n = {}; for (const r of [...M.regions].sort((a, b) => b.more[f] - a.more[f])) { const w = (r.more.in = who(r)); r.more[f + 'N'] = n[w] = (n[w] || 0) + 1; } }
     }
     M.people.sort((a, b) => a.y - b.y);
