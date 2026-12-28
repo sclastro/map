@@ -11,7 +11,7 @@ for (const k of ['cn', 'by', 'eu', 'eo', 'as', 'ru', 'su', 'na', 'oc', 'jp', 'tw
   for (const l of ATLAS[k].text.trim().split('\n')) {
     const p = l.slice(1).split('|');
     if (l[0] === '@') { r = p[0]; n.區域++; assert.equal(p.length, 9, l); assert(ATLAS[k].groups.includes(p[5]), l); assert(GEO[k].regions[r].d.length > 20, l); assert(JYUT[p[2]], l); assert(!ids.has(r)); ids.add(r); }
-    else if (l[0] === '.') { n.城市++; if (k === 'cn' && p[4]) { n.進階 = (n.進階 || 0) + 1; assert.equal(p.pop(), '+', l); } assert.equal(p.length, /eu|as|ru|na|oc|jp|tw/.test(k) ? 5 : 4, l); assert(GEO[k].cities[`${r}:${p[1]}`], l); assert(JYUT[p[0]], l); }
+    else if (l[0] === '.') { n.城市++; if (p[p.length - 1] === '+') { n.進階 = (n.進階 || 0) + 1; assert.equal(p.pop(), '+', l); } assert.equal(p.length, /eu|as|ru|na|oc|jp|tw/.test(k) ? 5 : 4, l); assert(GEO[k].cities[`${r}:${p[1]}`], l); assert(JYUT[p[0]], l); }
     else if (l[0] === '*') { n.人物++; assert.equal(p.length, 6, l); assert(({ by: '軍政革', eo: '政軍教文科', su: '政軍教文科' }[k] || '政文科').includes(p[3]), l); assert(JYUT[p[0]], l); }
     else assert.fail(l);
   }

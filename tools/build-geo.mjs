@@ -28,7 +28,15 @@ const ATLAS = window.ATLAS;
 
 /* d3 以順時針為外環；逐個多邊形修正方向 */
 const polys = (g) => (!g ? [] : g.type === 'Polygon' ? [g.coordinates] : g.type === 'MultiPolygon' ? g.coordinates : g.type === 'GeometryCollection' ? g.geometries.flatMap(polys) : []);
-const fixWind = (g) => ({ type: 'MultiPolygon', coordinates: polys(g).filter((p) => p[0].length > 3).map((p) => p.map((ring, i) => {
+/* 沿緯線劃定的長邊界（如北緯 49 度、60 度）只有兩端有點，d3 會以大圓線連接而偏離緯線，故每 0.5 度補一點。
+   兩側均由西向東計算，令相鄰地區的共同邊界完全一致 */
+const dense = (ring) => ring.flatMap((a, i) => {
+  const b = ring[i + 1]; if (!b) return [a];
+  const n = Math.ceil(Math.abs(b[0] - a[0]) / 0.5); if (n < 2 || n > 200 || Math.abs(a[1]) > 89 || Math.abs(b[1]) > 89) return [a];
+  const [w, e] = a[0] < b[0] ? [a, b] : [b, a], mid = Array.from({ length: n - 1 }, (_, j) => { const t = (j + 1) / n; return [w[0] + (e[0] - w[0]) * t, w[1] + (e[1] - w[1]) * t]; });
+  return [a, ...(w === a ? mid : mid.reverse())];
+});
+const fixWind = (g) => ({ type: 'MultiPolygon', coordinates: polys(g).filter((p) => p[0].length > 3).map((p) => p.map(dense).map((ring, i) => {
   const big = geoArea({ type: 'Polygon', coordinates: [ring] }) > 2 * Math.PI;
   return big === (i === 0) ? ring.slice().reverse() : ring;
 })) });

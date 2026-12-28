@@ -14,6 +14,11 @@
 .Largest city of Kyushu, close to the Korean Peninsula
 .Window to the outside world during Japan's isolation, and target of the second atomic bomb in 1945
 .Capital of Okinawa, with Shuri Castle of the Ryukyu Kingdom
+.Prefectural capital and port at the mouth of the Shinano, one of the five treaty ports of 1858
+.Prefectural capital and castle town of the Maeda, with the garden of Kenroku-en
+.Prefectural capital, once Sunpu, where Tokugawa Ieyasu spent his last years
+.Prefectural capital, with one of the great castles of Japan and the bear Kumamon
+.Prefectural capital and castle town of Satsuma, facing the volcano Sakurajima
 *Asuka|Issued the Seventeen-Article Constitution, sent envoys to Sui China and promoted Buddhism
 *|Author of The Tale of Genji, one of the world's earliest novels
 *Owari|Warlord who ended the Muromachi shogunate and began the unification of Japan
@@ -37,6 +42,13 @@
 .Scene of the pro-democracy uprising of 1980
 .Capital of Silla for nearly a thousand years, with Bulguksa and Seokguram
 .Main city of Jeju Island, below Hallasan, South Korea's highest peak
+.Base of Hyundai's cars and ships
+.Site of Hwaseong Fortress and home of Samsung Electronics
+.Capital of South Gyeongsang, a city of machinery
+.Known for its old houses and bibimbap
+.Where the Jikji was printed with metal type
+.Capital of Gangwon, known for spicy grilled chicken
+.East-coast city, host of the 2018 Olympic ice events
 *|First queen of Silla, who built the Cheomseongdae observatory
 *|Created the Korean alphabet, now called Hangul
 *|Royal physician who compiled the Dongui Bogam
@@ -52,6 +64,9 @@
 .Northeastern port and steel centre
 .East coast port opened to trade in 1880
 .Border town facing Dandong across the Yalu
+.Port of Pyongyang, with the West Sea Barrage
+.Capital of North Hwanghae
+.Border city on the upper Yalu, facing Changbai in China
 *|Moved the capital of Goguryeo to Pyongyang in 427, at the height of its power
 *|Founded the Goryeo dynasty and reunified the peninsula
 *Yonghung|Founded the Joseon dynasty in 1392 and moved the capital to what is now Seoul
@@ -64,6 +79,8 @@
 .Northern industrial city on the railway to Russia
 .Site of the old capital of the Mongol Empire, by Erdene Zuu Monastery
 .Main city of the east
+.Western city of many peoples
+.Capital of South Gobi
 *Khentii|United the Mongol tribes in 1206 and founded the Mongol Empire
 *|Built Karakorum as the capital, conquered the Jin and sent armies into Europe
 *|First Jebtsundamba Khutuktu, a master sculptor who devised the Soyombo script
@@ -80,6 +97,14 @@
 .Largest city of the Mekong Delta, known for floating markets
 .Hill resort in the Central Highlands, laid out under French rule
 .Where the French were defeated in 1954, ending colonial rule in the north
+.Beach resort with Cham towers
+.Old town, an international port in the 16th and 17th centuries
+.South-central port near an old Cham capital
+.Capital of Nghe An, near Ho Chi Minh's home
+.Industrial city north-east of Ho Chi Minh City
+.Seaside city and base for offshore oil
+.Centre for visiting Ha Long Bay
+.Northern hill town known for rice terraces
 *|Led a revolt against Han rule with her sister Trung Nhi
 *Bac Ninh|Founded the Ly dynasty and moved the capital to Thang Long in 1010
 *Nam Dinh|Resisted three Mongol invasions and won the Battle of Bach Dang in 1288
@@ -93,6 +118,8 @@
 .Old royal capital full of monasteries, a World Heritage Site
 .Southern city facing Thailand across the Mekong
 .Gateway to the south, near the temple of Wat Phou
+.Mekong city among limestone caves
+.Tourist town amid limestone peaks
 *|Founded the kingdom of Lan Xang in 1353 and promoted Theravada Buddhism
 *|Moved the capital to Vientiane in 1560 and built Pha That Luang
 *|King in the golden age of Lan Xang
@@ -105,6 +132,8 @@
 .Gateway to the temples of Angkor
 .Centre of the northwestern rice lands
 .Main deep-water port, also called Kampong Som
+.City on the Mekong
+.Known for pepper and sea salt
 *|Declared himself universal king in 802, beginning the Angkor period
 *|Built Angkor Wat
 *|Built Angkor Thom and the Bayon, and founded many hospitals
@@ -119,6 +148,12 @@
 .Also called Korat, the gateway to the northeast
 .Resort island on the Andaman Sea, once rich from tin
 .Commercial centre of the south, near Malaysia
+.Beach resort
+.Old northern city known for its white temple
+.University city of the north-east
+.Near the prehistoric site of Ban Chiang
+.Seaside resort of the royal family
+.Gateway to Ko Samui
 *|King at the height of Sukhothai, traditionally credited with the Thai script
 *Phitsanulok|Freed Siam from Burmese control
 *|King of Chinese descent who drove out the Burmese and founded the Thonburi kingdom
@@ -132,6 +167,10 @@
 .Last royal capital and cultural centre of the north
 .Capital from the eleventh to thirteenth centuries, with over two thousand temples
 .Port at the mouth of the Salween, first capital of British Burma
+.Old Mon capital with a huge reclining Buddha
+.Port in the Irrawaddy delta
+.Capital of Shan State, near Inle Lake
+.Capital and port of Rakhine State
 *|Founded the Pagan Empire and promoted Theravada Buddhism
 *Taungoo|Built one of the largest empires in the history of Southeast Asia
 *Shwebo|Founded the Konbaung dynasty and reunified Burma
@@ -147,6 +186,13 @@
 .Across the strait from Singapore
 .Capital of Sarawak, once ruled by the Brooke family
 .Capital of Sabah, near Mount Kinabalu
+.Largest east-coast city, capital of Pahang
+.Capital of Kelantan, a centre of Malay culture
+.Capital of Terengganu
+.Former capital of North Borneo, near an orang-utan centre
+.Oil city near the Mulu caves
+.River port settled by people from Fuzhou
+.Former tin centre with lake gardens
 *|Founded the Malacca Sultanate around 1400
 *|Born in Huizhou, Guangdong, the Chinese Kapitan who developed Kuala Lumpur
 *|Fought the plague in northeast China in 1910 and promoted face masks
@@ -180,6 +226,22 @@
 .Capital of Bali, with a strong Hindu culture
 .Largest city of Sulawesi and an old spice-trade port
 .Capital of Papua Province, near the border with Papua New Guinea
+.Site of a palace and botanic garden, and the 1994 APEC meeting
+.Centre of Javanese court culture
+.Highland city of East Java, known for apples
+.Port on Java's south coast with an oil refinery
+.Southern Sumatran city near the ferry to Java
+.Capital of West Sumatra, known for Minangkabau food
+.Centre of Sumatran oil and palm oil
+.Capital of Aceh, devastated by the 2004 tsunami
+.City on the equator with many Chinese residents
+.River city of southern Borneo with a floating market
+.Capital of East Kalimantan, near the new capital Nusantara
+.Oil port
+.Port at the northern tip of Sulawesi, known for diving
+.Capital of Central Sulawesi, struck by the 2018 earthquake
+.Capital of Maluku, once a centre of the spice trade
+.Capital of West Timor
 *Trowulan|Prime minister of Majapahit who vowed to unite the archipelago
 *|Led the Java War against the Dutch, 1825 to 1830
 *|Painter who pioneered modern Indonesian art
@@ -196,6 +258,14 @@
 .Port at the western end of Mindanao
 .Hill city of northern Luzon, called the Summer Capital
 .Spanish colonial town, a World Heritage Site
+.Port on Panay, known for its Dinagyang festival
+.Sugar centre of Negros, the City of Smiles
+.Port on Mindanao's north coast
+.The tuna capital
+.Pilgrim city of the Bicol region
+.Capital of Palawan, near an underground river
+.Near where MacArthur returned in 1944, struck by the 2013 typhoon
+.City beside the former American air base at Clark
 *|Defeated Magellan on Mactan Island in 1521
 *Calamba|Author of Noli Me Tangere, executed by Spain and honoured as the national hero
 *|Founded the Katipunan and began the revolution against Spain
@@ -206,6 +276,7 @@
 @tl|Democratic Republic of Timor-Leste|The eastern half of Timor, once Portuguese and then occupied by Indonesia; independence was restored in 2002.
 .Capital and main port
 .Second city and centre of the east
+.Town of the far east
 *Turiscai|President at the declaration of independence in 1975
 *Soibada|Independence leader killed fighting Indonesia; the international airport bears his name
 *Fatuberliu|Poet who wrote the words of the national anthem, Pátria

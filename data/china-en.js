@@ -178,6 +178,8 @@
 .Populous city of northern Anhui, formerly Yingzhou
 .Home of Xuan paper, praised in verse by Xie Tiao and Li Bai
 .Where Ouyang Xiu wrote The Old Drunkard's Pavilion
+.Grain city of northern Anhui, near the old battlefield of Gaixia
+.City by the Dabie Mountains, known for its tea
 *Yingshang|Minister who made Duke Huan of Qi the first hegemon of the Spring and Autumn period
 *|Eastern Han physician said to have invented the anaesthetic mafeisan
 *|United the north and laid the foundation of Cao Wei; also a poet
@@ -236,6 +238,7 @@
 .Grand Canal city that administered the waterway from Yuan to Qing times
 .Centre of the Yimeng hills, home of Wang Xizhi and find-spot of the Yinqueshan bamboo slips
 .At the mouth of the Yellow River, home of the Shengli oilfield
+.Coal city, near the 1938 battlefield of Taierzhuang
 *|Founder of Confucianism, revered as the greatest sage and teacher
 *Huimin|Author of The Art of War
 *Tengzhou|Founder of Mohism, who preached universal love and condemned aggression
@@ -297,6 +300,7 @@
 .Su Shi wrote the Red Cliff rhapsodies in exile here, at Huangzhou
 .Seat of the Tujia and Miao prefecture in the west, known for its grand canyon
 .Find-spot of the Guodian Chu slips, near the Ming tomb of Xianling
+.City of the Jianghan Plain, known for its gymnasts
 *Zigui|Poet of the Chu state, author of Li Sao
 *Xingshan|Married a Xiongnu chief to bring peace between the Han and the Xiongnu
 *|High Tang poet of landscape and country life
@@ -362,6 +366,7 @@
 .Site of the 1929 uprising led by Deng Xiaoping and others
 .Beibu Gulf port at the sea end of the Pinglu Canal, home area of Liu Yongfu
 .Trading city of the southeast, known for its herbal medicine market
+.Source of metals, home of the singer Liu Sanjie
 *|Qing official who governed over ten provinces and valued education
 *Guigang|The Wing King of the Taiping Heavenly Kingdom
 *Qinzhou|Leader of the Black Flag Army, who fought the French in Vietnam
