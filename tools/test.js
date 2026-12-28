@@ -2,7 +2,7 @@
 const assert = require('assert'), fs = require('fs'), path = require('path');
 globalThis.window = {};
 const d = path.join(__dirname, '..', 'data');
-for (const f of ['china', 'europe', 'asia', 'russia', 'northam', 'oceania', 'japan', 'taiwan', 'soviet', 'beiyang', 'europe-old', 'china-en', 'europe-en', 'asia-en', 'russia-en', 'northam-en', 'oceania-en', 'japan-en', 'taiwan-en', 'soviet-en', 'beiyang-en', 'europe-old-en', 'jyutping', 'geo-cn', 'geo-by', 'geo-eu', 'geo-eo', 'geo-as', 'geo-ru', 'geo-su', 'geo-na', 'geo-oc', 'geo-jp', 'geo-tw']) require(path.join(d, f + '.js'));
+for (const f of ['china', 'europe', 'asia', 'russia', 'northam', 'oceania', 'japan', 'taiwan', 'soviet', 'beiyang', 'europe-old', 'china-en', 'europe-en', 'asia-en', 'russia-en', 'northam-en', 'oceania-en', 'japan-en', 'taiwan-en', 'soviet-en', 'beiyang-en', 'europe-old-en', 'more', 'jyutping', 'geo-cn', 'geo-by', 'geo-eu', 'geo-eo', 'geo-as', 'geo-ru', 'geo-su', 'geo-na', 'geo-oc', 'geo-jp', 'geo-tw']) require(path.join(d, f + '.js'));
 const { ATLAS, GEO, JYUT, EN } = window;
 const count = {};
 for (const k of ['cn', 'by', 'eu', 'eo', 'as', 'ru', 'su', 'na', 'oc', 'jp', 'tw']) {
@@ -44,6 +44,18 @@ for (const k of ['cn', 'by', 'eu', 'eo', 'as', 'ru', 'su', 'na', 'oc', 'jp', 'tw
   for (const l of A.old.trim().split('\n')) { const p = l.split('|'); assert(p.length === 3 && all.includes(p[0]) && p[1] && p[2], l); }
 }
 assert.equal(count.tw.區域, 22); assert.equal(count.jp.區域, 47); assert.equal(count.cn.區域, 34); assert.equal(count.eu.區域, 50);
+/* 詳細資料：每區一行，中英各四項，中文用全形標點 */
+const { MORE } = window;
+assert.deepEqual(Object.keys(MORE).sort(), ['cn', 'eu', 'jp', 'tw']);
+for (const k in MORE) {
+  const rows = MORE[k].trim().split('\n').map((l) => l.split('|'));
+  assert.deepEqual(rows.map((r) => r[0]).sort(), Object.keys(GEO[k].regions).sort());
+  for (const r of rows) {
+    assert.equal(r.length, 12, r[0]); assert(+r[1] > 0 && +r[2] > 0 && /^20[12]\d$/.test(r[3]), r[0]);
+    r.slice(4, 8).forEach((t) => assert(t.length > 5 && t.endsWith('。') && !/[,;:()](?!\d)/.test(t), k + ' ' + r[0] + ' ' + t));
+    r.slice(8).forEach((t) => assert(t.length > 10 && t.endsWith('.') && !/[\u4e00-\u9fff]/.test(t), k + ' ' + r[0] + ' ' + t));
+  }
+}
 /* 歷史地圖：每個地區在每個時間點均須有主政者，並有英文名 */
 for (const k of ['by', 'eo', 'su']) {
   const B = ATLAS[k], rows = B.who.trim().split('\n').map((l) => l.split('|'));

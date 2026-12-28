@@ -52,9 +52,18 @@
   const says = (i) => (en() ? btn('en', i.en) + btn('yue', i.zh) : btn('yue', i.zh) + btn('en', i.en)) + jaBtn(i);
   const jaTxt = (i) => (i.ja ? `<div class="m" lang="ja">${esc(i.ja.k)}${i.ja.k === i.ja.y ? '' : `　${esc(i.ja.y)}`}</div>` : i.zy ? `<div class="m zy">${esc(i.zy)}</div>` : '');
   const oldTxt = (i) => (i.old ? `<div class="m">${L('舊稱：', 'Formerly ')}${esc(L(i.old, i.oldEn))}</div>` : '');
-  const person = (p, where) => {
+  /* 面積、人口及名次，以及歷史、地理、物產、名勝四項 */
+  const count = (n) => (en() ? (n >= 1e6 ? `${+(n / 1e6).toPrecision(3)} million` : n >= 1e4 ? (Math.round(n / 1e3) * 1e3).toLocaleString('en') : n.toLocaleString('en')) : n >= 1e8 ? `${(n / 1e8).toFixed(2)} 億` : n >= 1e6 ? `${Math.round(n / 1e4).toLocaleString('en')} 萬` : n >= 1e4 ? `${+(n / 1e4).toFixed(1)} 萬` : n.toLocaleString('en'));
+  const detail = (r) => {
+    const m = r.more; if (!m) return '';
+    const rank = (n) => L(`（第 ${n} 位）`, ` (no. ${n})`);
+    const rows = [[L('面積', 'Area'), L(`約 ${m.area.toLocaleString('en')} 平方公里`, `${m.area.toLocaleString('en')} km²`) + rank(m.areaN)], [L('人口', 'People'), L(`約 ${count(m.pop)}，${m.year} 年`, `about ${count(m.pop)}, ${m.year}`) + rank(m.popN)], ...L(['歷史', '地理', '物產', '名勝'], ['History', 'Land', 'Products', 'Sights']).map((t, n) => [t, L(m.zh, m.en)[n]])];
+    return rows.map((f) => `<dt>${f[0]}</dt><dd>${esc(f[1])}</dd>`).join('');
+  };
+  /* plain：不附連結，用於學習卡，以免離開該組學習 */
+  const person = (p, where, plain) => {
     const c = p.region.cities.find((x) => x.zh === p.place), at = L(p.place, p.placeEn);
-    const place = c ? `<button class="link" data-id="${esc(c.id)}">${esc(at)}</button>` : esc(at);
+    const place = c && !plain ? `<button class="link" data-id="${esc(c.id)}">${esc(at)}</button>` : esc(at);
     const gap = L('　', ', ');
     return `<li><div><div class="n">${two(p)}</div>${jaTxt(p)}<div class="m"><i class="tag t${p.field}" style="font-style:normal">${L(...DATA[p.map].fields)[p.field]}</i>${esc(L(p.years, DATA.yearsEn(p.years)))}${gap}${where ? `<button class="link" data-id="${p.region.id}">${esc(nm(p.region))}</button>${gap}` : ''}${p.active ? L('活動於', 'Active in ') : ''}${place}</div></div><div class="v">${says(p)}</div><div class="d">${esc(L(p.deed, p.deedEn))}</div></li>`;
   };
@@ -112,7 +121,7 @@
     const all = M().regions, n = all.indexOf(r), pr = all[(n + all.length - 1) % all.length], nx = all[(n + 1) % all.length];
     const facts = [...(r.today ? [[L('今日範圍', 'Today'), L(r.today, r.todayEn).replace(/^今/, '')]] : []), [L('全稱', 'Full name'), L(r.full, r.fullEn)], [L('簡稱', 'Short form'), r.abbr], [capital(r), r.cities[0].same ? '' : nm(r.cities[0])], [r.map === 'tw' ? L('別稱', 'Also called') : L('其他譯名', 'Variants'), r.alt], [r.map === 'tw' ? L('舊地名', 'Old name') : L('舊國名', 'Old provinces'), r.old && L(r.old, r.oldEn)]].filter((f) => f[1] && f[1] !== nm(r));
     const ppl = r.people.filter((p) => !st.field || p.field === st.field);
-    panel.innerHTML = `<h2>${esc(nm(r))}</h2>${names(r)}<p>${esc(info(r))}</p><dl>${facts.map((f) => `<dt>${f[0]}</dt><dd>${esc(f[1])}</dd>`).join('')}</dl>${r.today ? rulers(r) : ''}${DATA.MORE[r.id] ? `<button class="btn" data-map="${DATA.MORE[r.id]}">${L(`開啟${DATA[DATA.MORE[r.id]].zh}專圖`, `Open the map of ${DATA[DATA.MORE[r.id]].en}`)}</button>` : ''}
+    panel.innerHTML = `<h2>${esc(nm(r))}</h2>${names(r)}<p>${esc(info(r))}</p><dl>${facts.map((f) => `<dt>${f[0]}</dt><dd>${esc(f[1])}</dd>`).join('')}${detail(r)}</dl>${r.today ? rulers(r) : ''}${DATA.MORE[r.id] ? `<button class="btn" data-map="${DATA.MORE[r.id]}">${L(`開啟${DATA[DATA.MORE[r.id]].zh}專圖`, `Open the map of ${DATA[DATA.MORE[r.id]].en}`)}</button>` : ''}
       ${cityRows(r.cities.filter((c) => !c.adv), L('重點城市', 'Main cities'))}${cityRows(r.cities.filter((c) => c.adv), L('進階城市', 'More cities'))}
       <h3>${L('歷史人物', 'Notable people')}</h3>${fieldChips()}<ul class="rows" style="margin-top:8px">${ppl.map((p) => person(p)).join('') || `<li class="m">${L('此類別暫未收錄人物。', 'No one is listed in this category yet.')}</li>`}</ul>
       <div class="pn"><button class="btn" data-swap data-id="${pr.id}">${L('上一個：', 'Previous: ')}${esc(nm(pr))}</button><button class="btn" data-swap data-id="${nx.id}">${L('下一個：', 'Next: ')}${esc(nm(nx))}</button></div>`;
@@ -219,12 +228,14 @@
   }
   function study() {
     const s = st.ses, i = s.items[s.i], last = s.i === s.items.length - 1;
+    const ppl = i.t === 'r' ? i.people : i.t === 'c' ? i.region.people.filter((p) => p.place === i.zh) : [], who = ppl[s.who];
+    const people = ppl.length ? `<h3>${L('代表人物', 'Notable people')}</h3><p class="note">${L('按人名可看生平事跡。', 'Press a name to read about the person.')}</p><div class="grid">${ppl.map((p, n) => `<button class="chip" data-who="${n}" aria-pressed="${p === who}">${esc(nm(p))}</button>`).join('')}</div>${who ? `<ul class="rows" id="who">${person(who, false, true)}</ul>` : ''}` : '';
     panel.innerHTML = `<div class="prog"><span>${s.unit.name}${L('　', ': ')}${s.i + 1}${L('／', '/')}${s.items.length}</span><span class="bar"><i style="width:${(s.i + 1) / s.items.length * 100}%"></i></span><button class="link" data-act="quit">${L('離開', 'Leave')}</button></div>
       <h2>${esc(nm(i))}</h2>${names(i)}<p>${esc(info(i))}</p>
       ${i.t === 'r' && !i.cities[0].same ? `<p>${capital(i)}${colon()}${esc(nm(i.cities[0]))} ${esc(sub(i.cities[0]))}</p>` : ''}
-      ${i.t === 'r' ? `<p>${L('代表人物：', 'Notable people: ')}${i.people.slice(0, 3).map((p) => esc(nm(p))).join(L('、', ', '))}</p>` : i.t === 'c' ? `<p>${L('所屬：', 'Located in: ')}${esc(nm(i.region))}</p>` : ''}
+      ${i.t === 'c' ? `<p>${L('所屬：', 'Located in: ')}${esc(nm(i.region))}</p>` : ''}
       <div class="pn"><button class="btn" data-act="prev" ${s.i ? '' : 'disabled'}>${L('上一個', 'Previous')}</button><button class="btn go" data-act="${last ? 'quiz' : 'next'}">${last ? L('開始測驗', 'Start quiz') : L('下一個', 'Next')}</button></div>
-      ${last ? '' : `<p style="text-align:center"><button class="link" data-act="quiz">${L('略過，直接測驗', 'Skip to the quiz')}</button></p>`}`;
+      ${last ? '' : `<p style="text-align:center"><button class="link" data-act="quiz">${L('略過，直接測驗', 'Skip to the quiz')}</button></p>`}${people}${i.more ? `<h3>${L('詳細資料', 'In detail')}</h3><dl>${detail(i)}</dl>` : ''}`;
   }
 
   /* ---------- 測驗 ---------- */
@@ -316,7 +327,7 @@
     chrome(); crumb(); dueBadge(); far(); hold();
     const s = st.ses;
     if (s) return { study, quiz, end }[s.step]();
-    if (st.mode === 'browse') { MAP.show({ sel: st.sel, group: st.group }); browse(); backBar(); } else { MAP.show({}); st.mode === 'learn' ? learn() : review(); }
+    if (st.mode === 'browse') { MAP.show({ sel: st.sel, group: st.group, nature: !isOld() && set.tab === 'nature' && !st.sel && !st.group }); browse(); backBar(); } else { MAP.show({}); st.mode === 'learn' ? learn() : review(); }
   }
   const pastName = (k) => ({ cn: L('附北洋時期', 'with the Warlord Era'), eu: L('附 1180、1450、1789 年', 'with 1180, 1450 and 1789'), ru: L('附蘇聯 1924 至 1989 年', 'with the Soviet Union, 1924 to 1989') })[k];
   const menu = (on) => { $('#maps').classList.toggle('open', on); $('#mapsel').setAttribute('aria-expanded', on); };
@@ -342,6 +353,10 @@
     if (d.slice) { set[sk()] = +d.slice; SRS.store(); MAP.config(set); const y = panel.scrollTop; render(); panel.scrollTop = y; return; }
     if (d.map) { if (d.map === (DATA.NOW[set.map] || set.map) && st.mode === 'browse') return select(null); const h = snap(); await useMap(d.map); st.sel = st.group = st.ses = null; st.field = ''; render(); MAP.refit(); mark(h); return MAP.home(); }
     if (d.mode) return go(d.mode);
+    if (d.who) { // 學習卡：展開或收起人物事跡
+      const y = panel.scrollTop; st.ses.who = st.ses.who === +d.who ? null : +d.who; study(); panel.scrollTop = y;
+      $(`[data-who="${d.who}"]`).focus({ preventScroll: true }); const w = $('#who'); if (w) w.scrollIntoView({ block: 'nearest' }); return;
+    }
     if (d.test) { // 考核語言：至少保留一種
       const now = langs(set.map), on = ['zh', 'en'].filter((l) => (l === d.test) !== now.includes(l));
       if (!on.length) return toast(L('中文及英文須至少選擇一種。', 'Please keep at least one language.'));
@@ -371,7 +386,7 @@
   const start = () => useMap(set.map).then(() => { render(); MAP.home(); });
   const acts = {
     retry() { start(); },
-    next() { st.ses.i++; render(); studyMap(); }, prev() { st.ses.i--; render(); studyMap(); },
+    next() { st.ses.i++; st.ses.who = null; render(); studyMap(); }, prev() { st.ses.i--; st.ses.who = null; render(); studyMap(); },
     quiz() { startQuiz(mix(st.ses.items.flatMap((i) => langs(i.map).map((l) => `${i.id}#${l}`))), 'learn'); },
     review() { startQuiz(SRS.due().filter((k) => DATA.items[k.slice(0, k.lastIndexOf('#'))]).slice(0, set.max), 'review'); },
     more, skip() { answer(false, { text: '' }); },
