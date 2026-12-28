@@ -254,10 +254,10 @@ main{--peek:80px}.bigtext main{--peek:94px}
 .tick{display:flex;align-items:center;gap:10px;min-height:44px;margin-top:8px;text-align:start}
 .tick::before{content:"";width:20px;height:20px;flex:none;border:2px solid var(--main);border-radius:4px}
 .tick[aria-pressed=true]::before{background:linear-gradient(var(--main),var(--main)) center/12px 12px no-repeat}
-#back{position:sticky;top:0;z-index:2;display:flex;align-items:center;gap:4px;width:max-content;max-width:100%;min-height:44px;margin:-8px 0 2px -8px;padding:0 14px 0 6px;color:var(--main);background:var(--paper);border-radius:8px;font-weight:600}
+#back{position:sticky;top:0;z-index:2;display:flex;align-items:center;gap:4px;width:calc(100% + 8px);max-width:none;min-height:44px;margin:-8px 0 2px -8px;padding:0 14px 0 6px;color:var(--main);background:var(--paper);font-weight:600;box-shadow:0 -24px 0 var(--paper)}
 #back svg{width:22px;height:22px;flex:none;fill:none;stroke:currentColor;stroke-width:2.4;stroke-linecap:round;stroke-linejoin:round}#back span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 @media(max-width:900px){#back{margin-top:0}
-[data-sheet=peek]:not(.pulling) #panel>#back{display:flex;margin:0 -6px 0 -8px;min-height:42px;max-width:34%;padding-inline-end:8px}}
+[data-sheet=peek]:not(.pulling) #panel>#back{display:flex;width:max-content;box-shadow:none;margin:0 -6px 0 -8px;min-height:42px;max-width:34%;padding-inline-end:8px}}
 @media(max-width:560px){[data-sheet=peek]:not(.pulling) #panel>#back{width:44px;padding:0;justify-content:center;margin-inline-end:-4px}[data-sheet=peek]:not(.pulling) #back span{display:none}}
 /* 地圖選單 */
 .pick{position:relative}#mapsel{display:flex;align-items:center;gap:8px;min-height:42px;padding:0 12px 0 14px;background:var(--main);color:var(--on);border-radius:8px;font-weight:600;white-space:nowrap}
