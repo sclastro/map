@@ -40,7 +40,7 @@
   const moved = (k) => { const [id, l] = k.split('#'); return RENAMED[id] ? `${RENAMED[id]}#${l}` : k; };
   const dayStart = (t) => { const d = new Date(t); d.setHours(0, 0, 0, 0); return d; };
 
-  const MAPS = ['cn', 'by', 'eu', 'eo', 'as', 'jp', 'tw', 'ru', 'su', 'na', 'oc'];
+  const MAPS = ['cn', 'by', 'eu', 'eo', 'as', 'jp', 'tw', 'ru', 'su', 'sa', 'me', 'na', 'oc'];
   /* 卡鍵格式：地圖/類別/名稱#語言。地圖清單只在 MAPS 一處，增加地圖時不致遺漏 */
   const KEYS = new RegExp(`^(${MAPS.join('|')})/[rcf]/.+#(zh|en)$`);
   S.MAPS = MAPS;

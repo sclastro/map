@@ -3,6 +3,8 @@
 @is|Republic of Iceland|A land of volcanoes and glaciers, whose parliament, founded in 930, is one of the oldest in the world.
 .Capital, the world's northernmost capital of a sovereign state
 .Main town of the north
+.Site of the international airport, near the Blue Lagoon
+.Northern fishing port known for whale watching
 *|Traditionally the first permanent settler of Iceland
 *Iceland|Explorer who reached North America some five hundred years before Columbus
 *western Iceland|Author of the Prose Edda, which preserved the Norse myths
@@ -14,6 +16,9 @@
 .Gateway to the fjords and an old Hanseatic port
 .Capital in the Viking Age
 .A favourite place to see the aurora, inside the Arctic Circle
+.Centre of the North Sea oil industry
+.Host of the 1994 Winter Olympics
+.Ice-free port that ships Swedish iron ore
 *|Spread Christianity and became the patron saint of Norway
 *southern Norway|Mathematician who proved that the general quintic has no solution in radicals
 *Skien|Father of modern drama, author of A Doll's House
@@ -27,6 +32,9 @@
 .Linked to Copenhagen by the Øresund Bridge
 .Home of the oldest university in the Nordic countries
 .Iron-mining town in the far north
+.University city, founded as such in 1666
+.Faces Helsingør in Denmark across the strait
+.City of aircraft making and a university
 *Uppland|Led the break from Denmark and built the modern Swedish state
 *|Military reformer and great commander of the Thirty Years' War
 *|Created the Celsius temperature scale
@@ -40,6 +48,8 @@
 .Oldest city and former capital
 .Industrial city in the lake district
 .Near the Arctic Circle, home of Santa Claus Village
+.Largest city of the north, a centre of wireless research
+.City famous for ski sports
 *Pernå|Founder of written Finnish
 *Sammatti|Compiler of the epic Kalevala
 *Hämeenlinna|Composer of Finlandia
@@ -51,6 +61,8 @@
 .Capital, home of the Little Mermaid statue
 .Largest city in Jutland
 .Birthplace of Hans Christian Andersen
+.Port in northern Jutland
+.Birthplace of Lego
 *Søborg (Zealand)|Created the Kalmar Union and ruled three Nordic kingdoms
 *Scania (now in Sweden)|Made the most accurate observations of the sky before the telescope
 *Rudkøbing|Discovered that electric currents create magnetic fields
@@ -60,6 +72,8 @@
 @ee|Republic of Estonia|The northernmost Baltic state, with a language close to Finnish and a reputation for digital government.
 .Capital, with a well-preserved medieval old town
 .University town
+.City on the Russian border, battlefield of 1700
+.Seaside resort
 *Piibe|Founder of embryology, who discovered the mammalian egg cell
 *|Physicist who stated Lenz's law of electromagnetic induction
 *near Pärnu|Independence leader and first president
@@ -71,6 +85,7 @@
 .Capital, with Europe's finest concentration of Art Nouveau buildings
 .Second-largest city
 .Ice-free port
+.Former capital of the Duchy of Courland
 *Struteļi|Collected and arranged over 200,000 folk songs
 *|A founder of physical chemistry, winner of the 1909 Nobel Prize in Chemistry
 *Varslavāni|National poet and playwright
@@ -81,6 +96,7 @@
 .Capital, with a baroque old town
 .Temporary capital between the two world wars
 .The country's only seaport
+.Northern city near the Hill of Crosses
 *Lithuania|United Lithuania and was its only crowned king
 *|Grand duke associated with the founding of Vilnius
 *near Trakai|Grand duke who extended his realm to the Black Sea
@@ -98,6 +114,17 @@
 .England's second-largest city
 .University city
 .University city
+.Largest city in Scotland, once a shipbuilding centre
+.City of coal and ships on the Tyne
+.Old wool centre, now a financial city
+.City of steel and cutlery, where stainless steel was invented
+.City of the Robin Hood legend, once known for lace
+.South-western port and centre of aircraft making
+.Great southern port, from which the Titanic sailed
+.Seaside resort
+.Old city within medieval walls, with York Minster
+.The granite city, base for North Sea oil
+.City of Roman baths and Georgian buildings
 *|Queen whose navy defeated the Spanish Armada
 *Stratford-upon-Avon|Playwright of Hamlet and Romeo and Juliet
 *Woolsthorpe|Set out the three laws of motion and the law of universal gravitation
@@ -113,6 +140,8 @@
 .Capital, a city of literature
 .Second-largest city
 .City of culture on the west coast
+.City on the Shannon
+.Oldest city, founded by Vikings, known for its crystal
 *Armagh|Brought Christianity to Ireland and became its patron saint
 *Lismore|Pioneer of modern chemistry who stated Boyle's law
 *|Author of The Importance of Being Earnest and The Happy Prince
@@ -129,6 +158,17 @@
 .Resort on the French Riviera
 .Centre of the aircraft industry
 .Industrial city of the north
+.City on the Loire, home of Jules Verne
+.University city with one of Europe's oldest medical schools
+.Capital of Brittany
+.City of champagne, where kings were crowned
+.Old capital of Normandy, where Joan of Arc died
+.Great port at the mouth of the Seine
+.Capital of Burgundy, known for mustard
+.Alpine science city, host of the 1968 Winter Olympics
+.Seat of the popes in the 14th century, with a theatre festival
+.Home of the international film festival
+.Site of the palace, and of the 1919 treaty
 *Domrémy|National heroine of the Hundred Years' War
 *La Haye|Philosopher and mathematician who created analytic geometry
 *Saint-Germain-en-Laye|The Sun King, who built the Palace of Versailles
@@ -143,6 +183,10 @@
 .Capital, a city of canals
 .Europe's largest port
 .Seat of the government and of international courts
+.Railway hub, where the 1713 treaty was signed
+.Birthplace of Philips and a technology centre
+.Where the 1992 European Union treaty was signed
+.University city of the north
 *|Humanist scholar, author of In Praise of Folly
 *Delft|Led the Dutch revolt and is seen as the father of the nation
 *Leiden|Painter of The Night Watch
@@ -156,6 +200,9 @@
 .Port and centre of the diamond trade
 .Medieval city of canals
 .Historic city of Flanders
+.Former steel city on the Meuse
+.University city since 1425
+.Former city of coal and glass
 *|Holy Roman Emperor who also ruled Spain
 *Rupelmonde|Mapmaker who created the Mercator projection
 *|Founder of modern human anatomy
@@ -166,6 +213,7 @@
 *|Cartoonist who created The Adventures of Tintin
 @lu|Grand Duchy of Luxembourg|The world's only grand duchy, a very wealthy country and a founding member of the European Union.
 .Capital, seat of the European Court of Justice
+.Second city, a former steel centre
 *Bonnevoie|Invented a method of colour photography, winning the 1908 Nobel Prize in Physics
 *Eich|Steel industrialist who worked for French–German reconciliation
 *Bivange|Photographer who created the exhibition The Family of Man
@@ -185,6 +233,23 @@
 .Baroque capital of Saxony
 .City where Bach worked
 .Where Nazi leaders were tried after the war
+.Home of Mercedes-Benz and Porsche
+.City of business and fashion on the Rhine
+.Largest city of the Ruhr, famous for football
+.Former home of the Krupp steelworks
+.World's largest inland port
+.Known for its hanging railway
+.Old Hanseatic port of the Town Musicians tale
+.City of the great industrial fair
+.City laid out in squares, birthplace of the motor car
+.Site of Germany's oldest university
+.Former West German capital, home of Beethoven
+.Capital of Saarland, near the French border
+.Site of Sanssouci and of the 1945 conference
+.Naval port at the eastern end of the Kiel Canal
+.Baltic port
+.Goethe's home, where the 1919 constitution was made
+.Charlemagne's old capital
 *Mainz|Introduced printing with movable type to Europe
 *Eisleben|Began the Reformation and translated the Bible into German
 *Eisenach|Composer often called the father of music
@@ -201,6 +266,10 @@
 .Largest city and financial centre
 .Home of the UN's European headquarters and the Red Cross
 .Known for its drug industry and art fair
+.Headquarters of the International Olympic Committee
+.Old lakeside city known for its covered wooden bridge
+.Largest Italian-speaking city
+.Home of the World Economic Forum's yearly meeting
 *|Leader of the Reformation, born in France
 *|Mathematician who proved the law of large numbers
 *|Mathematician who shaped much of modern notation
@@ -214,6 +283,8 @@
 .Birthplace of Mozart
 .Alpine city that has twice hosted the Winter Olympics
 .Second-largest city
+.Steel city on the Danube
+.Capital of Carinthia
 *|Habsburg ruler who introduced compulsory schooling
 *Rohrau|The father of the symphony
 *|Child prodigy, composer of The Magic Flute and The Marriage of Figaro
@@ -233,6 +304,12 @@
 .Port where the Solidarity movement was born
 .City of a hundred bridges
 .Early centre of the Polish state
+.Former textile centre, home of the film school
+.Centre of the Silesian coalfield
+.Where Poland and Lithuania united in 1569
+.Port near the mouth of the Oder
+.Medieval city, home of Copernicus
+.North-eastern city, home of the inventor of Esperanto
 *Toruń|Proposed that the Earth goes round the Sun
 *Żelazowa Wola|Composer known as the poet of the piano
 *|Discovered polonium and radium and won two Nobel Prizes
@@ -244,6 +321,9 @@
 .Capital, the city of a hundred spires
 .Second-largest city, where Mendel studied heredity
 .Spa town
+.Coal and steel city of the north-east
+.Birthplace of pale lager and home of Škoda works
+.Old capital of Moravia
 *|Holy Roman Emperor who founded Charles University
 *Husinec|Forerunner of the Reformation, burnt at the stake
 *|Discovered the laws of heredity through experiments with peas
@@ -256,6 +336,8 @@
 @sk|Slovak Republic|A mountainous country crossed by the Carpathians and dotted with castles.
 .Capital, bordering both Austria and Hungary
 .Largest city in the east
+.Car-making city of the north-west
+.One of the oldest towns, with a church by the 9th century
 *|Physicist who invented a reaction water wheel
 *|Composer and pianist
 *Uhrovec|Established the modern Slovak language
@@ -266,6 +348,9 @@
 .Capital, formed by joining Buda and Pest
 .Second-largest city
 .University town in the south
+.Old southern city with early Christian tombs
+.Industrial city of the north-east
+.Car-making city between Vienna and Budapest
 *Esztergom|First king, who brought Christianity to Hungary
 *Monok|Leader of the 1848 revolution for independence
 *Raiding (now in Austria)|Pianist and composer of the Hungarian Rhapsodies
@@ -280,6 +365,13 @@
 .Birthplace of paella
 .Site of the Alhambra
 .Basque city with a Guggenheim Museum
+.Port of the Costa del Sol, birthplace of Picasso
+.Capital of Aragon, on the Ebro
+.Old Moorish capital with the great mosque
+.Former capital where three faiths lived side by side
+.Site of Spain's oldest university
+.End of the pilgrims' way
+.Capital of Majorca and a holiday centre
 *Madrigal|Helped to unite Spain and sponsored Columbus
 *Alcalá de Henares|Author of Don Quixote
 *|Court painter of Las Meninas
@@ -292,6 +384,9 @@
 .Capital, the city of seven hills
 .Home of port wine
 .Old university city
+.Old religious city of the north
+.Old city with a Roman temple
+.Capital of the Algarve in the south
 *|Sponsor of voyages of exploration
 *Sines|Opened the sea route from Europe to India
 *northern Portugal|Led the first voyage round the world but died on the way
@@ -314,6 +409,15 @@
 .Centre of car making and first capital of united Italy
 .Largest port and birthplace of Columbus
 .Capital of Sicily
+.Site of Europe's oldest university, famous for food
+.Setting of Romeo and Juliet, with a Roman arena
+.Home of the Leaning Tower and of Galileo
+.Medieval city known for its horse race
+.Former seaport of Austria-Hungary
+.Adriatic port of the south-east
+.City at the foot of Etna
+.Site of a medieval medical school and the 1943 landings
+.Capital of Sardinia
 *Syracuse|Discovered the principles of buoyancy and the lever
 *|Conquered Gaul and paved the way for the empire
 *|First Roman emperor
@@ -340,6 +444,7 @@
 *|Pope whose Lateran Treaty of 1929 created the city state
 @mt|Republic of Malta|Island country in the central Mediterranean with prehistoric stone temples, once ruled by the Knights of St John.
 .Capital, built by the Knights
+.Old capital, called the Silent City
 *|Grand Master who held out against the Ottoman siege of 1565
 *Gudja|Architect of the main buildings of Valletta
 *Żebbuġ|Father of the Maltese language
@@ -351,6 +456,10 @@
 .Northern port
 .Capital of Crete, near the ruins of Knossos
 .Port in the northwest Peloponnese
+.Military city-state of ancient times
+.Ancient trading city, near the Corinth Canal
+.Centre of the plain of Thessaly
+.Old city of the knights, once site of the Colossus
 *Ionia|By tradition the author of the Iliad and the Odyssey
 *Samos|Mathematician whose name is given to Pythagoras' theorem
 *|Led Athens in its golden age and built the Parthenon
@@ -364,6 +473,7 @@
 .Capital, cut through by the dividing line
 .Largest port
 .Legendary birthplace of Aphrodite
+.Port with the main airport
 *Salamis|King of an ancient city-state who resisted Persia
 *Larnaca|Founder of Stoicism
 *|Archbishop and first president
@@ -372,6 +482,8 @@
 @si|Republic of Slovenia|More than half covered by forest. It was among the first to leave Yugoslavia, in 1991, and is known for Lake Bled.
 .Capital, with the Dragon Bridge as its symbol
 .Second-largest city
+.The only trading port
+.Known for the church on its lake island
 *Rašica|Published the first books in Slovene
 *Zagorica|Mathematician who compiled tables of logarithms
 *Vrba|National poet, whose verse became the national anthem
@@ -382,6 +494,9 @@
 .Capital
 .Site of Diocletian's Palace
 .Pearl of the Adriatic, with its old city walls intact
+.The largest seaport
+.Roman city with a sea organ
+.Eastern city on the Drava
 *near Split|Roman emperor who set up the rule of four
 *Croatia|First king of Croatia
 *|Physicist and astronomer
@@ -393,6 +508,7 @@
 .Capital, where an assassination in 1914 set off the First World War
 .Known for its old bridge
 .Administrative centre of Republika Srpska
+.City of salt mines and industry
 *Bosnia|First king of Bosnia, who brought it to the height of its power
 *near Travnik|Author of The Bridge on the Drina, winner of the 1961 Nobel Prize in Literature
 *Obljaj|Shot the Austro-Hungarian heir, triggering the First World War
@@ -403,6 +519,8 @@
 .Capital, where the Danube meets the Sava
 .Cultural city of the north
 .Birthplace of Constantine the Great
+.Capital in the 19th century, now a car-making city
+.Near the Hungarian border, known for Art Nouveau
 *|Roman emperor who legalised Christianity and founded Constantinople
 *Serbia|Founder of the Serbian Orthodox Church
 *Serbia|Emperor who issued Dušan's Code
@@ -414,6 +532,7 @@
 .Capital
 .Old town on a deep bay
 .Historic royal capital
+.Old seaside resort
 *Njeguši|Prince-bishop who defeated the Ottomans
 *Njeguši|Ruler and poet, author of The Mountain Wreath
 *Medun|Commander and writer who recorded tales of courage
@@ -423,6 +542,7 @@
 @xk|Republic of Kosovo|Declared independence in 2008. About a hundred countries recognise it; others, including Serbia and China, do not.
 .Capital
 .Historic city of culture
+.City where the Ibar divides Serbs from Albanians
 *near Prizren|Bishop and author of early Albanian prose
 *Boletin|National leader who fought the Ottomans and Serbia
 *Vushtrri|Led the 1912 uprising, later prime minister of Albania
@@ -432,6 +552,7 @@
 .Capital and birthplace of Mother Teresa
 .Old lakeside town, a centre of Slavic culture
 .Second-largest city
+.North-western centre of the Albanian community
 *Tauresium|Byzantine emperor whose code shaped European law
 *|Founded a school of Slavic writing
 *|Tsar of Bulgaria who made Ohrid his capital
@@ -442,6 +563,8 @@
 .Capital
 .Main port
 .Historic town of stone houses
+.The city of a thousand windows
+.Old northern city beside its lake
 *Krujë|National hero who resisted the Ottomans for twenty-five years
 *Vlorë|Declared independence in 1912
 *Frashër|Poet of the national revival
@@ -452,6 +575,9 @@
 .Capital
 .One of the oldest cities in Europe
 .Black Sea port
+.Black Sea port and oil-refining centre
+.Largest port on the Danube
+.Old capital of the Second Empire
 *Pliska|Brought in Christianity and Slavic writing
 *Preslav|Tsar who presided over a golden age of culture
 *Karlovo|Revolutionary for independence and national hero
@@ -464,6 +590,9 @@
 .University city in Transylvania
 .Near Bran Castle, linked with Dracula
 .Black Sea port
+.Where the 1989 revolution broke out
+.Old capital of Moldavia
+.Old city built by German settlers
 *Sighișoara|Prince of Wallachia whose name inspired Count Dracula
 *Botoșani|National poet
 *Hobița|Pioneer of modern sculpture, creator of the Endless Column
@@ -475,6 +604,7 @@
 @md|Republic of Moldova|Landlocked farming country with some of the largest wine cellars in the world.
 .Capital, the city of white stone
 .Main city of the breakaway region of Transnistria
+.Largest city of the north
 *Borzești (now in Romania)|Prince of Moldavia who often defeated the Ottomans
 *Moldavia|Prince and scholar, author of a history of the Ottoman Empire
 *|Chemist who invented the activated-charcoal gas mask
@@ -487,6 +617,12 @@
 .Black Sea port
 .City of culture in the west
 .Naval port in Crimea, under Russian control since 2014
+.Rocket-building city on the Dnieper
+.Coal and steel centre of the Donbas, under Russian control since 2014
+.Site of the Cossack camp, with a great hydroelectric dam
+.City of iron ore and steel
+.Shipbuilding centre
+.Seaside resort, site of the 1945 conference
 *|Grand prince of Kyiv who issued the law code Russkaya Pravda
 *Subotiv|Cossack leader who rose against Polish rule
 *near Poltava|Author of Dead Souls and The Government Inspector
@@ -498,6 +634,8 @@
 .Capital
 .Border fortress that held out in 1941
 .Home town of Chagall
+.Second city, affected by the Chernobyl disaster
+.Old western city near the Polish border
 *Polotsk|Nun who copied books and promoted education
 *Polotsk|The first to print the Bible in an East Slavic language
 *Mereczowszczyzna|Fought in the American Revolutionary War and led a Polish uprising
@@ -514,6 +652,15 @@
 .Black Sea resort, host of the 2014 Winter Olympics
 .An exclave, formerly called Königsberg
 .Ice-free port inside the Arctic Circle
+.Trading city where the Oka joins the Volga, once called Gorky
+.Wartime reserve capital and a space-industry centre
+.Trading city on the lower Don, called the gateway to the Caucasus
+.Capital of Bashkortostan
+.Industrial city west of the Urals; the Permian period is named after it
+.Where Peter the Great built his first fleet
+.Old centre of the Volga German settlements
+.City of the Volga Delta, known for caviar
+.White Sea port and Russia's early gateway to western Europe
 *|First tsar, remembered as Ivan the Terrible
 *|Westernised Russia and built Saint Petersburg
 *near Arkhangelsk|Scientist and poet who helped to found Moscow University
@@ -533,6 +680,17 @@
 .Port on the Aegean Sea
 .Mediterranean resort
 .Resting place of Rumi
+.Early Ottoman capital, a city of cars and silk
+.Centre of the southern cotton plain
+.City of food, known for pistachios
+.Trading and industrial city of central Anatolia
+.Old Black Sea port, once an imperial capital
+.Black Sea port, where Kemal landed in 1919
+.City of universities and railway works
+.Kurdish centre of the south-east, with basalt walls
+.Large Mediterranean port
+.Home of Saint Paul
+.Stronghold of the eastern highlands
 *Miletus|First philosopher of the West and pioneer of geometry
 *Bodrum|The father of history, author of the Histories
 *|Sufi poet
@@ -545,6 +703,9 @@
 .Capital
 .Capital of ancient Colchis
 .Black Sea port
+.Birthplace of Stalin
+.Steel city
+.Black Sea port, chief city of Abkhazia
 *|"David the Builder", who united the country
 *|Queen who brought about a golden age
 *Georgia|Author of the epic The Knight in the Panther's Skin
@@ -556,6 +717,7 @@
 @am|Republic of Armenia|The first Christian state, having adopted Christianity in 301.
 .Capital, in sight of Mount Ararat
 .Second-largest city
+.Chemical-making city of the north
 *Armenia|King whose realm reached the Mediterranean
 *Vagharshapat|Converted Armenia to Christianity
 *Taron|Created the Armenian alphabet
@@ -565,6 +727,9 @@
 @az|Republic of Azerbaijan|Beside the Caspian Sea and rich in oil, long known as the Land of Fire.
 .Capital, with the Flame Towers as its symbol
 .One of the largest cities after Baku
+.Chemical-making city on the Caspian
+.Old silk city with the khan's palace
+.Capital of a detached autonomous republic
 *|Persian-language poet, author of the Khamsa
 *near Baku|Founder of the democratic republic of 1918
 *near Shusha|Composer of the first opera in the Muslim world

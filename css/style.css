@@ -27,6 +27,8 @@ input[type=search],input[type=text],textarea,select{width:100%;min-height:42px;p
 #hits button:hover,#hits button:focus{background:var(--panel2)}
 #hits small{color:var(--soft);margin-inline-start:auto;white-space:nowrap}
 #hits p{margin:8px 10px;color:var(--soft)}
+#hits button{flex-wrap:wrap}#hits em{flex:1 0 100%;font-style:normal;font-size:14px;line-height:1.5;color:var(--soft)}#hits mark{background:none;color:var(--main);font-weight:700}
+.share{margin:22px 0 4px;text-align:center}
 .icon{width:44px;height:44px;border-radius:8px;display:grid;place-items:center}
 .icon svg{width:24px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round}
 #ui{font-weight:700}
@@ -77,7 +79,7 @@ main{flex:1;min-height:0;display:grid;grid-template-columns:minmax(0,1fr) 410px}
 #marks .war{fill:none;stroke:var(--hot);stroke-width:3;stroke-linecap:round}#marks .war.ev{fill:var(--hot);stroke:var(--paper);stroke-width:1.5}
 .noriver .rivers,.noriver .big,.nowater .lakes,.norelief .relief{display:none}
 
-#labels{pointer-events:none}
+#labels{pointer-events:none;transition:opacity .15s}#labels.dim{opacity:0;transition-duration:.05s}
 #labels text{text-anchor:middle;paint-order:stroke;stroke:light-dark(#fffaf0d9,#10161be0);stroke-width:3px;stroke-linejoin:round;fill:var(--ink);font-family:var(--serif)}
 #labels .r{font-weight:700;letter-spacing:.06em}
 #labels .en{font-family:var(--latin);letter-spacing:0;font-weight:400}

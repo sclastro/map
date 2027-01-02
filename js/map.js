@@ -1,6 +1,7 @@
 /* 解析內容資料，並負責地圖繪製、縮放及標註 */
 (function () {
   const D = (window.DATA = { items: {} });
+  let onSlow = () => {};
   const FIELDS = { 政: '政治', 文: '文化', 科: '科學' };
   const KINDS = { 山: '山脈', 河: '河流', 湖: '湖泊', 海: '海域', 地: '地形' };
   /* 北洋時期地圖另有人物類別及戰事 */
@@ -15,7 +16,7 @@
   };
   D.SETS.eo = { fields: [FIELDS_EO, { 政: 'Rulers and politics', 軍: 'War', 教: 'Religion', 文: 'Culture', 科: 'Science and exploration' }], kinds: D.SETS.by.kinds };
   D.SETS.su = D.SETS.eo;
-  D.MAPS = ['cn', 'by', 'eu', 'eo', 'as', 'jp', 'tw', 'ru', 'su', 'na', 'oc'];
+  D.MAPS = ['cn', 'by', 'eu', 'eo', 'as', 'jp', 'tw', 'ru', 'su', 'sa', 'me', 'na', 'oc'];
   D.MORE = { 'as/r/jp': 'jp', 'cn/r/tw': 'tw' }; // 另有專圖的地區
   D.PAST = { cn: 'by', eu: 'eo', ru: 'su' };
   D.SLICE = { by: 'slice', eo: 'sliceEo', su: 'sliceSu' }; // 各歷史地圖所選年份的設定名稱
@@ -27,6 +28,8 @@
     if (ERA[s]) return ERA[s];
     const c = s.match(/^(約?)(前?)(\d+)世紀$/);
     if (c) return `${c[1] && 'c. '}${nth(+c[3])} century${c[2] && ' BC'}`;
+    if (/在位$/.test(s)) return 'reigned ' + D.yearsEn(s.slice(0, -2));
+    if (!s.includes('–')) return s.replace(/^(約?)(前?)(\d+)$/, (_, q, p, n) => `${q && 'c. '}${n}${p && ' BC'}`);
     const [a, b] = s.split('–').map((x) => ({ c: x.includes('約') ? 'c. ' : '', bc: x.includes('前'), n: x.replace(/[約前]/g, '') }));
     if (!b.n) return `born ${a.c}${a.n}`;
     if (a.n === '?') return `died ${b.c}${b.n}${b.bc ? ' BC' : ''}`;
@@ -34,8 +37,14 @@
     if (a.bc && !b.bc) return `${a.c}${a.n} BC – ${b.c}AD ${b.n}`;
     return `${a.c}${a.n}–${b.c}${b.n}${b.bc ? ' BC' : ''}`;
   };
-  for (const k of D.MAPS) {
-    const A = window.ATLAS[k], M = (D[k] = { k, zh: A.zh, en: A.en, groups: A.groups, groupsEn: A.groupsEn, ...D.SETS[D.NOW[k] ? k : 'std'], regions: [], cities: [], feats: [], people: [] });
+  /* 各地圖的文字資料分檔載入。未載入前只有名稱；載入後由 D.add 解析，D[k].ok 為真 */
+  const NAMES = { cn: ['中國', 'China'], by: ['北洋時期', 'Warlord Era China'], eu: ['歐洲', 'Europe'], eo: ['歷史上的歐洲', 'Historical Europe'], as: ['東亞及東南亞', 'East and Southeast Asia'], sa: ['南亞', 'South Asia'], me: ['中東', 'The Middle East'], jp: ['日本', 'Japan'], tw: ['台灣', 'Taiwan'], ru: ['俄羅斯及前蘇聯各國', 'Russia and the Former Soviet States'], su: ['蘇聯', 'The Soviet Union'], na: ['北美洲', 'North America'], oc: ['澳洲及新西蘭', 'Australia and New Zealand'] };
+  for (const k of D.MAPS) { D[k] = { k, zh: NAMES[k][0], en: NAMES[k][1] }; if (!D.NOW[k]) D.items['@' + k] = { t: 'm', map: k, id: '@' + k, zh: D[k].zh, en: D[k].en }; }
+  D.need = (k) => LOAD(`data/text-${k}.js`, () => window.ATLAS && window.ATLAS[k] && window.EN && window.EN[k], (n) => onSlow(n)).then(() => D.add(k));
+  D.all = () => Promise.all(D.MAPS.map(D.need));
+  D.add = (k) => {
+    if (D[k].ok) return;
+    const A = window.ATLAS[k], M = Object.assign(D[k], { ok: true, zh: A.zh, en: A.en, groups: A.groups, groupsEn: A.groupsEn, ...D.SETS[D.NOW[k] ? k : 'std'], regions: [], cities: [], feats: [], people: [] });
     const E = window.EN[k].trim().split('\n'); // 英文內容，與中文逐行對應
     let r, n = 0;
     const eng = () => E[n++].slice(1).split('|');
@@ -47,7 +56,7 @@
         if (A.slices) { r.today = p[1]; r.todayEn = e[3]; }
         M.regions.push(r);
       } else if (l[0] === '.') {
-        const c = { t: 'c', map: k, key: `${r.key}:${p[1]}`, id: `${k}/c/${r.key}:${p[1]}`, zh: p[0], en: k === 'cn' ? p[1].replace(/ \(.*\)$/, '') : p[1], info: p[3], infoEn: e[0], ipa: p[4] === '+' ? '' : p[4], adv: p[4] === '+', region: r, group: r.group, cap: !r.cities.length };
+        const c = { t: 'c', map: k, key: `${r.key}:${p[1]}`, id: `${k}/c/${r.key}:${p[1]}`, zh: p[0], en: k === 'cn' ? p[1].replace(/ \(.*\)$/, '') : p[1], info: p[3], infoEn: e[0], ipa: p[4] === '+' ? '' : p[4], adv: p[p.length - 1] === '+', region: r, group: r.group, cap: !r.cities.length };
         c.same = c.zh === r.zh; // 直轄市及城邦：城市與區域同名，不另出題
         r.cities.push(c); M.cities.push(c);
       } else {
@@ -71,10 +80,10 @@
         w.forEach((v, i) => { if (v !== '=') { const [side, zh] = v.split(' '); last = { side, zh, en: zh.split('、').map((n) => window.EN[k + 'Who'][n]).join(', ') }; } M.slices[i].who[id] = last; });
       }
     }
-    if (window.MORE[k]) { // 詳細資料：面積、人口、歷史、地理、物產、名勝
+    if (window.MORE && window.MORE[k]) { // 詳細資料：面積、人口、歷史、地理、物產、名勝
       for (const l of window.MORE[k].trim().split('\n')) { const p = l.split('|'), x = M.regions.find((q) => q.key === p[0]); x.more = { area: +p[1], pop: +p[2], year: p[3], zh: p.slice(4, 8), en: p.slice(8, 12) }; }
       /* 名次只與同類比較：美國五十州、加拿大各省、俄羅斯各區等分別排列；首都特區、墨西哥及新西蘭兩島不排 */
-      const who = (r) => (k === 'na' ? (/^(dc|mx)$/.test(r.key) ? '' : r.group === '加拿大' ? 'ca' : 'us') : k === 'oc' ? (r.group === '新西蘭' ? '' : 'au') : k === 'ru' ? (r.group.startsWith('俄') ? 'ru' : 'cis') : k);
+      const who = (r) => (k === 'na' ? (/^(dc|mx)$/.test(r.key) ? '' : r.group === '加拿大' ? 'ca' : 'us') : k === 'oc' ? (r.group === '新西蘭' ? '' : 'au') : k === 'ru' ? (r.group.startsWith('俄') ? 'ru' : 'cis') : k === 'sa' ? (r.group.startsWith('印度') ? 'in' : '') : k);
       for (const f of ['area', 'pop']) { const n = {}; for (const r of [...M.regions].sort((a, b) => b.more[f] - a.more[f])) { const w = (r.more.in = who(r)); r.more[f + 'N'] = n[w] = (n[w] || 0) + 1; } }
     }
     M.people.sort((a, b) => a.y - b.y);
@@ -95,9 +104,10 @@
       /* 每件大事所屬的時間點：取年份最接近者 */
       for (const f of M.feats) { const y = f.year.match(/\d+/g).map(Number).pop(); f.slice = M.slices.reduce((b, x, i) => (Math.abs(x.id - y) < Math.abs(M.slices[b].id - y) ? i : b), 0); f.near = (i) => (k === 'by' ? Math.abs(M.slices[i].id - y) <= 1 : i === f.slice); }
     }
+    const NT = window.NATURE || {}; for (const i of M.feats) i.facts = NT[`${k}:${i.en}`] || NT[i.en];
+    for (const i of all) if (window.ALIAS[i.zh] && i.t !== 'r') i.alt = window.ALIAS[i.zh];
     for (const i of [...M.regions, ...M.cities, ...M.feats]) D.items[i.id] = i;
-    if (!D.NOW[k]) D.items['@' + k] = { t: 'm', map: k, id: '@' + k, zh: M.zh, en: M.en };
-  }
+  };
 
   const $ = (s) => document.querySelector(s);
   const NS = 'http://www.w3.org/2000/svg';
@@ -107,7 +117,6 @@
   let G, M, W = 800, H = 600, home = 1, opt = {}, set = { lang: 'both', layers: {} }, onPick = () => {}, dirty = true, shown = [];
   const MAP = (window.MAP = { get zoom() { return V.k / home; } });
 
-  let onSlow = () => {};
   MAP.slow = (f) => { onSlow = f; };
   const need = (k) => LOAD(`data/geo-${k}.js`, () => window.GEO && window.GEO[k], (n) => onSlow(n));
 
@@ -119,7 +128,7 @@
   };
   MAP.load = async function (k) {
     if (M && M.k === k) return;
-    await need(k);
+    await Promise.all([need(k), D.need(k)]);
     const root = (n) => D.NOW[n] || n, keep = G && root(M.k) === root(k); // 現代與歷史地圖切換時保留視角
     G = window.GEO[k]; M = D[k];
     const e = G.ext;
@@ -214,12 +223,14 @@
     V.y = Math.min(H * m - e[1] * V.k, Math.max(H * (1 - m) - e[3] * V.k, V.y));
   }
   let anim = 0;
-  function jump(t) { cancelAnimationFrame(anim); Object.assign(V, t); clamp(); dirty = true; draw(); }
+  const halt = () => { cancelAnimationFrame(anim); labels.classList.remove('dim'); };
+  function jump(t) { halt(); Object.assign(V, t); clamp(); dirty = true; draw(); }
   const calm = matchMedia('(prefers-reduced-motion: reduce)');
   let aim = null, instant = false; // aim：重做最近一次對焦，供畫面尺寸改變時使用
   function fly(t) {
     if (instant || calm.matches || document.hidden) return jump(t);
     cancelAnimationFrame(anim);
+    const out = t.k < V.k * 0.8; labels.classList.toggle('dim', out); // 縮小時名稱會擠在一起，移動期間先隱去
     const a = { ...V }, t0 = performance.now(), ms = 550;
     /* 以畫面中心及縮放倍數的對數作插值，移動較自然 */
     const ca = [(W / 2 - a.x) / a.k, (H / 2 - a.y) / a.k], cb = [(W / 2 - t.x) / t.k, (H / 2 - t.y) / t.k];
@@ -229,7 +240,7 @@
       const f = Math.abs(t.k - a.k) < 1e-6 ? e : (1 / a.k - 1 / k) / (1 / a.k - 1 / t.k);
       V.k = k; V.x = W / 2 - k * (ca[0] + (cb[0] - ca[0]) * f); V.y = H / 2 - k * (ca[1] + (cb[1] - ca[1]) * f);
       if (u === 1) clamp();
-      dirty = u === 1; draw();
+      dirty = u === 1; if (dirty) labels.classList.remove('dim'); draw();
       if (u < 1) anim = requestAnimationFrame(step);
     };
     anim = requestAnimationFrame(step);
@@ -288,6 +299,7 @@
     dirty = true; if (G) { paint(); draw(); }
   };
   MAP.pick = (f) => { onPick = f; };
+  MAP.redraw = () => { dirty = true; if (G) draw(); };
   /* 各圖層在目前比例是否尚未顯示，供圖層按鈕註明「放大後顯示」 */
   const FROM = { 城: 1.9, 山: 1.15, 地: 1.25, 戰: 1.2 }, SPLIT = 1.4; // SPLIT：歷史地圖由勢力改為標示地區的比例
   let onFar = () => {}, farNow = '';
@@ -447,7 +459,7 @@
   const pos = (e) => { const b = stage.getBoundingClientRect(); return [e.clientX - b.left, e.clientY - b.top]; };
   let frame = 0;
   const later = () => { if (!frame) frame = requestAnimationFrame(() => { frame = 0; draw(); }); };
-  stage.addEventListener('pointerdown', (e) => { if (!G || (e.button && e.pointerType === 'mouse')) return; cancelAnimationFrame(anim); if (!P.size) moved = 0; P.set(e.pointerId, pos(e)); if (P.size > 1) moved = 99; });
+  stage.addEventListener('pointerdown', (e) => { if (!G || (e.button && e.pointerType === 'mouse')) return; halt(); if (!P.size) moved = 0; P.set(e.pointerId, pos(e)); if (P.size > 1) moved = 99; });
   addEventListener('pointermove', (e) => {
     if (!P.has(e.pointerId)) return;
     const a = P.get(e.pointerId), b = pos(e);
@@ -466,7 +478,7 @@
     if (e.type === 'pointerup' && moved <= 5 && !P.size) { const el = document.elementFromPoint(e.clientX, e.clientY), h = el && el.closest('#stage [data-id]'); onPick(h ? D.items[h.dataset.id] : null); }
   };
   addEventListener('pointerup', up); addEventListener('pointercancel', up);
-  stage.addEventListener('wheel', (e) => { e.preventDefault(); if (!G) return; aim = null; const [x, y] = pos(e); cancelAnimationFrame(anim); const k = Math.max(home * 0.7, Math.min(home * 28, V.k * Math.exp(-e.deltaY * (e.ctrlKey ? 0.01 : e.deltaMode ? 0.05 : 0.0016)))), g = k / V.k; V.x = x - (x - V.x) * g; V.y = y - (y - V.y) * g; V.k = k; clamp(); later(); settle(); }, { passive: false });
+  stage.addEventListener('wheel', (e) => { e.preventDefault(); if (!G) return; aim = null; const [x, y] = pos(e); halt(); const k = Math.max(home * 0.7, Math.min(home * 28, V.k * Math.exp(-e.deltaY * (e.ctrlKey ? 0.01 : e.deltaMode ? 0.05 : 0.0016)))), g = k / V.k; V.x = x - (x - V.x) * g; V.y = y - (y - V.y) * g; V.k = k; clamp(); later(); settle(); }, { passive: false });
   const sizeWatch = new ResizeObserver(() => {
     if (!G) return size();
     const c = [(W / 2 - V.x) / V.k, (H / 2 - V.y) / V.k], z = V.k / home; size();

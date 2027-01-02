@@ -8,6 +8,9 @@
 .Western fortress on the road of invaders to Moscow
 .Where Peter the Great built his first fleet
 .Old city on the Oka, sacked by the Mongols in 1237
+.Old city on the upper Volga, once Moscow's rival
+.Site of the great tank battle of 1943
+.Golden Ring town with many old churches
 *|Master icon painter of The Trinity
 *|The first crowned tsar of Russia
 *|Founder of modern Russian literature, author of Eugene Onegin
@@ -22,6 +25,8 @@
 .White Sea port and Russia's early gateway to western Europe
 .Largest city inside the Arctic Circle, with an ice-free port
 .Baltic exclave, formerly German Königsberg
+.Old city known for lace and butter
+.Coal town within the Arctic Circle, once a labour camp
 *|Prince of Novgorod who defeated the Swedes and the Teutonic Knights
 *|Westernised Russia, built Saint Petersburg and founded the Russian Empire
 *|Scientist and poet who inspired the founding of Moscow University
@@ -34,6 +39,7 @@
 .City of the Volga Delta, known for caviar
 .Centre of the Kuban grain lands
 .Black Sea resort and host of the 2014 Winter Olympics
+.Largest Black Sea port, shipping oil and grain
 *the Don country|Cossack leader of the great rising of 1670
 *the Don country|Claimed to be Peter III and led a peasant war
 *Taganrog|Master of the short story and author of The Cherry Orchard
@@ -47,6 +53,7 @@
 .Spa city of mineral springs
 .Farming centre of the North Caucasus
 .Ancient Caspian city whose Sasanian walls are a World Heritage Site
+.Spa city near Mount Elbrus
 *Gimry|Led the mountain peoples against Russia for twenty-five years
 *|Poet and author of A Hero of Our Time, killed here in a duel
 *|Stage director who founded the theatre that bears his name
@@ -62,6 +69,9 @@
 .Old centre of the Volga German settlements
 .Birthplace of Lenin, formerly Simbirsk
 .Steppe fortress and gateway to Central Asia
+.Home of the Lada car works
+.Where Kalashnikov rifles are made
+.City on the Sura
 *|Mathematician who created non-Euclidean geometry
 *Votkinsk|Composer of Swan Lake and The Nutcracker
 *|Writer, author of Mother and My Childhood
@@ -75,6 +85,8 @@
 .Old capital of Siberia
 .Steel city built under the Five-Year Plans
 .Oil city on the Ob
+.Centre of steel and tank making
+.City lying on the Arctic Circle
 *|Cossack who began the Russian conquest of Siberia
 *|Last ruler of the Khanate of Sibir
 *Nevyansk|Industrialist who founded iron-making in the Urals
@@ -92,6 +104,8 @@
 .Near Lake Baikal, once a hub of the tea trade
 .Nickel-mining city inside the Arctic Circle
 .Capital of the Tuva Republic
+.Coal and steel centre of the Kuzbas
+.Site of a great dam on the Angara
 *|Designed Russia's first steam engine
 *|History painter of The Morning of the Streltsy Execution
 *|Symbolist painter of The Demon Seated
@@ -108,6 +122,8 @@
 .Once the gateway to the Kolyma labour camps
 .Port of Kamchatka, ringed by volcanoes
 .Capital of Sakhalin, called Toyohara under Japan
+.Founded in 1932, builds fighter aircraft
+.Trading port on the Sea of Japan
 *|Explorer who first sailed the Bering Strait, in 1648
 *|Danish-born navigator who explored the Bering Sea and Alaska
 *|Governor-general who forced the Treaty of Aigun on Qing China in 1858
@@ -120,6 +136,12 @@
 .Black Sea port
 .City of culture in the west
 .Naval port in Crimea, under Russian control since 2014
+.Rocket-building city on the Dnieper
+.Coal and steel centre of the Donbas, under Russian control since 2014
+.Site of the Cossack camp, with a great hydroelectric dam
+.City of iron ore and steel
+.Shipbuilding centre
+.Seaside resort, site of the 1945 conference
 *|Grand prince of Kyiv who issued the law code Russkaya Pravda
 *Subotiv|Cossack leader who rose against Polish rule
 *near Poltava|Author of Dead Souls and The Government Inspector
@@ -131,6 +153,8 @@
 .Capital
 .Border fortress that held out in 1941
 .Home town of Chagall
+.Second city, affected by the Chernobyl disaster
+.Old western city near the Polish border
 *Polotsk|Nun who copied books and promoted education
 *Polotsk|The first to print the Bible in an East Slavic language
 *Mereczowszczyzna|Fought in the American Revolutionary War and led a Polish uprising
@@ -141,6 +165,7 @@
 @md|Republic of Moldova|Landlocked farming country with some of the largest wine cellars in the world.
 .Capital, the city of white stone
 .Main city of the breakaway region of Transnistria
+.Largest city of the north
 *Borzești (now in Romania)|Prince of Moldavia who often defeated the Ottomans
 *Moldavia|Prince and scholar, author of a history of the Ottoman Empire
 *|Chemist who invented the activated-charcoal gas mask
@@ -150,6 +175,8 @@
 @ee|Republic of Estonia|The northernmost Baltic state, with a language close to Finnish and a reputation for digital government.
 .Capital, with a well-preserved medieval old town
 .University town
+.City on the Russian border, battlefield of 1700
+.Seaside resort
 *Piibe|Founder of embryology, who discovered the mammalian egg cell
 *|Physicist who stated Lenz's law of electromagnetic induction
 *near Pärnu|Independence leader and first president
@@ -161,6 +188,7 @@
 .Capital, with Europe's finest concentration of Art Nouveau buildings
 .Second-largest city
 .Ice-free port
+.Former capital of the Duchy of Courland
 *Struteļi|Collected and arranged over 200,000 folk songs
 *|A founder of physical chemistry, winner of the 1909 Nobel Prize in Chemistry
 *Varslavāni|National poet and playwright
@@ -171,6 +199,7 @@
 .Capital, with a baroque old town
 .Temporary capital between the two world wars
 .The country's only seaport
+.Northern city near the Hill of Crosses
 *Lithuania|United Lithuania and was its only crowned king
 *|Grand duke associated with the founding of Vilnius
 *near Trakai|Grand duke who extended his realm to the Black Sea
@@ -182,6 +211,9 @@
 .Capital
 .Capital of ancient Colchis
 .Black Sea port
+.Birthplace of Stalin
+.Steel city
+.Black Sea port, chief city of Abkhazia
 *|"David the Builder", who united the country
 *|Queen who brought about a golden age
 *Georgia|Author of the epic The Knight in the Panther's Skin
@@ -193,6 +225,7 @@
 @am|Republic of Armenia|The first Christian state, having adopted Christianity in 301.
 .Capital, in sight of Mount Ararat
 .Second-largest city
+.Chemical-making city of the north
 *Armenia|King whose realm reached the Mediterranean
 *Vagharshapat|Converted Armenia to Christianity
 *Taron|Created the Armenian alphabet
@@ -202,6 +235,9 @@
 @az|Republic of Azerbaijan|Beside the Caspian Sea and rich in oil, long known as the Land of Fire.
 .Capital, with the Flame Towers as its symbol
 .One of the largest cities after Baku
+.Chemical-making city on the Caspian
+.Old silk city with the khan's palace
+.Capital of a detached autonomous republic
 *|Persian-language poet, author of the Khamsa
 *near Baku|Founder of the democratic republic of 1918
 *near Shusha|Composer of the first opera in the Muslim world
@@ -217,6 +253,10 @@
 .Coal-mining city
 .Formerly Semipalatinsk, near the old nuclear test site
 .Site of the cosmodrome leased by Russia
+.North-western city of chromium ore
+.Caspian oil city lying in both Europe and Asia
+.Industrial city on the Irtysh
+.Eastern centre of metal refining
 *Otrar|Philosopher and music theorist called the Second Teacher
 *|Khan who united the Kazakhs and balanced between Russia and Qing China
 *Kostanay|Scholar and explorer who recorded the Manas epic
@@ -231,6 +271,8 @@
 .City of the eastern Fergana Valley
 .Gives its name to the valley, the Dayuan of Han records
 .Capital of Karakalpakstan, near the dried-up Aral Sea
+.Second city of the Fergana Valley
+.Centre of the southern gas fields
 *Khwarezm|Mathematician whose work and name gave us algebra and algorithm
 *Khwarezm|Polymath who closely estimated the radius of the Earth
 *|Physician, author of The Canon of Medicine

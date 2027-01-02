@@ -7,6 +7,9 @@
 .Outback mining town where BHP began
 .Town at the easternmost point of the mainland
 .Capital of country music
+.Border city on the Murray
+.Known for banana growing and the Big Banana
+.City of the western plains with a large open zoo
 *Botany Bay|British navigator who charted the east coast in 1770 and claimed it for Britain
 *|Eora man who acted as go-between and travelled to England
 *|Governor who turned a prison camp into a colony
@@ -20,6 +23,7 @@
 .Gold city, scene of the Eureka Stockade of 1854
 .Gold city with a rich Chinese heritage
 .Fruit-growing city on the Murray
+.Centre of irrigated farming and canned fruit
 *Coranderrk|Wurundjeri elder and artist
 *Beveridge|Bushranger who fought police in home-made armour and was hanged
 *|Operatic soprano
@@ -34,6 +38,8 @@
 .Centre of the beef industry
 .Inland garden city
 .Outback town, early base of Qantas
+.The sugar capital
+.Mining city of copper, lead and zinc
 *Mer Island|Torres Strait Islander whose 1992 court victory ended the doctrine of terra nullius
 *Maryborough|Author of Mary Poppins
 *|Aviator who made the first flight across the Pacific in 1928
@@ -46,6 +52,7 @@
 .Fishing port known for tuna
 .City of the crater called the Blue Lake
 .Steel city
+.At the head of Spencer Gulf, where the railways cross
 *|Surveyor who laid out the city
 *|Explorer who crossed the continent from south to north in 1862
 *Penola|Nun and educator, Australia's first Catholic saint
@@ -59,6 +66,8 @@
 .Old pearling town
 .One of the world's largest iron-ore ports
 .Oldest European settlement in the state
+.Port of the south-west
+.Port known for lobsters and windsurfing
 *Shark Bay|Dutch navigator who landed on the west coast in 1616
 *|Noongar warrior who resisted the settlers
 *|Engineer of the harbour and of the pipeline to the goldfields
@@ -70,6 +79,7 @@
 .City of the north
 .Ferry port for Melbourne
 .Old convict settlement and World Heritage Site
+.Deep-water port on the north-west coast
 *|Dutch navigator who arrived in 1642 and gave the island its name
 *Bruny Island|Aboriginal woman who lived through the destruction of her people
 *Stanley|Prime minister during the Depression
@@ -79,6 +89,7 @@
 .Capital, bombed by Japan in 1942
 .Town at the heart of the outback
 .Known for its gorge
+.Former gold-mining town
 *Hermannsburg|Aboriginal watercolour painter
 *Wave Hill|Led a strike of stockmen that won back their land
 *|Aboriginal rights leader of the Freedom Ride
@@ -99,6 +110,9 @@
 .Largest port in the country
 .Rebuilt in Art Deco style after the earthquake of 1931
 .Where the British and Māori signed a treaty in 1840
+.City of a university and farm research
+.Energy city beside Mount Taranaki
+.Where Cook first landed in New Zealand in 1769
 *Pakaraka|Māori chief who cut down the British flagstaff and began a war
 *|First governor, who arranged the treaty
 *|Short-story writer of The Garden Party
@@ -113,6 +127,8 @@
 .Sunny city of the north coast
 .Southernmost city in the country
 .Whale-watching town
+.Port city on the east coast
+.Centre of the Marlborough wine country
 *Kaiapoi|Māori chief who composed the haka Ka Mate
 *|Led the campaign that in 1893 made New Zealand the first country where women could vote
 *|Physicist who discovered the atomic nucleus and won a Nobel Prize
